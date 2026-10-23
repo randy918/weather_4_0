@@ -3677,16 +3677,16 @@ main {
 }
 .orrery-planet-label {
   position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-top: var(--orrery-planet-label-margin-top, 1vw);
+  top: 0;
+  left: 0;
+  margin: 0;
   font-size: var(--orrery-planet-label-font-size, 1vw);
   font-family: 'medium', sans-serif;
   white-space: nowrap;
   pointer-events: none;
   text-shadow: 0 0.1vw 0.2vw rgba(0, 0, 0, 0.8), 0 0 0.4vw rgba(0, 0, 0, 0.8);
-  /* The counter-rotation is handled by the parent body */
+  transition: transform var(--orrery-label-transition-duration, 0.35s) ease-out;
+  will-change: transform;
 }
 
 

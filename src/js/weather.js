@@ -11797,6 +11797,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_PLANET_LABEL_FONT_SIZE_MOBILE = 'calc(var(--solar-flare-dial-size, var(--celestial-dial-size, 13.5vw)) * 0.11)';  // EDITABLE Mobile: Label font size
   const ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP = '0.3vw';        // EDITABLE Desktop: Label margin top
   const ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE = '0.45vw';       // EDITABLE Mobile: Label margin top
+  const ORRERY_LABEL_COLLISION_DETECTION_ENABLED = true;        // EDITABLE: Toggle automatic label collision detection & 90-deg CCW avoidance
+  const ORRERY_LABEL_COLLISION_BUFFER_DESKTOP = '0.5vw';        // EDITABLE Desktop: Safety cushion around obstacles
+  const ORRERY_LABEL_COLLISION_BUFFER_MOBILE = '0.6vw';         // EDITABLE Mobile: Safety cushion around obstacles
+  const ORRERY_LABEL_TRANSITION_DURATION = '0.35s';             // EDITABLE: Smooth gliding transition duration when pivoting
 
   // --- EDITABLE: Central Sun In Orrery Config (JCV) ---
   const ORRERY_SUN_ENABLED = true;                         // EDITABLE: Toggle visibility of central Sun
@@ -12117,6 +12121,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
     document.documentElement.style.setProperty('--orrery-planet-label-font-size', isMobile ? ORRERY_PLANET_LABEL_FONT_SIZE_MOBILE : ORRERY_PLANET_LABEL_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--orrery-planet-label-margin-top', isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--orrery-label-collision-buffer', isMobile ? ORRERY_LABEL_COLLISION_BUFFER_MOBILE : ORRERY_LABEL_COLLISION_BUFFER_DESKTOP);
+    document.documentElement.style.setProperty('--orrery-label-transition-duration', ORRERY_LABEL_TRANSITION_DURATION);
 
     // Central Sun variables (Primary Layer)
     const sunPeriodDesktop = ORRERY_SUN_ROTATION_PERIOD_DESKTOP;
@@ -12434,6 +12440,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     // Ensure DOM exists
     createOrrerySectionIfMissing();
     syncOrrerySunAnimations();
+    resolveOrreryLabelCollisions();
   }
 
   // Clear any legacy inline animations so stylesheet class rules drive the rotation
@@ -12451,6 +12458,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // Expose for external access and console testing
   window.applyOrreryConfig = applyOrreryConfig;
   window.syncOrrerySunAnimations = syncOrrerySunAnimations;
+  window.resolveOrreryLabelCollisions = resolveOrreryLabelCollisions;
 
   // Initialize World Clocks, Earth Image, Celestial Duo, Orrery, and Odometer configurations in proper dependency order
   applyWorldClocksConfig();
@@ -12500,7 +12508,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1524';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1526';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -20590,6 +20598,170 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     });
   }
 
+  // --- Orrery Planet Distance Label Upright Transform Helper ---
+  // Calculates upright screen-space transform for 4 cardinal positions around a planet
+  function getOrreryLabelTransform(planetId, pos) {
+    // Saturn is wider than tall because of its rings; use divisor 4 for top/bottom, 2 for left/right
+    const widthDivisor = (planetId === 'saturn' && (pos === 'top' || pos === 'bottom')) ? 4 : 2;
+    const dist = `calc(var(--orrery-${planetId}-width, 4vw) / ${widthDivisor} + var(--orrery-planet-label-margin-top, 0.3vw))`;
+    switch (pos) {
+      case 'right':
+        return `translate(${dist}, -50%)`;
+      case 'top':
+        return `translate(-50%, calc(-100% - ${dist}))`;
+      case 'left':
+        return `translate(calc(-100% - ${dist}), -50%)`;
+      case 'bottom':
+      default:
+        return `translate(-50%, ${dist})`;
+    }
+  }
+
+  // --- Orrery Planet Distance Label Collision Detection & 90° CCW Avoidance ---
+  // Evaluates the 5 labeled planets outer-to-inner (Saturn -> Jupiter -> Mars -> Venus -> Mercury).
+  // If a label touches any physical celestial body or an already-placed label (including safety buffer),
+  // it tests candidate positions at 90-degree counter-clockwise intervals (bottom -> right -> top -> left).
+  function resolveOrreryLabelCollisions() {
+    if (!ORRERY_PLANET_LABELS_ENABLED || !ORRERY_LABEL_COLLISION_DETECTION_ENABLED) return;
+
+    const section = document.getElementById('orrery-section');
+    if (!section) return;
+
+    const isMobile = window.innerWidth <= 767;
+    const bufferVwStr = isMobile ? ORRERY_LABEL_COLLISION_BUFFER_MOBILE : ORRERY_LABEL_COLLISION_BUFFER_DESKTOP;
+    const bufferVw = parseFloat(bufferVwStr) || 0.5;
+    const bufferPx = (bufferVw * window.innerWidth) / 100;
+
+    const rectsOverlap = (r1, r2, pad) => !(
+      r1.right + pad < r2.left ||
+      r1.left - pad > r2.right ||
+      r1.bottom + pad < r2.top ||
+      r1.top - pad > r2.bottom
+    );
+
+    // 1. Gather all planetary obstacles (physical planet spheres & Moon; Sun is intentionally ignored)
+    const bodyDefs = [
+      { id: 'saturn',  sel: '#orrery-saturn-img' },
+      { id: 'jupiter', sel: '#orrery-jupiter-img' },
+      { id: 'mars',    sel: '#orrery-mars-img' },
+      { id: 'earth',   sel: '#orrery-earth-img' },
+      { id: 'moon',    sel: '#orrery-moon-img' },
+      { id: 'venus',   sel: '#orrery-venus-img' },
+      { id: 'mercury', sel: '#orrery-mercury-img' }
+    ];
+
+    const obstacles = [];
+    const planetImgRects = {};
+
+    for (const b of bodyDefs) {
+      const el = section.querySelector(b.sel);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          obstacles.push({ type: 'body', planetId: b.id, rect: r });
+          planetImgRects[b.id] = r;
+        }
+      }
+    }
+
+    // 2. The 5 labeled planets, resolved outer-to-inner
+    const labeledPlanets = ['saturn', 'jupiter', 'mars', 'venus', 'mercury'];
+    // 90-degree counter-clockwise candidate search order from bottom:
+    // 0: bottom (South), 1: right (East, +90° CCW), 2: top (North, +180° CCW), 3: left (West, +270° CCW)
+    const candidates = ['bottom', 'right', 'top', 'left'];
+
+    const marginTopVwStr = isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP;
+    const marginTopPx = (parseFloat(marginTopVwStr) || 0.3) * window.innerWidth / 100;
+
+    for (const planetId of labeledPlanets) {
+      const label = section.querySelector(`#orrery-${planetId}-label`) || section.querySelector(`.orrery-${planetId}-body .orrery-planet-label`);
+      const imgRect = planetImgRects[planetId];
+      if (!label || !imgRect) continue;
+
+      const labelRect = label.getBoundingClientRect();
+      const W = labelRect.width;
+      const H = labelRect.height;
+      if (W === 0 || H === 0) continue;
+
+      const cx = imgRect.left + imgRect.width / 2;
+      const cy = imgRect.top + imgRect.height / 2;
+
+      const Rx = imgRect.width / 2;
+      const Ry = (planetId === 'saturn') ? (imgRect.width / 4) : (imgRect.height / 2);
+
+      let chosenCandidate = 'bottom';
+      let foundValid = false;
+
+      for (const cand of candidates) {
+        let candRect;
+        if (cand === 'bottom') {
+          candRect = {
+            left: cx - W / 2,
+            right: cx + W / 2,
+            top: cy + Ry + marginTopPx,
+            bottom: cy + Ry + marginTopPx + H
+          };
+        } else if (cand === 'right') {
+          candRect = {
+            left: cx + Rx + marginTopPx,
+            right: cx + Rx + marginTopPx + W,
+            top: cy - H / 2,
+            bottom: cy + H / 2
+          };
+        } else if (cand === 'top') {
+          candRect = {
+            left: cx - W / 2,
+            right: cx + W / 2,
+            top: cy - Ry - marginTopPx - H,
+            bottom: cy - Ry - marginTopPx
+          };
+        } else if (cand === 'left') {
+          candRect = {
+            left: cx - Rx - marginTopPx - W,
+            right: cx - Rx - marginTopPx,
+            top: cy - H / 2,
+            bottom: cy + H / 2
+          };
+        }
+
+        let collides = false;
+        for (const obs of obstacles) {
+          // A label never collides with its own parent planet sphere
+          if (obs.planetId === planetId && obs.type === 'body') continue;
+          if (rectsOverlap(candRect, obs.rect, bufferPx)) {
+            collides = true;
+            break;
+          }
+        }
+
+        if (!collides) {
+          chosenCandidate = cand;
+          foundValid = true;
+          // Register this label as an obstacle for subsequent inner planets
+          obstacles.push({ type: 'label', planetId, rect: candRect });
+          break;
+        }
+      }
+
+      if (!foundValid) {
+        chosenCandidate = 'bottom';
+        const candRect = {
+          left: cx - W / 2,
+          right: cx + W / 2,
+          top: cy + Ry + marginTopPx,
+          bottom: cy + Ry + marginTopPx + H
+        };
+        obstacles.push({ type: 'label', planetId, rect: candRect });
+      }
+
+      // Update transform if position changed
+      if (label.dataset.pos !== chosenCandidate) {
+        label.dataset.pos = chosenCandidate;
+        label.style.transform = getOrreryLabelTransform(planetId, chosenCandidate);
+      }
+    }
+  }
+
   // Render and position the Orrery / Solar System planetary orbit ring section
   function createOrrerySectionIfMissing() {
     if (!ORRERY_ENABLED) {
@@ -20681,6 +20853,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
         const label = document.createElement('div');
         label.className = 'orrery-planet-label';
+        label.id = `orrery-${planetId}-label`;
+        label.dataset.pos = 'bottom';
         
         let tempForColor = 60;
         if (distM < 50) tempForColor = 60;
@@ -20703,10 +20877,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         else if (distTomorrowExact < distNowExact) arrowClass = 'fa-arrow-down';
 
         label.innerHTML = `&nbsp;&nbsp;${shortName} ${distM}M&nbsp;&nbsp;<i class="fa-solid ${arrowClass}" style="font-size: 0.8em; opacity: 0.7;"></i>`;
-        // Move label directly below the planet image in upright screen space
-        // Saturn is much wider than it is tall because of its rings, so we divide its width by 4 instead of 2 for a tighter fit.
-        const widthDivisor = planetId === 'saturn' ? 4 : 2;
-        label.style.transform = `translate(-50%, calc(var(--orrery-${planetId}-width, 4vw) / ${widthDivisor} + var(--orrery-planet-label-margin-top, 0.5vw)))`;
+        label.style.transform = getOrreryLabelTransform(planetId, 'bottom');
         
         wrapper.appendChild(label);
         body.appendChild(wrapper);
@@ -21011,6 +21182,19 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
         ensurePlanetArm('orrery-venus-arm',   'orrery-venus-arm',   'orrery-venus-img',   'orrery-venus-img',   ORRERY_VENUS_IMAGE_URL   || 'img/p-ve.png');
         ensurePlanetArm('orrery-mercury-arm', 'orrery-mercury-arm', 'orrery-mercury-img', 'orrery-mercury-img', ORRERY_MERCURY_IMAGE_URL || 'img/p-me.png');
+
+        // Ensure labels exist for all 5 planets in case of hot-reload or partial DOM reuse
+        const ensurePlanetLabel = (planetId, shortName) => {
+          const body = ringContainer.querySelector(`.orrery-${planetId}-body`);
+          if (body && !body.querySelector('.orrery-planet-label')) {
+            addPlanetLabel(body, shortName, calcPlanetDistanceToEarth(planetId), planetId);
+          }
+        };
+        ensurePlanetLabel('saturn', 'Sa');
+        ensurePlanetLabel('jupiter', 'Ju');
+        ensurePlanetLabel('mars', 'Ma');
+        ensurePlanetLabel('venus', 'Ve');
+        ensurePlanetLabel('mercury', 'Me');
       }
     }
 
@@ -21041,6 +21225,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
     // Immediately synchronize CSS animations on the central sun layers
     syncOrrerySunAnimations();
+
+    // Perform startup collision check and 90-degree CCW avoidance for planet labels
+    resolveOrreryLabelCollisions();
+    requestAnimationFrame(() => {
+      resolveOrreryLabelCollisions();
+    });
   }
 
   /* --- Animated background helpers (subtle, complementary pair) ---
