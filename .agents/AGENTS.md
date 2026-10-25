@@ -57,3 +57,12 @@ When displaying RainViewer Doppler radar data in this workspace, follow these co
 
 11. **Abbreviation Rule - Opacity**:
    - Whenever the user uses the abbreviation "o", it means they are referring to "opacity".
+
+12. **Directional Abbreviations Rule - N E W S / n e w s**:
+   - Whenever the user uses "N", "E", "W", "S" or "n", "e", "w", "s" (or "NEWS" / "news"), they are casual abbreviations for cardinal directions:
+     - `N` / `n` = "up" (top)
+     - `E` / `e` = "right"
+     - `W` / `w` = "left"
+     - `S` / `s` = "down" (bottom)
+   - Use this mapping whenever spatial positioning or direction is referenced and an x/y/z coordinate context is not called for.
+

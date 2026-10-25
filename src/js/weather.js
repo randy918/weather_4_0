@@ -11799,7 +11799,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE = '0.45vw';       // EDITABLE Mobile: Label margin top
   const ORRERY_LABEL_COLLISION_DETECTION_ENABLED = true;        // EDITABLE: Toggle automatic label collision detection & 90-deg CCW avoidance
   const ORRERY_LABEL_COLLISION_BUFFER_DESKTOP = '0.5vw';        // EDITABLE Desktop: Safety cushion around obstacles
-  const ORRERY_LABEL_COLLISION_BUFFER_MOBILE = '0.6vw';         // EDITABLE Mobile: Safety cushion around obstacles
+  const ORRERY_LABEL_COLLISION_BUFFER_MOBILE = '0.5vw';         // EDITABLE Mobile: Safety cushion around obstacles
   const ORRERY_LABEL_TRANSITION_DURATION = '0.35s';             // EDITABLE: Smooth gliding transition duration when pivoting
 
   // --- EDITABLE: Central Sun In Orrery Config (JCV) ---
@@ -12508,7 +12508,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1526';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1533';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -20673,6 +20673,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     const marginTopVwStr = isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP;
     const marginTopPx = (parseFloat(marginTopVwStr) || 0.3) * window.innerWidth / 100;
 
+    const resolvedSummary = {};
+    const posToNEWS = { bottom: 'S', right: 'E', top: 'N', left: 'W' };
+
     for (const planetId of labeledPlanets) {
       const label = section.querySelector(`#orrery-${planetId}-label`) || section.querySelector(`.orrery-${planetId}-body .orrery-planet-label`);
       const imgRect = planetImgRects[planetId];
@@ -20730,6 +20733,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           if (obs.planetId === planetId && obs.type === 'body') continue;
           if (rectsOverlap(candRect, obs.rect, bufferPx)) {
             collides = true;
+            console.log(`[Orrery] ${planetId} candidate ${posToNEWS[cand] || cand} collided with:`, obs.planetId, `(${obs.type})`);
             break;
           }
         }
@@ -20754,11 +20758,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         obstacles.push({ type: 'label', planetId, rect: candRect });
       }
 
+      resolvedSummary[planetId] = posToNEWS[chosenCandidate] || chosenCandidate;
+
       // Update transform if position changed
       if (label.dataset.pos !== chosenCandidate) {
         label.dataset.pos = chosenCandidate;
         label.style.transform = getOrreryLabelTransform(planetId, chosenCandidate);
       }
+    }
+
+    if (Object.keys(resolvedSummary).length > 0) {
+      console.log('🪐 Orrery Labels Positioned (N E W S):', resolvedSummary);
     }
   }
 
