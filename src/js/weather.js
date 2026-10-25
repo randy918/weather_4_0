@@ -11834,6 +11834,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_SUN_SIZZLE_BLEND_MODE = 'screen';                  // EDITABLE: Blend mode for duplicate sizzle layer
   const ORRERY_SUN_SIZZLE_Z_INDEX = '2';                          // EDITABLE: Sizzle duplicate layer relative z-index (stacked above primary)
 
+  // --- EDITABLE: Orrery Planet Drop Shadow Group Config (JCV) ---
+  // Configures planet drop shadows as a unified group on desktop & mobile.
+  // The orbit rings serve as masks so shadows cast ONLY onto the gray orbit rings.
+  const ORRERY_PLANET_SHADOW_COLOR = 'rgba(0, 0, 0, 0.90)'; // EDITABLE: Planet drop shadow color & opacity
+  const ORRERY_PLANET_SHADOW_BLUR_DESKTOP = '0.8vw';         // EDITABLE Desktop: Group drop shadow blur radius
+  const ORRERY_PLANET_SHADOW_BLUR_MOBILE  = '1.2vw';         // EDITABLE Mobile: Group drop shadow blur radius
+  const ORRERY_PLANET_SHADOW_X_DESKTOP    = '0.2vw';         // EDITABLE Desktop: Group drop shadow horizontal offset
+  const ORRERY_PLANET_SHADOW_X_MOBILE     = '0.35vw';        // EDITABLE Mobile: Group drop shadow horizontal offset
+  const ORRERY_PLANET_SHADOW_Y_DESKTOP    = '0.3vw';         // EDITABLE Desktop: Group drop shadow vertical offset
+  const ORRERY_PLANET_SHADOW_Y_MOBILE     = '0.55vw';        // EDITABLE Mobile: Group drop shadow vertical offset
+
   // --- EDITABLE: Saturn Planet On Orbit Ring Config (JCV) ---
   const ORRERY_SATURN_IMAGE_URL = 'img/p-sa.png';       // EDITABLE: Saturn transparent PNG asset path
   const ORRERY_SATURN_WIDTH_DESKTOP = '6.5vw';         // EDITABLE Desktop: Saturn planet width (aspect ratio maintained)
@@ -11858,14 +11869,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_SATURN_TRACK_WIDTH_DESKTOP = '0.15vw';   // EDITABLE Desktop: Saturn outermost ring stroke width (independent of inner rings)
   const ORRERY_SATURN_TRACK_WIDTH_MOBILE  = '0.20vw';   // EDITABLE Mobile: Saturn outermost ring stroke width
   
-  // --- EDITABLE: Saturn Drop Shadow & Atmosphere Glow Config (JCV) ---
-  const ORRERY_SATURN_SHADOW_COLOR = 'rgba(0, 0, 0, 0.75)'; // EDITABLE: Saturn drop shadow color & opacity
-  const ORRERY_SATURN_SHADOW_BLUR_DESKTOP = '0.8vw';   // EDITABLE Desktop: Saturn drop shadow blur radius
-  const ORRERY_SATURN_SHADOW_BLUR_MOBILE = '1.2vw';    // EDITABLE Mobile: Saturn drop shadow blur radius
-  const ORRERY_SATURN_SHADOW_X_DESKTOP = '0.3vw';      // EDITABLE Desktop: Saturn drop shadow horizontal offset
-  const ORRERY_SATURN_SHADOW_X_MOBILE = '0.5vw';       // EDITABLE Mobile: Saturn drop shadow horizontal offset
-  const ORRERY_SATURN_SHADOW_Y_DESKTOP = '0.6vw';      // EDITABLE Desktop: Saturn drop shadow vertical offset
-  const ORRERY_SATURN_SHADOW_Y_MOBILE = '0.9vw';       // EDITABLE Mobile: Saturn drop shadow vertical offset
+  // --- EDITABLE: Saturn Atmosphere Glow Config (JCV) ---
   const ORRERY_SATURN_GLOW_COLOR = 'rgba(255, 220, 150, 0.35)'; // EDITABLE: Optional atmospheric celestial glow color
   const ORRERY_SATURN_GLOW_BLUR_DESKTOP = '0vw';       // EDITABLE Desktop: Optional glow blur radius (set e.g. 0.8vw to enable aura)
   const ORRERY_SATURN_GLOW_BLUR_MOBILE = '0vw';        // EDITABLE Mobile: Optional glow blur radius
@@ -11898,14 +11902,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_JUPITER_OPACITY = '1.0';                  // EDITABLE: Jupiter opacity (0.0 to 1.0)
   const ORRERY_JUPITER_Z_INDEX = '14';                   // EDITABLE: Jupiter layer index
 
-  // --- EDITABLE: Jupiter Drop Shadow & Atmosphere Glow Config (JCV) ---
-  const ORRERY_JUPITER_SHADOW_COLOR = 'rgba(0, 0, 0, 0.75)'; // EDITABLE: Jupiter drop shadow color & opacity
-  const ORRERY_JUPITER_SHADOW_BLUR_DESKTOP = '0.7vw';    // EDITABLE Desktop: Jupiter drop shadow blur radius
-  const ORRERY_JUPITER_SHADOW_BLUR_MOBILE  = '1.0vw';    // EDITABLE Mobile: Jupiter drop shadow blur radius
-  const ORRERY_JUPITER_SHADOW_X_DESKTOP = '0.2vw';       // EDITABLE Desktop: Jupiter drop shadow horizontal offset
-  const ORRERY_JUPITER_SHADOW_X_MOBILE  = '0.4vw';       // EDITABLE Mobile: Jupiter drop shadow horizontal offset
-  const ORRERY_JUPITER_SHADOW_Y_DESKTOP = '0.5vw';       // EDITABLE Desktop: Jupiter drop shadow vertical offset
-  const ORRERY_JUPITER_SHADOW_Y_MOBILE  = '0.8vw';       // EDITABLE Mobile: Jupiter drop shadow vertical offset
+  // --- EDITABLE: Jupiter Atmosphere Glow Config (JCV) ---
   const ORRERY_JUPITER_GLOW_COLOR = 'rgba(210, 180, 140, 0.30)'; // EDITABLE: Optional atmospheric glow color
   const ORRERY_JUPITER_GLOW_BLUR_DESKTOP = '0vw';        // EDITABLE Desktop: Optional glow blur radius (set e.g. 0.8vw to enable aura)
   const ORRERY_JUPITER_GLOW_BLUR_MOBILE  = '0vw';        // EDITABLE Mobile: Optional glow blur radius
@@ -11947,13 +11944,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_MARS_KEEP_AXIAL_TILT = true;              // EDITABLE: Keep image orientation fixed in space during revolution
   const ORRERY_MARS_OPACITY = '1.0';                     // EDITABLE: Mars opacity (0.0 to 1.0)
   const ORRERY_MARS_Z_INDEX = '13';                      // EDITABLE: Mars layer index
-  const ORRERY_MARS_SHADOW_COLOR = 'rgba(0,0,0,0.75)';  // EDITABLE: Mars drop shadow color
-  const ORRERY_MARS_SHADOW_BLUR_DESKTOP = '0.6vw';       // EDITABLE Desktop: Shadow blur
-  const ORRERY_MARS_SHADOW_BLUR_MOBILE  = '0.9vw';       // EDITABLE Mobile: Shadow blur
-  const ORRERY_MARS_SHADOW_X_DESKTOP = '0.15vw';         // EDITABLE Desktop: Shadow horizontal offset
-  const ORRERY_MARS_SHADOW_X_MOBILE  = '0.3vw';          // EDITABLE Mobile: Shadow horizontal offset
-  const ORRERY_MARS_SHADOW_Y_DESKTOP = '0.4vw';          // EDITABLE Desktop: Shadow vertical offset
-  const ORRERY_MARS_SHADOW_Y_MOBILE  = '0.7vw';          // EDITABLE Mobile: Shadow vertical offset
   const ORRERY_MARS_GLOW_COLOR = 'rgba(200,100,60,0.25)'; // EDITABLE: Optional red glow color
   const ORRERY_MARS_GLOW_BLUR_DESKTOP = '0vw';           // EDITABLE Desktop: Optional glow blur radius
   const ORRERY_MARS_GLOW_BLUR_MOBILE  = '0vw';           // EDITABLE Mobile: Optional glow blur radius
@@ -11982,13 +11972,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_EARTH_KEEP_AXIAL_TILT = true;             // EDITABLE: Keep image orientation fixed in space during revolution
   const ORRERY_EARTH_OPACITY = '1.0';                    // EDITABLE: Earth opacity
   const ORRERY_EARTH_Z_INDEX = '12';                     // EDITABLE: Earth layer index
-  const ORRERY_EARTH_SHADOW_COLOR = 'rgba(0,0,0,0.75)'; // EDITABLE: Earth drop shadow color
-  const ORRERY_EARTH_SHADOW_BLUR_DESKTOP = '0.5vw';      // EDITABLE Desktop: Shadow blur
-  const ORRERY_EARTH_SHADOW_BLUR_MOBILE  = '0.8vw';      // EDITABLE Mobile: Shadow blur
-  const ORRERY_EARTH_SHADOW_X_DESKTOP = '0.15vw';        // EDITABLE Desktop: Shadow horizontal offset
-  const ORRERY_EARTH_SHADOW_X_MOBILE  = '0.3vw';         // EDITABLE Mobile: Shadow horizontal offset
-  const ORRERY_EARTH_SHADOW_Y_DESKTOP = '0.35vw';        // EDITABLE Desktop: Shadow vertical offset
-  const ORRERY_EARTH_SHADOW_Y_MOBILE  = '0.6vw';         // EDITABLE Mobile: Shadow vertical offset
   const ORRERY_EARTH_GLOW_COLOR = 'rgba(60,130,200,0.25)'; // EDITABLE: Optional blue glow color
   const ORRERY_EARTH_GLOW_BLUR_DESKTOP = '0vw';          // EDITABLE Desktop: Optional glow blur radius
   const ORRERY_EARTH_GLOW_BLUR_MOBILE  = '0vw';          // EDITABLE Mobile: Optional glow blur radius
@@ -12026,13 +12009,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_MOON_TRACK_WIDTH_DESKTOP = '0.04vw';          // EDITABLE Desktop: Moon orbit track stroke width
   const ORRERY_MOON_TRACK_WIDTH_MOBILE  = '0.12vw';          // EDITABLE Mobile: Moon orbit track stroke width
   const ORRERY_MOON_TRACK_COLOR = 'rgba(255, 255, 255, 0.18)'; // EDITABLE: Moon orbit track stroke color
-  const ORRERY_MOON_SHADOW_COLOR = 'rgba(0,0,0,0.75)';      // EDITABLE: Moon drop shadow color
-  const ORRERY_MOON_SHADOW_BLUR_DESKTOP = '0.3vw';           // EDITABLE Desktop: Shadow blur
-  const ORRERY_MOON_SHADOW_BLUR_MOBILE  = '0.5vw';           // EDITABLE Mobile: Shadow blur
-  const ORRERY_MOON_SHADOW_X_DESKTOP = '0.1vw';              // EDITABLE Desktop: Shadow horizontal offset
-  const ORRERY_MOON_SHADOW_X_MOBILE  = '0.2vw';              // EDITABLE Mobile: Shadow horizontal offset
-  const ORRERY_MOON_SHADOW_Y_DESKTOP = '0.2vw';              // EDITABLE Desktop: Shadow vertical offset
-  const ORRERY_MOON_SHADOW_Y_MOBILE  = '0.3vw';              // EDITABLE Mobile: Shadow vertical offset
   const ORRERY_MOON_GLOW_COLOR = 'rgba(255,255,255,0.15)';   // EDITABLE: Optional subtle white lunar glow
   const ORRERY_MOON_GLOW_BLUR_DESKTOP = '0vw';               // EDITABLE Desktop: Optional glow blur radius
   const ORRERY_MOON_GLOW_BLUR_MOBILE  = '0vw';               // EDITABLE Mobile: Optional glow blur radius
@@ -12061,13 +12037,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_VENUS_KEEP_AXIAL_TILT = true;             // EDITABLE: Keep image orientation fixed in space during revolution
   const ORRERY_VENUS_OPACITY = '1.0';                    // EDITABLE: Venus opacity
   const ORRERY_VENUS_Z_INDEX = '11';                     // EDITABLE: Venus layer index
-  const ORRERY_VENUS_SHADOW_COLOR = 'rgba(0,0,0,0.75)'; // EDITABLE: Venus drop shadow color
-  const ORRERY_VENUS_SHADOW_BLUR_DESKTOP = '0.5vw';      // EDITABLE Desktop: Shadow blur
-  const ORRERY_VENUS_SHADOW_BLUR_MOBILE  = '0.8vw';      // EDITABLE Mobile: Shadow blur
-  const ORRERY_VENUS_SHADOW_X_DESKTOP = '0.12vw';        // EDITABLE Desktop: Shadow horizontal offset
-  const ORRERY_VENUS_SHADOW_X_MOBILE  = '0.25vw';        // EDITABLE Mobile: Shadow horizontal offset
-  const ORRERY_VENUS_SHADOW_Y_DESKTOP = '0.3vw';         // EDITABLE Desktop: Shadow vertical offset
-  const ORRERY_VENUS_SHADOW_Y_MOBILE  = '0.5vw';         // EDITABLE Mobile: Shadow vertical offset
   const ORRERY_VENUS_GLOW_COLOR = 'rgba(255,240,180,0.25)'; // EDITABLE: Optional warm glow color
   const ORRERY_VENUS_GLOW_BLUR_DESKTOP = '0vw';          // EDITABLE Desktop: Optional glow blur radius
   const ORRERY_VENUS_GLOW_BLUR_MOBILE  = '0vw';          // EDITABLE Mobile: Optional glow blur radius
@@ -12097,13 +12066,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_MERCURY_KEEP_AXIAL_TILT = true;           // EDITABLE: Keep image orientation fixed in space during revolution
   const ORRERY_MERCURY_OPACITY = '1.0';                  // EDITABLE: Mercury opacity
   const ORRERY_MERCURY_Z_INDEX = '10';                   // EDITABLE: Mercury layer index
-  const ORRERY_MERCURY_SHADOW_COLOR = 'rgba(0,0,0,0.75)'; // EDITABLE: Mercury drop shadow color
-  const ORRERY_MERCURY_SHADOW_BLUR_DESKTOP = '0.4vw';    // EDITABLE Desktop: Shadow blur
-  const ORRERY_MERCURY_SHADOW_BLUR_MOBILE  = '0.7vw';    // EDITABLE Mobile: Shadow blur
-  const ORRERY_MERCURY_SHADOW_X_DESKTOP = '0.1vw';       // EDITABLE Desktop: Shadow horizontal offset
-  const ORRERY_MERCURY_SHADOW_X_MOBILE  = '0.2vw';       // EDITABLE Mobile: Shadow horizontal offset
-  const ORRERY_MERCURY_SHADOW_Y_DESKTOP = '0.25vw';      // EDITABLE Desktop: Shadow vertical offset
-  const ORRERY_MERCURY_SHADOW_Y_MOBILE  = '0.4vw';       // EDITABLE Mobile: Shadow vertical offset
   const ORRERY_MERCURY_GLOW_COLOR = 'rgba(200,180,150,0.20)'; // EDITABLE: Optional glow color
   const ORRERY_MERCURY_GLOW_BLUR_DESKTOP = '0vw';        // EDITABLE Desktop: Optional glow blur radius
   const ORRERY_MERCURY_GLOW_BLUR_MOBILE  = '0vw';        // EDITABLE Mobile: Optional glow blur radius
@@ -12123,6 +12085,26 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-planet-label-margin-top', isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--orrery-label-collision-buffer', isMobile ? ORRERY_LABEL_COLLISION_BUFFER_MOBILE : ORRERY_LABEL_COLLISION_BUFFER_DESKTOP);
     document.documentElement.style.setProperty('--orrery-label-transition-duration', ORRERY_LABEL_TRANSITION_DURATION);
+
+    // Planet Drop Shadow variables (Group Config for Desktop & Mobile)
+    document.documentElement.style.setProperty('--orrery-planet-shadow-color', ORRERY_PLANET_SHADOW_COLOR);
+    document.documentElement.style.setProperty('--orrery-planet-shadow-blur', isMobile ? ORRERY_PLANET_SHADOW_BLUR_MOBILE : ORRERY_PLANET_SHADOW_BLUR_DESKTOP);
+    document.documentElement.style.setProperty('--orrery-planet-shadow-x', isMobile ? ORRERY_PLANET_SHADOW_X_MOBILE : ORRERY_PLANET_SHADOW_X_DESKTOP);
+    document.documentElement.style.setProperty('--orrery-planet-shadow-y', isMobile ? ORRERY_PLANET_SHADOW_Y_MOBILE : ORRERY_PLANET_SHADOW_Y_DESKTOP);
+
+    // Universal SVG Mask data URI matching the 6 orbit tracks
+    // (Ensures 100% cross-browser compatibility across Safari / WebKit and Chromium)
+    const saturnMaskWidth = isMobile ? '0.35' : '0.30';
+    const innerMaskWidth = isMobile ? '0.18' : '0.12';
+    const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+      `<circle cx="50" cy="50" r="50.00" fill="none" stroke="white" stroke-width="${saturnMaskWidth}"/>` +
+      `<circle cx="50" cy="50" r="42.86" fill="none" stroke="white" stroke-width="${innerMaskWidth}"/>` +
+      `<circle cx="50" cy="50" r="35.71" fill="none" stroke="white" stroke-width="${innerMaskWidth}"/>` +
+      `<circle cx="50" cy="50" r="28.57" fill="none" stroke="white" stroke-width="${innerMaskWidth}"/>` +
+      `<circle cx="50" cy="50" r="21.43" fill="none" stroke="white" stroke-width="${innerMaskWidth}"/>` +
+      `<circle cx="50" cy="50" r="14.29" fill="none" stroke="white" stroke-width="${innerMaskWidth}"/>` +
+    `</svg>`;
+    document.documentElement.style.setProperty('--orrery-shadow-mask-image', `url("data:image/svg+xml;utf8,${encodeURIComponent(maskSvg)}")`);
 
     // Central Sun variables (Primary Layer)
     const sunPeriodDesktop = ORRERY_SUN_ROTATION_PERIOD_DESKTOP;
@@ -12185,12 +12167,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-saturn-z-index', ORRERY_SATURN_Z_INDEX);
     document.documentElement.style.setProperty('--orrery-saturn-track-width', isMobile ? ORRERY_SATURN_TRACK_WIDTH_MOBILE : ORRERY_SATURN_TRACK_WIDTH_DESKTOP);
 
-    // Saturn Drop Shadow variables
-    document.documentElement.style.setProperty('--orrery-saturn-shadow-x', isMobile ? ORRERY_SATURN_SHADOW_X_MOBILE : ORRERY_SATURN_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-saturn-shadow-y', isMobile ? ORRERY_SATURN_SHADOW_Y_MOBILE : ORRERY_SATURN_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-saturn-shadow-blur', isMobile ? ORRERY_SATURN_SHADOW_BLUR_MOBILE : ORRERY_SATURN_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-saturn-shadow-color', ORRERY_SATURN_SHADOW_COLOR);
-
     // Optional Atmosphere Glow variables
     document.documentElement.style.setProperty('--orrery-saturn-glow-blur', isMobile ? ORRERY_SATURN_GLOW_BLUR_MOBILE : ORRERY_SATURN_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-saturn-glow-color', ORRERY_SATURN_GLOW_COLOR);
@@ -12230,12 +12206,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-jupiter-height', isMobile ? ORRERY_JUPITER_HEIGHT_MOBILE : ORRERY_JUPITER_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--orrery-jupiter-opacity', ORRERY_JUPITER_OPACITY);
     document.documentElement.style.setProperty('--orrery-jupiter-z-index', ORRERY_JUPITER_Z_INDEX);
-
-    // Jupiter Drop Shadow variables
-    document.documentElement.style.setProperty('--orrery-jupiter-shadow-x', isMobile ? ORRERY_JUPITER_SHADOW_X_MOBILE : ORRERY_JUPITER_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-jupiter-shadow-y', isMobile ? ORRERY_JUPITER_SHADOW_Y_MOBILE : ORRERY_JUPITER_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-jupiter-shadow-blur', isMobile ? ORRERY_JUPITER_SHADOW_BLUR_MOBILE : ORRERY_JUPITER_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-jupiter-shadow-color', ORRERY_JUPITER_SHADOW_COLOR);
 
     // Jupiter Optional Atmosphere Glow variables
     document.documentElement.style.setProperty('--orrery-jupiter-glow-blur', isMobile ? ORRERY_JUPITER_GLOW_BLUR_MOBILE : ORRERY_JUPITER_GLOW_BLUR_DESKTOP);
@@ -12284,10 +12254,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-mars-height', isMobile ? ORRERY_MARS_HEIGHT_MOBILE : ORRERY_MARS_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--orrery-mars-opacity', ORRERY_MARS_OPACITY);
     document.documentElement.style.setProperty('--orrery-mars-z-index', ORRERY_MARS_Z_INDEX);
-    document.documentElement.style.setProperty('--orrery-mars-shadow-x', isMobile ? ORRERY_MARS_SHADOW_X_MOBILE : ORRERY_MARS_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mars-shadow-y', isMobile ? ORRERY_MARS_SHADOW_Y_MOBILE : ORRERY_MARS_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mars-shadow-blur', isMobile ? ORRERY_MARS_SHADOW_BLUR_MOBILE : ORRERY_MARS_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mars-shadow-color', ORRERY_MARS_SHADOW_COLOR);
     document.documentElement.style.setProperty('--orrery-mars-glow-blur', isMobile ? ORRERY_MARS_GLOW_BLUR_MOBILE : ORRERY_MARS_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-mars-glow-color', ORRERY_MARS_GLOW_COLOR);
     if (ORRERY_MARS_ROTATION_ENABLED) {
@@ -12316,10 +12282,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-earth-height', isMobile ? ORRERY_EARTH_HEIGHT_MOBILE : ORRERY_EARTH_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--orrery-earth-opacity', ORRERY_EARTH_OPACITY);
     document.documentElement.style.setProperty('--orrery-earth-z-index', ORRERY_EARTH_Z_INDEX);
-    document.documentElement.style.setProperty('--orrery-earth-shadow-x', isMobile ? ORRERY_EARTH_SHADOW_X_MOBILE : ORRERY_EARTH_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-earth-shadow-y', isMobile ? ORRERY_EARTH_SHADOW_Y_MOBILE : ORRERY_EARTH_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-earth-shadow-blur', isMobile ? ORRERY_EARTH_SHADOW_BLUR_MOBILE : ORRERY_EARTH_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-earth-shadow-color', ORRERY_EARTH_SHADOW_COLOR);
     document.documentElement.style.setProperty('--orrery-earth-glow-blur', isMobile ? ORRERY_EARTH_GLOW_BLUR_MOBILE : ORRERY_EARTH_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-earth-glow-color', ORRERY_EARTH_GLOW_COLOR);
     if (ORRERY_EARTH_ROTATION_ENABLED) {
@@ -12354,10 +12316,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-moon-track-width', isMobile ? ORRERY_MOON_TRACK_WIDTH_MOBILE : ORRERY_MOON_TRACK_WIDTH_DESKTOP);
     document.documentElement.style.setProperty('--orrery-moon-track-color', ORRERY_MOON_TRACK_COLOR);
     document.documentElement.style.setProperty('--orrery-moon-track-opacity', ORRERY_MOON_TRACK_OPACITY);
-    document.documentElement.style.setProperty('--orrery-moon-shadow-x', isMobile ? ORRERY_MOON_SHADOW_X_MOBILE : ORRERY_MOON_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-moon-shadow-y', isMobile ? ORRERY_MOON_SHADOW_Y_MOBILE : ORRERY_MOON_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-moon-shadow-blur', isMobile ? ORRERY_MOON_SHADOW_BLUR_MOBILE : ORRERY_MOON_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-moon-shadow-color', ORRERY_MOON_SHADOW_COLOR);
     document.documentElement.style.setProperty('--orrery-moon-glow-blur', isMobile ? ORRERY_MOON_GLOW_BLUR_MOBILE : ORRERY_MOON_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-moon-glow-color', ORRERY_MOON_GLOW_COLOR);
     if (ORRERY_MOON_ROTATION_ENABLED) {
@@ -12386,10 +12344,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-venus-height', isMobile ? ORRERY_VENUS_HEIGHT_MOBILE : ORRERY_VENUS_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--orrery-venus-opacity', ORRERY_VENUS_OPACITY);
     document.documentElement.style.setProperty('--orrery-venus-z-index', ORRERY_VENUS_Z_INDEX);
-    document.documentElement.style.setProperty('--orrery-venus-shadow-x', isMobile ? ORRERY_VENUS_SHADOW_X_MOBILE : ORRERY_VENUS_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-venus-shadow-y', isMobile ? ORRERY_VENUS_SHADOW_Y_MOBILE : ORRERY_VENUS_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-venus-shadow-blur', isMobile ? ORRERY_VENUS_SHADOW_BLUR_MOBILE : ORRERY_VENUS_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-venus-shadow-color', ORRERY_VENUS_SHADOW_COLOR);
     document.documentElement.style.setProperty('--orrery-venus-glow-blur', isMobile ? ORRERY_VENUS_GLOW_BLUR_MOBILE : ORRERY_VENUS_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-venus-glow-color', ORRERY_VENUS_GLOW_COLOR);
     if (ORRERY_VENUS_ROTATION_ENABLED) {
@@ -12418,10 +12372,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--orrery-mercury-height', isMobile ? ORRERY_MERCURY_HEIGHT_MOBILE : ORRERY_MERCURY_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--orrery-mercury-opacity', ORRERY_MERCURY_OPACITY);
     document.documentElement.style.setProperty('--orrery-mercury-z-index', ORRERY_MERCURY_Z_INDEX);
-    document.documentElement.style.setProperty('--orrery-mercury-shadow-x', isMobile ? ORRERY_MERCURY_SHADOW_X_MOBILE : ORRERY_MERCURY_SHADOW_X_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mercury-shadow-y', isMobile ? ORRERY_MERCURY_SHADOW_Y_MOBILE : ORRERY_MERCURY_SHADOW_Y_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mercury-shadow-blur', isMobile ? ORRERY_MERCURY_SHADOW_BLUR_MOBILE : ORRERY_MERCURY_SHADOW_BLUR_DESKTOP);
-    document.documentElement.style.setProperty('--orrery-mercury-shadow-color', ORRERY_MERCURY_SHADOW_COLOR);
     document.documentElement.style.setProperty('--orrery-mercury-glow-blur', isMobile ? ORRERY_MERCURY_GLOW_BLUR_MOBILE : ORRERY_MERCURY_GLOW_BLUR_DESKTOP);
     document.documentElement.style.setProperty('--orrery-mercury-glow-color', ORRERY_MERCURY_GLOW_COLOR);
     if (ORRERY_MERCURY_ROTATION_ENABLED) {
@@ -12508,7 +12458,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1533';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1536';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -20780,6 +20730,138 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       return;
     }
 
+    // Ring radii with ORRERY_RADIUS = 35vw (SVG scale: (radius_vw / 35) * 50):
+    // Saturn: 50.00, Jupiter: 42.86, Mars: 35.71, Earth: 28.57, Venus: 21.43, Mercury: 14.29
+    const orreryTrackDefs = [
+      { cls: 'orrery-orbit-track',   id: 'orrery-saturn-track',  r: '50.00' }, // Saturn   35vw outer ring (thick)
+      { cls: 'orrery-jupiter-track', id: 'orrery-jupiter-track', r: '42.86' }, // Jupiter  30vw
+      { cls: 'orrery-mars-track',    id: 'orrery-mars-track',    r: '35.71' }, // Mars     25vw
+      { cls: 'orrery-earth-track',   id: 'orrery-earth-track',   r: '28.57' }, // Earth    20vw
+      { cls: 'orrery-venus-track',   id: 'orrery-venus-track',   r: '21.43' }, // Venus    15vw
+      { cls: 'orrery-mercury-track', id: 'orrery-mercury-track', r: '14.29' }, // Mercury  10vw
+    ];
+
+    function renderOrreryTracks(svgEl) {
+      if (!svgEl) return;
+      svgEl.innerHTML = '';
+      // Render visible orbit track circles
+      orreryTrackDefs.forEach(({ cls, id, r }) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('class', cls);
+        c.id = id;
+        c.setAttribute('cx', '50');
+        c.setAttribute('cy', '50');
+        c.setAttribute('r', r);
+        svgEl.appendChild(c);
+      });
+    }
+
+    const planetShadowDefs = [
+      { armCls: 'orrery-saturn-arm',  bodyCls: 'orrery-saturn-body',  imgCls: 'orrery-saturn-img',  url: ORRERY_SATURN_IMAGE_URL  || 'img/p-sa.png' },
+      { armCls: 'orrery-jupiter-arm', bodyCls: 'orrery-jupiter-body', imgCls: 'orrery-jupiter-img', url: ORRERY_JUPITER_IMAGE_URL || 'img/p-ju.png' },
+      { armCls: 'orrery-mars-arm',    bodyCls: 'orrery-mars-body',    imgCls: 'orrery-mars-img',    url: ORRERY_MARS_IMAGE_URL    || 'img/p-ma.png' },
+      { armCls: 'orrery-earth-arm',   bodyCls: 'orrery-earth-body',   imgCls: 'orrery-earth-img',   url: ORRERY_EARTH_IMAGE_URL   || 'img/p-ea.png' },
+      { armCls: 'orrery-venus-arm',   bodyCls: 'orrery-venus-body',   imgCls: 'orrery-venus-img',   url: ORRERY_VENUS_IMAGE_URL   || 'img/p-ve.png' },
+      { armCls: 'orrery-mercury-arm', bodyCls: 'orrery-mercury-body', imgCls: 'orrery-mercury-img', url: ORRERY_MERCURY_IMAGE_URL || 'img/p-me.png' },
+    ];
+
+    function ensureOrreryShadowsLayer(container) {
+      if (!container) return;
+      let shadowsLayer = container.querySelector('.orrery-shadows-layer');
+      if (!shadowsLayer) {
+        shadowsLayer = document.createElement('div');
+        shadowsLayer.className = 'orrery-shadows-layer';
+        const sunBody = container.querySelector('.orrery-sun-body');
+        if (sunBody) {
+          container.insertBefore(shadowsLayer, sunBody);
+        } else {
+          container.appendChild(shadowsLayer);
+        }
+      }
+      planetShadowDefs.forEach(({ armCls, bodyCls, imgCls, url }) => {
+        let arm = shadowsLayer.querySelector('.' + armCls);
+        if (!arm) {
+          arm = document.createElement('div');
+          arm.className = armCls;
+          const body = document.createElement('div');
+          body.className = bodyCls;
+          const img = document.createElement('img');
+          img.className = `${imgCls} orrery-shadow-img`;
+          img.src = url;
+          img.alt = '';
+          img.draggable = false;
+          body.appendChild(img);
+          if (armCls === 'orrery-earth-arm' && ORRERY_MOON_ENABLED) {
+            const moonArm = document.createElement('div');
+            moonArm.className = 'orrery-moon-arm';
+            const moonBody = document.createElement('div');
+            moonBody.className = 'orrery-moon-body';
+            const moonImg = document.createElement('img');
+            moonImg.className = 'orrery-moon-img orrery-shadow-img';
+            moonImg.src = ORRERY_MOON_IMAGE_URL || 'img/p-mo.png';
+            moonImg.alt = '';
+            moonImg.draggable = false;
+            moonBody.appendChild(moonImg);
+            moonArm.appendChild(moonBody);
+            body.appendChild(moonArm);
+          }
+          arm.appendChild(body);
+          shadowsLayer.appendChild(arm);
+        } else {
+          const img = arm.querySelector('.orrery-shadow-img');
+          if (img && url && img.getAttribute('src') !== url) img.src = url;
+        }
+      });
+    }
+
+    // Helper function for planet labels (scoped for both initial creation and DOM sync branches)
+    function addPlanetLabel(body, shortName, distM, planetId) {
+      if (!ORRERY_PLANET_LABELS_ENABLED) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'orrery-label-wrapper';
+      wrapper.style.position = 'absolute';
+      wrapper.style.top = '50%';
+      wrapper.style.left = '50%';
+      wrapper.style.width = '0';
+      wrapper.style.height = '0';
+      // Force 0 axial tilt on the wrapper so text stays horizontal
+      wrapper.style.setProperty(`--orrery-${planetId}-axial-tilt`, '0deg');
+      wrapper.style.transform = `rotate(calc(-1 * var(--orrery-${planetId}-orbit-angle, 0deg)))`;
+      wrapper.style.animation = `var(--orrery-${planetId}-counter-animation, none)`;
+
+      const label = document.createElement('div');
+      label.className = 'orrery-planet-label';
+      label.id = `orrery-${planetId}-label`;
+      label.dataset.pos = 'bottom';
+      
+      let tempForColor = 60;
+      if (distM < 50) tempForColor = 60;
+      else if (distM >= 50 && distM < 100) tempForColor = 70;
+      else if (distM >= 100 && distM < 500) tempForColor = 80;
+      else if (distM >= 500 && distM < 1000) tempForColor = 90;
+      else tempForColor = 100;
+      
+      const color = typeof tempToColor === 'function' ? tempToColor(tempForColor) : '#FFF';
+      label.style.color = color;
+      
+      // Predict trend
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const distNowExact = calcPlanetDistanceToEarth(planetId, null, true);
+      const distTomorrowExact = calcPlanetDistanceToEarth(planetId, tomorrow, true);
+      
+      let arrowClass = 'fa-arrows-up-down';
+      if (distTomorrowExact > distNowExact) arrowClass = 'fa-arrow-up';
+      else if (distTomorrowExact < distNowExact) arrowClass = 'fa-arrow-down';
+
+      label.innerHTML = `&nbsp;&nbsp;${shortName} ${distM}M&nbsp;&nbsp;<i class="fa-solid ${arrowClass}" style="font-size: 0.8em; opacity: 0.7;"></i>`;
+      label.style.transform = getOrreryLabelTransform(planetId, 'bottom');
+      
+      wrapper.appendChild(label);
+      body.appendChild(wrapper);
+    }
+
     const mainContainer = document.querySelector('main.content') || document.querySelector('main') || document.body;
     let section = document.getElementById('orrery-section');
 
@@ -20794,33 +20876,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', 'orrery-svg');
       svg.setAttribute('viewBox', '-5 -5 110 110');
-      
-      // Ring radii with ORRERY_RADIUS = 35vw (SVG scale: (radius_vw / 35) * 50):
-      // Saturn  orbit track:  35/35 * 50 = 50.00  (r=50, outermost thick ring)
-      // Jupiter orbit track:  30/35 * 50 = 42.86
-      // Mars    orbit track:  25/35 * 50 = 35.71
-      // Earth   orbit track:  20/35 * 50 = 28.57
-      // Venus   orbit track:  15/35 * 50 = 21.43
-      // Mercury orbit track:  10/35 * 50 = 14.29
-      // (Old Mercury 5vw ring was deleted — not created)
-      const orreryTrackDefs = [
-        { cls: 'orrery-orbit-track',   id: 'orrery-saturn-track',  r: '50.00' }, // Saturn   35vw outer ring (thick)
-        { cls: 'orrery-jupiter-track', id: 'orrery-jupiter-track', r: '42.86' }, // Jupiter  30vw
-        { cls: 'orrery-mars-track',    id: 'orrery-mars-track',    r: '35.71' }, // Mars     25vw
-        { cls: 'orrery-earth-track',   id: 'orrery-earth-track',   r: '28.57' }, // Earth    20vw
-        { cls: 'orrery-venus-track',   id: 'orrery-venus-track',   r: '21.43' }, // Venus    15vw
-        { cls: 'orrery-mercury-track', id: 'orrery-mercury-track', r: '14.29' }, // Mercury  10vw
-      ];
-      orreryTrackDefs.forEach(({ cls, id, r }) => {
-        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('class', cls);
-        c.id = id;
-        c.setAttribute('cx', '50');
-        c.setAttribute('cy', '50');
-        c.setAttribute('r', r);
-        svg.appendChild(c);
-      });
+      renderOrreryTracks(svg);
       ringContainer.appendChild(svg);
+      ensureOrreryShadowsLayer(ringContainer);
 
       // Create Central Sun
       const sunBody = document.createElement('div');
@@ -20844,54 +20902,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       sunBody.appendChild(sunImgSizzle);
 
       ringContainer.appendChild(sunBody);
-
-      // Helper function for planet labels
-      function addPlanetLabel(body, shortName, distM, planetId) {
-        if (!ORRERY_PLANET_LABELS_ENABLED) return;
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'orrery-label-wrapper';
-        wrapper.style.position = 'absolute';
-        wrapper.style.top = '50%';
-        wrapper.style.left = '50%';
-        wrapper.style.width = '0';
-        wrapper.style.height = '0';
-        // Force 0 axial tilt on the wrapper so text stays horizontal
-        wrapper.style.setProperty(`--orrery-${planetId}-axial-tilt`, '0deg');
-        wrapper.style.transform = `rotate(calc(-1 * var(--orrery-${planetId}-orbit-angle, 0deg)))`;
-        wrapper.style.animation = `var(--orrery-${planetId}-counter-animation, none)`;
-
-        const label = document.createElement('div');
-        label.className = 'orrery-planet-label';
-        label.id = `orrery-${planetId}-label`;
-        label.dataset.pos = 'bottom';
-        
-        let tempForColor = 60;
-        if (distM < 50) tempForColor = 60;
-        else if (distM >= 50 && distM < 100) tempForColor = 70;
-        else if (distM >= 100 && distM < 500) tempForColor = 80;
-        else if (distM >= 500 && distM < 1000) tempForColor = 90;
-        else tempForColor = 100;
-        
-        const color = typeof tempToColor === 'function' ? tempToColor(tempForColor) : '#FFF';
-        label.style.color = color;
-        
-        // Predict trend
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const distNowExact = calcPlanetDistanceToEarth(planetId, null, true);
-        const distTomorrowExact = calcPlanetDistanceToEarth(planetId, tomorrow, true);
-        
-        let arrowClass = 'fa-arrows-up-down';
-        if (distTomorrowExact > distNowExact) arrowClass = 'fa-arrow-up';
-        else if (distTomorrowExact < distNowExact) arrowClass = 'fa-arrow-down';
-
-        label.innerHTML = `&nbsp;&nbsp;${shortName} ${distM}M&nbsp;&nbsp;<i class="fa-solid ${arrowClass}" style="font-size: 0.8em; opacity: 0.7;"></i>`;
-        label.style.transform = getOrreryLabelTransform(planetId, 'bottom');
-        
-        wrapper.appendChild(label);
-        body.appendChild(wrapper);
-      }
 
       // Create Saturn orbit arm and body
       const saturnArm = document.createElement('div');
@@ -21003,35 +21013,15 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
       section.appendChild(ringContainer);
     } else {
-      // Sync ALL SVG track circles to the correct r values for ORRERY_RADIUS = 35vw.
-      // Scale formula: r = (planet_radius_vw / 35) * 50
-      // Saturn:  50.00  Jupiter: 42.86  Mars: 35.71  Earth: 28.57  Venus: 21.43  Mercury: 14.29
-      // Each ring is exactly 7.14 SVG units apart (5vw linear progression) → equidistant on screen.
-      // The old Mercury ring at r=8.33 (5vw) is completely deleted.
+      // Sync ALL SVG track circles and mask
       const svg = section.querySelector('.orrery-svg');
       if (svg) {
-        const trackDefs = [
-          { cls: 'orrery-orbit-track',   id: 'orrery-saturn-track',  r: '50.00' }, // Saturn   35vw outer ring (thick)
-          { cls: 'orrery-jupiter-track', id: 'orrery-jupiter-track', r: '42.86' }, // Jupiter  30vw
-          { cls: 'orrery-mars-track',    id: 'orrery-mars-track',    r: '35.71' }, // Mars     25vw
-          { cls: 'orrery-earth-track',   id: 'orrery-earth-track',   r: '28.57' }, // Earth    20vw
-          { cls: 'orrery-venus-track',   id: 'orrery-venus-track',   r: '21.43' }, // Venus    15vw
-          { cls: 'orrery-mercury-track', id: 'orrery-mercury-track', r: '14.29' }, // Mercury  10vw
-        ];
-        svg.innerHTML = ''; // Wipe all children completely so no stale or duplicate circles can linger
-        trackDefs.forEach(({ cls, id, r }) => {
-          const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          el.setAttribute('class', cls);
-          el.id = id;
-          el.setAttribute('cx', '50');
-          el.setAttribute('cy', '50');
-          el.setAttribute('r', r);
-          svg.appendChild(el);
-        });
+        renderOrreryTracks(svg);
       }
 
       const ringContainer = section.querySelector('.orrery-ring-container');
       if (ringContainer) {
+        ensureOrreryShadowsLayer(ringContainer);
         let sunBody = ringContainer.querySelector('.orrery-sun-body');
         if (!sunBody) {
           sunBody = document.createElement('div');

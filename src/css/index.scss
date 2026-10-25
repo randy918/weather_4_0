@@ -3088,6 +3088,27 @@ main {
     stroke-width: var(--orrery-saturn-track-width, 0.15vw);
 }
 
+/* Dedicated shadow layer masked exclusively by the orbit tracks (Universal Safari & Chrome data-URI mask) */
+.orrery-shadows-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask: var(--orrery-shadow-mask-image) 0 0 / 100% 100% no-repeat;
+    mask: var(--orrery-shadow-mask-image) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Planet group drop shadow applied to shadow layer elements */
+.orrery-shadow-img {
+    filter: drop-shadow(var(--orrery-planet-shadow-x, 0.2vw) var(--orrery-planet-shadow-y, 0.3vw) var(--orrery-planet-shadow-blur, 0.8vw) var(--orrery-planet-shadow-color, rgba(0, 0, 0, 0.90))) !important;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
 /* --- Central Sun Styling (Lighten Only, Centered Rotation & Sizzling Duplicate Layer) --- */
 .orrery-sun-body {
     position: absolute;
@@ -3209,8 +3230,7 @@ main {
     transform: var(--orrery-saturn-image-rotation, rotate(0deg));
     animation: var(--orrery-saturn-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-saturn-shadow-x, 0.3vw) var(--orrery-saturn-shadow-y, 0.6vw) var(--orrery-saturn-shadow-blur, 0.8vw) var(--orrery-saturn-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-saturn-glow-blur, 0vw) var(--orrery-saturn-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-saturn-glow-blur, 0vw) var(--orrery-saturn-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3282,8 +3302,7 @@ main {
     transform: var(--orrery-jupiter-image-rotation, rotate(0deg));
     animation: var(--orrery-jupiter-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-jupiter-shadow-x, 0.2vw) var(--orrery-jupiter-shadow-y, 0.5vw) var(--orrery-jupiter-shadow-blur, 0.7vw) var(--orrery-jupiter-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-jupiter-glow-blur, 0vw) var(--orrery-jupiter-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-jupiter-glow-blur, 0vw) var(--orrery-jupiter-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3367,8 +3386,7 @@ main {
     transform: var(--orrery-mars-image-rotation, rotate(0deg));
     animation: var(--orrery-mars-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-mars-shadow-x, 0.15vw) var(--orrery-mars-shadow-y, 0.4vw) var(--orrery-mars-shadow-blur, 0.6vw) var(--orrery-mars-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-mars-glow-blur, 0vw) var(--orrery-mars-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-mars-glow-blur, 0vw) var(--orrery-mars-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3425,8 +3443,7 @@ main {
     transform: var(--orrery-earth-image-rotation, rotate(0deg));
     animation: var(--orrery-earth-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-earth-shadow-x, 0.15vw) var(--orrery-earth-shadow-y, 0.35vw) var(--orrery-earth-shadow-blur, 0.5vw) var(--orrery-earth-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-earth-glow-blur, 0vw) var(--orrery-earth-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-earth-glow-blur, 0vw) var(--orrery-earth-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3497,8 +3514,7 @@ main {
     transform: var(--orrery-moon-image-rotation, rotate(0deg));
     animation: var(--orrery-moon-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-moon-shadow-x, 0.1vw) var(--orrery-moon-shadow-y, 0.2vw) var(--orrery-moon-shadow-blur, 0.3vw) var(--orrery-moon-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-moon-glow-blur, 0vw) var(--orrery-moon-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-moon-glow-blur, 0vw) var(--orrery-moon-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3556,8 +3572,7 @@ main {
     transform: var(--orrery-venus-image-rotation, rotate(0deg));
     animation: var(--orrery-venus-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-venus-shadow-x, 0.12vw) var(--orrery-venus-shadow-y, 0.3vw) var(--orrery-venus-shadow-blur, 0.5vw) var(--orrery-venus-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-venus-glow-blur, 0vw) var(--orrery-venus-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-venus-glow-blur, 0vw) var(--orrery-venus-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3615,8 +3630,7 @@ main {
     transform: var(--orrery-mercury-image-rotation, rotate(0deg));
     animation: var(--orrery-mercury-counter-animation, none);
     will-change: transform, filter;
-    filter: drop-shadow(var(--orrery-mercury-shadow-x, 0.1vw) var(--orrery-mercury-shadow-y, 0.25vw) var(--orrery-mercury-shadow-blur, 0.4vw) var(--orrery-mercury-shadow-color, rgba(0, 0, 0, 0.75)))
-            drop-shadow(0 0 var(--orrery-mercury-glow-blur, 0vw) var(--orrery-mercury-glow-color, transparent));
+    filter: drop-shadow(0 0 var(--orrery-mercury-glow-blur, 0vw) var(--orrery-mercury-glow-color, transparent));
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
