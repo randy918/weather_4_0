@@ -11795,8 +11795,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_PLANET_LABELS_ENABLED = true;                   // EDITABLE: Toggle visibility of planet distance labels
   const ORRERY_PLANET_LABEL_FONT_SIZE_DESKTOP = 'calc(var(--solar-flare-dial-size, var(--celestial-dial-size, 13.5vw)) * 0.11)'; // EDITABLE Desktop: Label font size
   const ORRERY_PLANET_LABEL_FONT_SIZE_MOBILE = 'calc(var(--solar-flare-dial-size, var(--celestial-dial-size, 13.5vw)) * 0.11)';  // EDITABLE Mobile: Label font size
-  const ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP = '0.3vw';        // EDITABLE Desktop: Label margin top
-  const ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE = '0.45vw';       // EDITABLE Mobile: Label margin top
+  const ORRERY_PLANET_LABEL_GAP_DESKTOP = '1vw';             // EDITABLE Desktop: Space/gap y-above planet distance labels (between labels and planets)
+  const ORRERY_PLANET_LABEL_GAP_MOBILE  = '0.7vw';             // EDITABLE Mobile: Space/gap y-above planet distance labels
+  const ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP = ORRERY_PLANET_LABEL_GAP_DESKTOP; // Backward compatibility alias
+  const ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE  = ORRERY_PLANET_LABEL_GAP_MOBILE;  // Backward compatibility alias
   const ORRERY_LABEL_COLLISION_DETECTION_ENABLED = true;        // EDITABLE: Toggle automatic label collision detection & 90-deg CCW avoidance
   const ORRERY_LABEL_COLLISION_BUFFER_DESKTOP = '0.5vw';        // EDITABLE Desktop: Safety cushion around obstacles
   const ORRERY_LABEL_COLLISION_BUFFER_MOBILE = '0.5vw';         // EDITABLE Mobile: Safety cushion around obstacles
@@ -11859,7 +11861,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // const ORRERY_MERCURY_GAP_RADIUS_MOBILE  = '3.5';
 
   // === ACTIVE PRESET: BS-B (+50% Growth Soft Fade) ===
-  const ORRERY_RING_GAP_SCALE_DESKTOP     = 1.5;     // EDITABLE Desktop: Multiplier for gap size around planets (+50% growth for BS-B)
+  const ORRERY_RING_GAP_SCALE_DESKTOP     = 2;     // EDITABLE Desktop: Multiplier for gap size around planets (+50% growth for BS-B)
   const ORRERY_RING_GAP_SCALE_MOBILE      = 1.5;     // EDITABLE Mobile: Multiplier for gap size around planets (+50% growth for BS-B)
   const ORRERY_RING_GAP_CORE_PERCENT      = '25%';   // EDITABLE: Inner core fully masked (0% to 100%)
   const ORRERY_RING_GAP_MID_PERCENT       = '60%';   // EDITABLE: Midpoint of gradual shadow fade (0% to 100%)
@@ -12126,6 +12128,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
     document.documentElement.style.setProperty('--orrery-planet-label-font-size', isMobile ? ORRERY_PLANET_LABEL_FONT_SIZE_MOBILE : ORRERY_PLANET_LABEL_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--orrery-planet-label-margin-top', isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--orrery-planet-label-gap', isMobile ? ORRERY_PLANET_LABEL_GAP_MOBILE : ORRERY_PLANET_LABEL_GAP_DESKTOP);
     document.documentElement.style.setProperty('--orrery-label-collision-buffer', isMobile ? ORRERY_LABEL_COLLISION_BUFFER_MOBILE : ORRERY_LABEL_COLLISION_BUFFER_DESKTOP);
     document.documentElement.style.setProperty('--orrery-label-transition-duration', ORRERY_LABEL_TRANSITION_DURATION);
 
@@ -12501,7 +12504,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1537';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1540';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -20596,7 +20599,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   function getOrreryLabelTransform(planetId, pos) {
     // Saturn is wider than tall because of its rings; use divisor 4 for top/bottom, 2 for left/right
     const widthDivisor = (planetId === 'saturn' && (pos === 'top' || pos === 'bottom')) ? 4 : 2;
-    const dist = `calc(var(--orrery-${planetId}-width, 4vw) / ${widthDivisor} + var(--orrery-planet-label-margin-top, 0.3vw))`;
+    const dist = `calc(var(--orrery-${planetId}-width, 4vw) / ${widthDivisor} + var(--orrery-planet-label-gap, var(--orrery-planet-label-margin-top, 0.5vw)))`;
     switch (pos) {
       case 'right':
         return `translate(${dist}, -50%)`;
@@ -20663,8 +20666,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     // 0: bottom (South), 1: right (East, +90° CCW), 2: top (North, +180° CCW), 3: left (West, +270° CCW)
     const candidates = ['bottom', 'right', 'top', 'left'];
 
-    const marginTopVwStr = isMobile ? ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE : ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP;
-    const marginTopPx = (parseFloat(marginTopVwStr) || 0.3) * window.innerWidth / 100;
+    const marginTopVwStr = isMobile ? (ORRERY_PLANET_LABEL_GAP_MOBILE || ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE) : (ORRERY_PLANET_LABEL_GAP_DESKTOP || ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP);
+    const marginTopPx = (parseFloat(marginTopVwStr) || 0.5) * window.innerWidth / 100;
 
     const resolvedSummary = {};
     const posToNEWS = { bottom: 'S', right: 'E', top: 'N', left: 'W' };
