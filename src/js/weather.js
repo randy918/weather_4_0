@@ -11834,10 +11834,53 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_SUN_SIZZLE_BLEND_MODE = 'screen';                  // EDITABLE: Blend mode for duplicate sizzle layer
   const ORRERY_SUN_SIZZLE_Z_INDEX = '2';                          // EDITABLE: Sizzle duplicate layer relative z-index (stacked above primary)
 
+  // --- EDITABLE: Orrery Orbit Ring Soft Fade Mask Config (JCV) ---
+  // Option 4: Smoothly fades the gray orbit tracks in and out around each planet,
+  // eliminating abrupt edges and creating a natural, soft shadow fade on the orbit wires.
+  const ORRERY_RING_GAPS_ENABLED          = true;    // EDITABLE: Toggle soft fade gaps in orbit rings behind planets
+  const ORRERY_RING_GAP_PRESET            = 'BS-B';  // EDITABLE: Active preset: 'BS-A' (baseline) or 'BS-B' (+50% growth)
+
+  // === PRESET ARCHIVE: BS-A (Baseline Soft Fade) ===
+  // const ORRERY_RING_GAP_SCALE_DESKTOP     = 1.0;
+  // const ORRERY_RING_GAP_SCALE_MOBILE      = 1.0;
+  // const ORRERY_RING_GAP_CORE_PERCENT      = '25%';
+  // const ORRERY_RING_GAP_MID_PERCENT       = '60%';
+  // const ORRERY_SATURN_GAP_RADIUS_DESKTOP  = '7.5';
+  // const ORRERY_SATURN_GAP_RADIUS_MOBILE   = '8.5';
+  // const ORRERY_JUPITER_GAP_RADIUS_DESKTOP = '5.0';
+  // const ORRERY_JUPITER_GAP_RADIUS_MOBILE  = '5.8';
+  // const ORRERY_MARS_GAP_RADIUS_DESKTOP    = '3.6';
+  // const ORRERY_MARS_GAP_RADIUS_MOBILE     = '4.2';
+  // const ORRERY_EARTH_GAP_RADIUS_DESKTOP   = '4.2';
+  // const ORRERY_EARTH_GAP_RADIUS_MOBILE    = '4.8';
+  // const ORRERY_VENUS_GAP_RADIUS_DESKTOP   = '3.6';
+  // const ORRERY_VENUS_GAP_RADIUS_MOBILE    = '4.2';
+  // const ORRERY_MERCURY_GAP_RADIUS_DESKTOP = '3.0';
+  // const ORRERY_MERCURY_GAP_RADIUS_MOBILE  = '3.5';
+
+  // === ACTIVE PRESET: BS-B (+50% Growth Soft Fade) ===
+  const ORRERY_RING_GAP_SCALE_DESKTOP     = 1.5;     // EDITABLE Desktop: Multiplier for gap size around planets (+50% growth for BS-B)
+  const ORRERY_RING_GAP_SCALE_MOBILE      = 1.5;     // EDITABLE Mobile: Multiplier for gap size around planets (+50% growth for BS-B)
+  const ORRERY_RING_GAP_CORE_PERCENT      = '25%';   // EDITABLE: Inner core fully masked (0% to 100%)
+  const ORRERY_RING_GAP_MID_PERCENT       = '60%';   // EDITABLE: Midpoint of gradual shadow fade (0% to 100%)
+  const ORRERY_SATURN_GAP_RADIUS_DESKTOP  = '7.5';   // EDITABLE Desktop: Saturn soft fade radius (SVG units, covers planetary rings)
+  const ORRERY_SATURN_GAP_RADIUS_MOBILE   = '8.5';   // EDITABLE Mobile: Saturn soft fade radius
+  const ORRERY_JUPITER_GAP_RADIUS_DESKTOP = '5.0';   // EDITABLE Desktop: Jupiter soft fade radius
+  const ORRERY_JUPITER_GAP_RADIUS_MOBILE  = '5.8';   // EDITABLE Mobile: Jupiter soft fade radius
+  const ORRERY_MARS_GAP_RADIUS_DESKTOP    = '3.6';   // EDITABLE Desktop: Mars soft fade radius
+  const ORRERY_MARS_GAP_RADIUS_MOBILE     = '4.2';   // EDITABLE Mobile: Mars soft fade radius
+  const ORRERY_EARTH_GAP_RADIUS_DESKTOP   = '4.2';   // EDITABLE Desktop: Earth soft fade radius
+  const ORRERY_EARTH_GAP_RADIUS_MOBILE    = '4.8';   // EDITABLE Mobile: Earth soft fade radius
+  const ORRERY_VENUS_GAP_RADIUS_DESKTOP   = '3.6';   // EDITABLE Desktop: Venus soft fade radius
+  const ORRERY_VENUS_GAP_RADIUS_MOBILE    = '4.2';   // EDITABLE Mobile: Venus soft fade radius
+  const ORRERY_MERCURY_GAP_RADIUS_DESKTOP = '3.0';   // EDITABLE Desktop: Mercury soft fade radius
+  const ORRERY_MERCURY_GAP_RADIUS_MOBILE  = '3.5';   // EDITABLE Mobile: Mercury soft fade radius
+
   // --- EDITABLE: Orrery Planet Drop Shadow Group Config (JCV) ---
   // Configures planet drop shadows as a unified group on desktop & mobile.
   // The orbit rings serve as masks so shadows cast ONLY onto the gray orbit rings.
-  const ORRERY_PLANET_SHADOW_COLOR = 'rgba(0, 0, 0, 0.90)'; // EDITABLE: Planet drop shadow color & opacity
+  const ORRERY_PLANET_SHADOW_ENABLED      = false;   // EDITABLE: Toggle duplicate planet drop shadow layer (false when using virtual mask ring gaps)
+  const ORRERY_PLANET_SHADOW_COLOR        = 'rgba(0, 0, 0, 0.90)'; // EDITABLE: Planet drop shadow color & opacity
   const ORRERY_PLANET_SHADOW_BLUR_DESKTOP = '0.8vw';         // EDITABLE Desktop: Group drop shadow blur radius
   const ORRERY_PLANET_SHADOW_BLUR_MOBILE  = '1.2vw';         // EDITABLE Mobile: Group drop shadow blur radius
   const ORRERY_PLANET_SHADOW_X_DESKTOP    = '0.2vw';         // EDITABLE Desktop: Group drop shadow horizontal offset
@@ -12458,7 +12501,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1536';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1537';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -20744,6 +20787,83 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     function renderOrreryTracks(svgEl) {
       if (!svgEl) return;
       svgEl.innerHTML = '';
+      const isMobile = window.innerWidth <= 767;
+
+      if (ORRERY_RING_GAPS_ENABLED) {
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+
+        // Reusable radialGradient for soft, gradual shadow fade into the planet
+        const grad = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
+        grad.id = 'orrery-planet-fade-grad';
+        grad.setAttribute('cx', '50%');
+        grad.setAttribute('cy', '50%');
+        grad.setAttribute('r', '50%');
+
+        const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop1.setAttribute('offset', '0%');
+        stop1.setAttribute('stop-color', 'black');
+
+        const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop2.setAttribute('offset', ORRERY_RING_GAP_CORE_PERCENT);
+        stop2.setAttribute('stop-color', 'black');
+
+        const stop3 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop3.setAttribute('offset', ORRERY_RING_GAP_MID_PERCENT);
+        stop3.setAttribute('stop-color', '#666666');
+
+        const stop4 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop4.setAttribute('offset', '85%');
+        stop4.setAttribute('stop-color', '#cccccc');
+
+        const stop5 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop5.setAttribute('offset', '100%');
+        stop5.setAttribute('stop-color', 'white');
+
+        grad.appendChild(stop1);
+        grad.appendChild(stop2);
+        grad.appendChild(stop3);
+        grad.appendChild(stop4);
+        grad.appendChild(stop5);
+        defs.appendChild(grad);
+
+        const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
+        mask.id = 'orrery-orbit-tracks-gap-mask';
+
+        // Base white rectangle so all tracks are visible by default
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bg.setAttribute('x', '-10');
+        bg.setAttribute('y', '-10');
+        bg.setAttribute('width', '120');
+        bg.setAttribute('height', '120');
+        bg.setAttribute('fill', 'white');
+        mask.appendChild(bg);
+
+        const gapScale = isMobile ? ORRERY_RING_GAP_SCALE_MOBILE : ORRERY_RING_GAP_SCALE_DESKTOP;
+        const planetGaps = [
+          { r: 50.00, gap: isMobile ? ORRERY_SATURN_GAP_RADIUS_MOBILE : ORRERY_SATURN_GAP_RADIUS_DESKTOP,   angle: parseFloat(isMobile ? ORRERY_SATURN_ORBIT_ANGLE_MOBILE : ORRERY_SATURN_ORBIT_ANGLE_DESKTOP) || 0 },
+          { r: 42.86, gap: isMobile ? ORRERY_JUPITER_GAP_RADIUS_MOBILE : ORRERY_JUPITER_GAP_RADIUS_DESKTOP, angle: parseFloat(isMobile ? ORRERY_JUPITER_ORBIT_ANGLE_MOBILE : ORRERY_JUPITER_ORBIT_ANGLE_DESKTOP) || 0 },
+          { r: 35.71, gap: isMobile ? ORRERY_MARS_GAP_RADIUS_MOBILE : ORRERY_MARS_GAP_RADIUS_DESKTOP,       angle: parseFloat(isMobile ? ORRERY_MARS_ORBIT_ANGLE_MOBILE : ORRERY_MARS_ORBIT_ANGLE_DESKTOP) || 0 },
+          { r: 28.57, gap: isMobile ? ORRERY_EARTH_GAP_RADIUS_MOBILE : ORRERY_EARTH_GAP_RADIUS_DESKTOP,     angle: parseFloat(isMobile ? ORRERY_EARTH_ORBIT_ANGLE_MOBILE : ORRERY_EARTH_ORBIT_ANGLE_DESKTOP) || 0 },
+          { r: 21.43, gap: isMobile ? ORRERY_VENUS_GAP_RADIUS_MOBILE : ORRERY_VENUS_GAP_RADIUS_DESKTOP,     angle: parseFloat(isMobile ? ORRERY_VENUS_ORBIT_ANGLE_MOBILE : ORRERY_VENUS_ORBIT_ANGLE_DESKTOP) || 0 },
+          { r: 14.29, gap: isMobile ? ORRERY_MERCURY_GAP_RADIUS_MOBILE : ORRERY_MERCURY_GAP_RADIUS_DESKTOP, angle: parseFloat(isMobile ? ORRERY_MERCURY_ORBIT_ANGLE_MOBILE : ORRERY_MERCURY_ORBIT_ANGLE_DESKTOP) || 0 },
+        ];
+
+        planetGaps.forEach(({ r, gap, angle }) => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', `rotate(${angle} 50 50)`);
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '50');
+          c.setAttribute('cy', (50 - r).toString());
+          c.setAttribute('r', (parseFloat(gap) * gapScale).toString());
+          c.setAttribute('fill', 'url(#orrery-planet-fade-grad)');
+          g.appendChild(c);
+          mask.appendChild(g);
+        });
+
+        defs.appendChild(mask);
+        svgEl.appendChild(defs);
+      }
+
       // Render visible orbit track circles
       orreryTrackDefs.forEach(({ cls, id, r }) => {
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -20752,6 +20872,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         c.setAttribute('cx', '50');
         c.setAttribute('cy', '50');
         c.setAttribute('r', r);
+        if (ORRERY_RING_GAPS_ENABLED) {
+          c.setAttribute('mask', 'url(#orrery-orbit-tracks-gap-mask)');
+        }
         svgEl.appendChild(c);
       });
     }
@@ -20768,6 +20891,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     function ensureOrreryShadowsLayer(container) {
       if (!container) return;
       let shadowsLayer = container.querySelector('.orrery-shadows-layer');
+      if (!ORRERY_PLANET_SHADOW_ENABLED) {
+        if (shadowsLayer) shadowsLayer.remove();
+        return;
+      }
       if (!shadowsLayer) {
         shadowsLayer = document.createElement('div');
         shadowsLayer.className = 'orrery-shadows-layer';
