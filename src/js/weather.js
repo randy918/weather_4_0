@@ -11796,7 +11796,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const ORRERY_PLANET_LABEL_FONT_SIZE_DESKTOP = 'calc(var(--solar-flare-dial-size, var(--celestial-dial-size, 13.5vw)) * 0.11)'; // EDITABLE Desktop: Label font size
   const ORRERY_PLANET_LABEL_FONT_SIZE_MOBILE = 'calc(var(--solar-flare-dial-size, var(--celestial-dial-size, 13.5vw)) * 0.11)';  // EDITABLE Mobile: Label font size
   const ORRERY_PLANET_LABEL_GAP_DESKTOP = '1vw';             // EDITABLE Desktop: Space/gap y-above planet distance labels (between labels and planets)
-  const ORRERY_PLANET_LABEL_GAP_MOBILE  = '0.7vw';             // EDITABLE Mobile: Space/gap y-above planet distance labels
+  const ORRERY_PLANET_LABEL_GAP_MOBILE  = '1vw';             // EDITABLE Mobile: Space/gap y-above planet distance labels
   const ORRERY_PLANET_LABEL_MARGIN_TOP_DESKTOP = ORRERY_PLANET_LABEL_GAP_DESKTOP; // Backward compatibility alias
   const ORRERY_PLANET_LABEL_MARGIN_TOP_MOBILE  = ORRERY_PLANET_LABEL_GAP_MOBILE;  // Backward compatibility alias
   const ORRERY_LABEL_COLLISION_DETECTION_ENABLED = true;        // EDITABLE: Toggle automatic label collision detection & 90-deg CCW avoidance
@@ -12504,7 +12504,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1540';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1542';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
