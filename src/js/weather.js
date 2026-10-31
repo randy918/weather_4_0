@@ -2823,6 +2823,23 @@ import weatherConditions from '../data/weather-conditions.json';
   const HOURLY_BAR_BORDER_RADIUS = '.5vw 0.5vw 0.5 0.5'; // EDITABLE: Temp bars rounded corners
   const HOURLY_IMAGE_BORDER_RADIUS = '0.5vw';         // EDITABLE: Weather images rounded corners
   document.documentElement.style.setProperty('--hourly-image-border-radius', HOURLY_IMAGE_BORDER_RADIUS);
+
+  // EDITABLE: Hourly sky images joining & dimensions (JCV)
+  const HOURLY_MERGE_SAME_WEATHER_ENABLED = true;   // EDITABLE: Join adjacent hourly cells with identical weather into a continuous banner
+  const HOURLY_CELL_GAP_DESKTOP = '0.25vw';         // EDITABLE Desktop: Gap between hourly columns
+  const HOURLY_CELL_GAP_MOBILE = '0.25vw';          // EDITABLE Mobile: Gap between hourly columns
+  const HOURLY_CELL_GAP = HOURLY_CELL_GAP_DESKTOP;  // Fallback alias
+  const HOURLY_IMAGE_HEIGHT_DESKTOP = 'calc((100vw - 23 * var(--hourly-cell-gap-desktop, 0.25vw)) / 24)'; // EDITABLE Desktop: Height matching single cell width
+  const HOURLY_IMAGE_HEIGHT_MOBILE = 'calc((100vw - 23 * var(--hourly-cell-gap-mobile, 0.25vw)) / 24)';   // EDITABLE Mobile: Height matching single cell width
+  const HOURLY_IMAGE_HEIGHT = HOURLY_IMAGE_HEIGHT_DESKTOP; // Fallback alias
+
+  document.documentElement.style.setProperty('--hourly-cell-gap-desktop', HOURLY_CELL_GAP_DESKTOP);
+  document.documentElement.style.setProperty('--hourly-cell-gap-mobile', HOURLY_CELL_GAP_MOBILE);
+  document.documentElement.style.setProperty('--hourly-cell-gap', HOURLY_CELL_GAP);
+  document.documentElement.style.setProperty('--hourly-image-height-desktop', HOURLY_IMAGE_HEIGHT_DESKTOP);
+  document.documentElement.style.setProperty('--hourly-image-height-mobile', HOURLY_IMAGE_HEIGHT_MOBILE);
+  document.documentElement.style.setProperty('--hourly-image-height', HOURLY_IMAGE_HEIGHT);
+
   const HOURLY_MIN_HEIGHT_VW = 5.5; // EDITABLE: Minimum height for single-temperature 24-hour bars
 
   // EDITABLE: F&C Dual Temp mode strictly for 24-hour bars
@@ -12504,7 +12521,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1542';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1543';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22050,6 +22067,68 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     const imagesContainer = document.createElement('div');
     imagesContainer.className = 'hourly-images-container';
 
+    // Helper to extract weather image path for an hour
+    function getHourlyImagePath(hour) {
+      if (hour && hour.weather && hour.weather[0] && hour.weather[0].description) {
+        const desc = hour.weather[0].description;
+        const baseFileName = 'desc-' + desc.toLowerCase().replace(/\s+/g, '-') + '.jpg';
+        return 'img/' + baseFileName;
+      }
+      return 'img/desc-rem.jpg';
+    }
+
+    // Build image groups for adjacent hours with identical weather
+    const imageGroups = [];
+    if (HOURLY_MERGE_SAME_WEATHER_ENABLED) {
+      hourlyData.forEach((hour, index) => {
+        const imgPath = getHourlyImagePath(hour);
+        const lastGroup = imageGroups[imageGroups.length - 1];
+        if (lastGroup && lastGroup.imgPath === imgPath) {
+          lastGroup.span += 1;
+        } else {
+          imageGroups.push({
+            startIndex: index,
+            span: 1,
+            imgPath: imgPath
+          });
+        }
+      });
+    } else {
+      hourlyData.forEach((hour, index) => {
+        imageGroups.push({
+          startIndex: index,
+          span: 1,
+          imgPath: getHourlyImagePath(hour)
+        });
+      });
+    }
+
+    imageGroups.forEach(group => {
+      const imgCell = document.createElement('div');
+      imgCell.className = 'hourly-image';
+      imgCell.style.borderRadius = HOURLY_IMAGE_BORDER_RADIUS;
+      imgCell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
+
+      // Side-scrolling animation
+      const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
+      imgCell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
+      imgCell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
+
+      const imgPath = group.imgPath;
+      if (imgPath && imgPath !== 'img/desc-rem.jpg') {
+        const imgPreload = new Image();
+        imgPreload.onload = () => { imgCell.style.backgroundImage = `url('${imgPath}')`; };
+        imgPreload.onerror = () => {
+          imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
+          recordMissingAsset(imgPath);
+        };
+        imgPreload.src = imgPath;
+      } else {
+        imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
+      }
+      imagesContainer.appendChild(imgCell);
+    });
+
     let gradientsContainer = null;
     if (HOURLY_GRADIENTS_ENABLED) {
       gradientsContainer = document.createElement('div');
@@ -22108,34 +22187,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       
       barsContainer.appendChild(bar);
       
-      // 2. Image
-      const imgCell = document.createElement('div');
-      imgCell.className = 'hourly-image';
-      imgCell.style.borderRadius = HOURLY_IMAGE_BORDER_RADIUS;
-      
-      // Side-scrolling animation
-      const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
-      imgCell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
-      imgCell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
-
-      if (hour.weather && hour.weather[0]) {
-          const desc = hour.weather[0].description;
-          const baseFileName = 'desc-' + desc.toLowerCase().replace(/\s+/g, '-') + '.jpg';
-          const imgPath = 'img/' + baseFileName;
-          
-          const imgPreload = new Image();
-          imgPreload.onload = () => { imgCell.style.backgroundImage = `url('${imgPath}')`; };
-          imgPreload.onerror = () => {
-            imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
-            recordMissingAsset(imgPath);
-          };
-          imgPreload.src = imgPath;
-      } else {
-          imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
-      }
-      imagesContainer.appendChild(imgCell);
-
-      // 2b. Hourly Reflection Gradient Tinge Cell (Duplicate cell overlapping top of image)
+      // 2. Hourly Reflection Gradient Tinge Cell (Duplicate cell overlapping top of image)
       if (HOURLY_GRADIENTS_ENABLED && gradientsContainer) {
         const gradCell = document.createElement('div');
         gradCell.className = `hourly-gradient-cell hourly-gradient-cell-${index}`;

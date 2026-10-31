@@ -600,7 +600,11 @@ main {
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
     align-items: end;
-    gap: 0.25vw;
+    gap: var(--hourly-cell-gap-desktop, 0.25vw);
+
+    @media (max-width: 767px) {
+        gap: var(--hourly-cell-gap-mobile, var(--hourly-cell-gap-desktop, 0.25vw));
+    }
 }
 
 .hourly-bar {
@@ -627,9 +631,15 @@ main {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 0.25vw;
+    grid-template-rows: var(--hourly-image-height-desktop, calc((100vw - 5.75vw) / 24));
+    gap: var(--hourly-cell-gap-desktop, 0.25vw);
     margin: 0;
     padding: 0;
+
+    @media (max-width: 767px) {
+        grid-template-rows: var(--hourly-image-height-mobile, var(--hourly-image-height-desktop, calc((100vw - 5.75vw) / 24)));
+        gap: var(--hourly-cell-gap-mobile, var(--hourly-cell-gap-desktop, 0.25vw));
+    }
 }
 
 .hourly-gradients-container {
@@ -652,7 +662,7 @@ main {
 
 .hourly-image {
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: 100%;
     background-color: rgba(100, 100, 100, 0.3);
     background-size: auto 100%;
     background-repeat: repeat-x;
@@ -662,6 +672,7 @@ main {
 
 .hourly-gradient-cell {
     width: 100%;
+    height: 100%;
     aspect-ratio: 1 / 1;
     border-radius: var(--hourly-image-border-radius, 0.5vw);
     overflow: hidden;
@@ -692,10 +703,11 @@ main {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 0.25vw;
+    gap: var(--hourly-cell-gap-desktop, 0.25vw);
     margin-top: var(--hourly-label-space-above-desktop, 0.5vw);
 
     @media (max-width: 767px) {
+        gap: var(--hourly-cell-gap-mobile, var(--hourly-cell-gap-desktop, 0.25vw));
         margin-top: var(--hourly-label-space-above-mobile, var(--hourly-label-space-above-desktop, 0.5vw));
     }
 }
@@ -729,8 +741,12 @@ main {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 0.25vw;
+    gap: var(--hourly-cell-gap-desktop, 0.25vw);
     margin-top: 0vw;
+
+    @media (max-width: 767px) {
+        gap: var(--hourly-cell-gap-mobile, var(--hourly-cell-gap-desktop, 0.25vw));
+    }
 }
 
 .hourly-rain-cell {
