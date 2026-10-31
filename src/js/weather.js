@@ -10101,6 +10101,16 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_SPEED_IMPACT_LEVEL_W5_ARROW = 'up';     // EDITABLE
   const SOLAR_WIND_SPEED_IMPACT_LEVEL_W5_TEXT = 'Extreme Solar Gale'; // EDITABLE
 
+  // --- EDITABLE: Paired Sublabel Overlap Detection Config (Bz & W Gauges, JCV) ---
+  // Senses horizontal overlap between paired arrow-text-lines (e.g. Bz and W gauges) and,
+  // when they collide, inserts a soft return (<br>) after the first word on both lines.
+  const SOLAR_WIND_PAIR_OVERLAP_DETECTION_ENABLED_DESKTOP = false; // EDITABLE Desktop: Mobile-only for now
+  const SOLAR_WIND_PAIR_OVERLAP_DETECTION_ENABLED_MOBILE = true;   // EDITABLE Mobile: Sense overlap & wrap after 1st word
+  const SOLAR_WIND_PAIR_OVERLAP_BUFFER_DESKTOP = '0.4vw';          // EDITABLE Desktop: Minimum horizontal clearance buffer
+  const SOLAR_WIND_PAIR_OVERLAP_BUFFER_MOBILE = '0.4vw';           // EDITABLE Mobile: Minimum horizontal clearance buffer
+  const SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_DESKTOP = 1.05;        // EDITABLE Desktop: Line height when split into 2 lines
+  const SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_MOBILE = 1.05;         // EDITABLE Mobile: Line height when split into 2 lines
+
   // --- Flanking Duplicate Timezone Dials Config (JCV) ---
   // Duplicates the 1st (Pacific) and 5th (UK) dials down to the Sun/Earth row: [Pacific, Big Sun, Big Earth, UK]
   const CELESTIAL_DIALS_ENABLED = true;                         // EDITABLE: Enable/disable flanking dials in celestial row
@@ -11584,6 +11594,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-max-width-desktop', SOLAR_WIND_SPEED_SUBLABEL_MAX_WIDTH_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-max-width-mobile', SOLAR_WIND_SPEED_SUBLABEL_MAX_WIDTH_MOBILE);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-max-width', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_MAX_WIDTH_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_MAX_WIDTH_DESKTOP);
+    document.documentElement.style.setProperty('--solar-wind-pair-wrapped-line-height-desktop', String(SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_DESKTOP));
+    document.documentElement.style.setProperty('--solar-wind-pair-wrapped-line-height-mobile', String(SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_MOBILE));
+    document.documentElement.style.setProperty('--solar-wind-pair-wrapped-line-height', String(isMobile ? SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_MOBILE : SOLAR_WIND_PAIR_WRAPPED_LINE_HEIGHT_DESKTOP));
     if (typeof updateSolarWindSpeedDial === 'function') {
       updateSolarWindSpeedDial();
     }
@@ -16687,14 +16700,106 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     return 'down';
   })();
 
-  function formatImpactSublabelHtml(arrowDir, text) {
+  function formatImpactSublabelHtml(arrowDir, text, forceFirstWordBreak = false) {
     const iconClass = (arrowDir === 'down') ? 'fa-solid fa-arrow-down' : 'fa-solid fa-arrow-up';
-    if (text.includes('<br>')) {
-      const parts = text.split('<br>');
-      return `<span style="white-space: normal; font-family: 'medium', sans-serif;"><i class="${iconClass}" aria-hidden="true"></i> ${parts[0]}</span><br><span style="font-family: 'medium', sans-serif;">${parts.slice(1).join('<br>')}</span>`;
+    const rawStr = String(text || '');
+    const cleanSingleLine = rawStr.replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+    const escapedRaw = cleanSingleLine.replace(/"/g, '&quot;');
+
+    if (forceFirstWordBreak) {
+      const words = cleanSingleLine.split(' ');
+      if (words.length > 1) {
+        const firstWord = words[0];
+        const restWords = words.slice(1).join(' ');
+        return `<span class="impact-arrow-text-line impact-arrow-text-wrapped" data-arrow-dir="${arrowDir}" data-raw-text="${escapedRaw}" style="display: inline-block; white-space: nowrap; line-height: var(--solar-wind-pair-wrapped-line-height, 1.05); font-family: 'medium', sans-serif;"><i class="${iconClass}" aria-hidden="true"></i> ${firstWord}<br>${restWords}</span>`;
+      }
+    }
+
+    if (rawStr.includes('<br>')) {
+      const parts = rawStr.split(/<br\s*\/?>/i);
+      return `<span class="impact-arrow-text-line" data-arrow-dir="${arrowDir}" data-raw-text="${escapedRaw}" style="white-space: normal; font-family: 'medium', sans-serif;"><i class="${iconClass}" aria-hidden="true"></i> ${parts[0]}</span><br><span style="font-family: 'medium', sans-serif;">${parts.slice(1).join('<br>')}</span>`;
     }
     // Allow wrapping if needed by CSS
-    return `<span style="white-space: normal; font-family: 'medium', sans-serif;"><i class="${iconClass}" aria-hidden="true"></i> ${text}</span>`;
+    return `<span class="impact-arrow-text-line" data-arrow-dir="${arrowDir}" data-raw-text="${escapedRaw}" style="white-space: normal; font-family: 'medium', sans-serif;"><i class="${iconClass}" aria-hidden="true"></i> ${rawStr}</span>`;
+  }
+
+  // Generic overlap sensor for any pair of adjacent gauge sublabels (e.g. Bz and W gauges).
+  // Measures the natural single-line width/bounds of both arrow-text-lines; if they overlap,
+  // inserts a soft return (<br>) after the first word on both lines.
+  function resolvePairedSublabelOverlap(leftSublabelId, rightSublabelId) {
+    const leftSublabelEl = document.getElementById(leftSublabelId);
+    const rightSublabelEl = document.getElementById(rightSublabelId);
+    if (!leftSublabelEl || !rightSublabelEl) return;
+
+    const leftLineEl = leftSublabelEl.querySelector('.impact-arrow-text-line');
+    const rightLineEl = rightSublabelEl.querySelector('.impact-arrow-text-line');
+    if (!leftLineEl || !rightLineEl) return;
+
+    const leftArrow = leftLineEl.dataset.arrowDir || 'up';
+    const leftRaw = leftLineEl.dataset.rawText || '';
+    const rightArrow = rightLineEl.dataset.arrowDir || 'up';
+    const rightRaw = rightLineEl.dataset.rawText || '';
+    if (!leftRaw || !rightRaw) return;
+
+    const isMobile = window.innerWidth <= 767;
+    const enabled = isMobile
+      ? SOLAR_WIND_PAIR_OVERLAP_DETECTION_ENABLED_MOBILE
+      : SOLAR_WIND_PAIR_OVERLAP_DETECTION_ENABLED_DESKTOP;
+
+    if (!enabled) {
+      if (leftLineEl.classList.contains('impact-arrow-text-wrapped')) {
+        leftLineEl.outerHTML = formatImpactSublabelHtml(leftArrow, leftRaw, false);
+      }
+      if (rightLineEl.classList.contains('impact-arrow-text-wrapped')) {
+        rightLineEl.outerHTML = formatImpactSublabelHtml(rightArrow, rightRaw, false);
+      }
+      return;
+    }
+
+    // 1. Temporarily set both arrow-text-lines to single-line nowrap to sense natural overlap
+    const leftIconClass = (leftArrow === 'down') ? 'fa-solid fa-arrow-down' : 'fa-solid fa-arrow-up';
+    const rightIconClass = (rightArrow === 'down') ? 'fa-solid fa-arrow-down' : 'fa-solid fa-arrow-up';
+
+    leftLineEl.classList.remove('impact-arrow-text-wrapped');
+    leftLineEl.style.display = 'inline-block';
+    leftLineEl.style.whiteSpace = 'nowrap';
+    leftLineEl.style.removeProperty('line-height');
+    leftLineEl.innerHTML = `<i class="${leftIconClass}" aria-hidden="true"></i> ${leftRaw}`;
+
+    rightLineEl.classList.remove('impact-arrow-text-wrapped');
+    rightLineEl.style.display = 'inline-block';
+    rightLineEl.style.whiteSpace = 'nowrap';
+    rightLineEl.style.removeProperty('line-height');
+    rightLineEl.innerHTML = `<i class="${rightIconClass}" aria-hidden="true"></i> ${rightRaw}`;
+
+    const leftRect = leftLineEl.getBoundingClientRect();
+    const rightRect = rightLineEl.getBoundingClientRect();
+    if (leftRect.width === 0 || rightRect.width === 0) {
+      requestAnimationFrame(() => resolvePairedSublabelOverlap(leftSublabelId, rightSublabelId));
+      return;
+    }
+
+    const leftSubRect = leftSublabelEl.getBoundingClientRect();
+    const rightSubRect = rightSublabelEl.getBoundingClientRect();
+    const leftCenterX = leftSubRect.left + leftSubRect.width / 2;
+    const rightCenterX = rightSubRect.left + rightSubRect.width / 2;
+
+    const leftRightEdge = Math.max(leftRect.right, leftCenterX + leftRect.width / 2);
+    const rightLeftEdge = Math.min(rightRect.left, rightCenterX - rightRect.width / 2);
+
+    const bufferVwStr = isMobile ? SOLAR_WIND_PAIR_OVERLAP_BUFFER_MOBILE : SOLAR_WIND_PAIR_OVERLAP_BUFFER_DESKTOP;
+    const bufferVw = parseFloat(bufferVwStr) || 0;
+    const bufferPx = (bufferVw * window.innerWidth) / 100;
+
+    // 2. If the single-line labels overlap (or touch within buffer), add soft return after 1st word on both
+    if (leftRightEdge + bufferPx >= rightLeftEdge) {
+      leftLineEl.outerHTML = formatImpactSublabelHtml(leftArrow, leftRaw, true);
+      rightLineEl.outerHTML = formatImpactSublabelHtml(rightArrow, rightRaw, true);
+    }
+  }
+
+  function resolveBzSpeedSublabelOverlap() {
+    resolvePairedSublabelOverlap('solar-wind-bz-sublabel', 'solar-wind-speed-sublabel');
   }
 
   function getSolarFlareImpact(flareClass, trendDir) {
@@ -18699,6 +18804,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           sublabelEl.style.color = color;
         }
         sublabelEl.style.opacity = '1';
+        resolveBzSpeedSublabelOverlap();
       }
     }
 
@@ -18985,6 +19091,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           sublabelEl.style.color = color;
         }
         sublabelEl.style.opacity = '1';
+        resolveBzSpeedSublabelOverlap();
       }
     }
 
