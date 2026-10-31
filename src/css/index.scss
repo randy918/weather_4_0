@@ -621,6 +621,7 @@ main {
     display: grid;
     grid-template-columns: 1fr;
     position: relative;
+    z-index: 6;
     width: 100%;
     margin-top: 0.5vw;
 }
@@ -669,6 +670,8 @@ main {
     background-position: 0 center;
     overflow: hidden;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .hourly-gradient-cell {
@@ -937,6 +940,7 @@ main {
     display: grid;
     grid-template-columns: 1fr;
     position: relative;
+    z-index: 6;
     width: 100%;
     padding-top: 1.05vw;
     margin-bottom: -0.5vw;
@@ -988,6 +992,8 @@ main {
     background-position: 0 center;
     overflow: hidden;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     border-radius: var(--forecast-image-border-radius-desktop, 1vw);
 
     @media (max-width: 767px) {

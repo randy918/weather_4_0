@@ -12621,7 +12621,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1543';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1545';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22132,6 +22132,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
   // Weather Condition Tooltip Manager (shared by 24-hour and 8-day image cells)
   let conditionTooltipTimer = null;
+  let lastConditionTouchTime = 0;
+
   function getConditionTooltipElement() {
     let el = document.getElementById('weather-condition-tooltip');
     if (!el) {
@@ -22147,6 +22149,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (!CONDITION_TOOLTIP_ENABLED || !text) return;
     const tooltip = getConditionTooltipElement();
     tooltip.textContent = text;
+    tooltip.style.left = '0px';
+    tooltip.style.top = '0px';
     tooltip.classList.add('visible');
 
     if (conditionTooltipTimer) {
@@ -22178,7 +22182,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       tooltip.classList.remove('tooltip-below');
     }
 
-    // Auto-hide after 3 seconds on mobile touch
+    // Auto-hide after 3 seconds on mobile touch / tap
     conditionTooltipTimer = setTimeout(() => {
       hideConditionTooltip();
     }, 3000);
@@ -22195,9 +22199,37 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
   }
 
+  function attachConditionTooltipEvents(el, formattedDesc) {
+    if (!el || !formattedDesc) return;
+    el.dataset.weatherDesc = formattedDesc;
+    el.addEventListener('touchstart', () => {
+      lastConditionTouchTime = Date.now();
+      showConditionTooltip(el, formattedDesc);
+    }, { passive: true });
+    el.addEventListener('mouseenter', () => {
+      if (Date.now() - lastConditionTouchTime < 1000) return;
+      showConditionTooltip(el, formattedDesc);
+    });
+    el.addEventListener('mouseleave', () => {
+      if (Date.now() - lastConditionTouchTime < 1000) return;
+      hideConditionTooltip();
+    });
+    el.addEventListener('click', (e) => {
+      if (Date.now() - lastConditionTouchTime < 800) {
+        e.stopPropagation();
+        return;
+      }
+      showConditionTooltip(el, formattedDesc);
+      e.stopPropagation();
+    });
+  }
+
   // Dismiss tooltip on global scroll or touch elsewhere
   if (typeof window !== 'undefined') {
-    window.addEventListener('scroll', hideConditionTooltip, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (Date.now() - lastConditionTouchTime < 150) return;
+      hideConditionTooltip();
+    }, { passive: true });
     document.addEventListener('touchstart', (e) => {
       if (!e.target.closest('.hourly-image') && !e.target.closest('.forecast-image-cell')) {
         hideConditionTooltip();
@@ -22304,13 +22336,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
       const formattedDesc = formatWeatherCondition(group.description);
       if (formattedDesc) {
-        imgCell.dataset.weatherDesc = formattedDesc;
-        imgCell.addEventListener('mouseenter', () => showConditionTooltip(imgCell, formattedDesc));
-        imgCell.addEventListener('mouseleave', hideConditionTooltip);
-        imgCell.addEventListener('click', (e) => {
-          showConditionTooltip(imgCell, formattedDesc);
-          e.stopPropagation();
-        });
+        attachConditionTooltipEvents(imgCell, formattedDesc);
       }
 
       const imgPath = group.imgPath;
@@ -23332,13 +23358,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
       const formattedDesc = formatWeatherCondition(group.description);
       if (formattedDesc) {
-        cell.dataset.weatherDesc = formattedDesc;
-        cell.addEventListener('mouseenter', () => showConditionTooltip(cell, formattedDesc));
-        cell.addEventListener('mouseleave', hideConditionTooltip);
-        cell.addEventListener('click', (e) => {
-          showConditionTooltip(cell, formattedDesc);
-          e.stopPropagation();
-        });
+        attachConditionTooltipEvents(cell, formattedDesc);
       }
 
       const imgPath = group.imgPath;
