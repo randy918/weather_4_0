@@ -698,6 +698,30 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--forecast-gradient-group-opacity-mobile', FORECAST_GRADIENT_GROUP_OPACITY_MOBILE);
 
   // =========================================================================
+  // --- CONFIG: 8-DAY GRID - Sky Images Joining & Dimensions (JCV) ---
+  // =========================================================================
+  const FORECAST_MERGE_SAME_WEATHER_ENABLED = true;   // EDITABLE: Join adjacent 8-day daily cells with identical weather into a continuous banner
+  const FORECAST_CELL_GAP_DESKTOP = '1vw';           // EDITABLE Desktop: Gap between 8-day columns
+  const FORECAST_CELL_GAP_MOBILE = '1vw';            // EDITABLE Mobile: Gap between 8-day columns
+  const FORECAST_CELL_GAP = FORECAST_CELL_GAP_DESKTOP; // Fallback alias
+  const FORECAST_IMAGE_BORDER_RADIUS_DESKTOP = '1vw'; // EDITABLE Desktop: 8-day image rounded corners
+  const FORECAST_IMAGE_BORDER_RADIUS_MOBILE = '1vw';  // EDITABLE Mobile: 8-day image rounded corners
+  const FORECAST_IMAGE_BORDER_RADIUS = FORECAST_IMAGE_BORDER_RADIUS_DESKTOP; // Fallback alias
+  const FORECAST_IMAGE_HEIGHT_DESKTOP = 'calc((100vw - 7 * var(--forecast-cell-gap-desktop, 1vw)) / 8)'; // EDITABLE Desktop: Height matching single cell width
+  const FORECAST_IMAGE_HEIGHT_MOBILE = 'calc((100vw - 7 * var(--forecast-cell-gap-mobile, 1vw)) / 8)';   // EDITABLE Mobile: Height matching single cell width
+  const FORECAST_IMAGE_HEIGHT = FORECAST_IMAGE_HEIGHT_DESKTOP; // Fallback alias
+
+  document.documentElement.style.setProperty('--forecast-cell-gap-desktop', FORECAST_CELL_GAP_DESKTOP);
+  document.documentElement.style.setProperty('--forecast-cell-gap-mobile', FORECAST_CELL_GAP_MOBILE);
+  document.documentElement.style.setProperty('--forecast-cell-gap', FORECAST_CELL_GAP);
+  document.documentElement.style.setProperty('--forecast-image-border-radius-desktop', FORECAST_IMAGE_BORDER_RADIUS_DESKTOP);
+  document.documentElement.style.setProperty('--forecast-image-border-radius-mobile', FORECAST_IMAGE_BORDER_RADIUS_MOBILE);
+  document.documentElement.style.setProperty('--forecast-image-border-radius', FORECAST_IMAGE_BORDER_RADIUS);
+  document.documentElement.style.setProperty('--forecast-image-height-desktop', FORECAST_IMAGE_HEIGHT_DESKTOP);
+  document.documentElement.style.setProperty('--forecast-image-height-mobile', FORECAST_IMAGE_HEIGHT_MOBILE);
+  document.documentElement.style.setProperty('--forecast-image-height', FORECAST_IMAGE_HEIGHT);
+
+  // =========================================================================
   // --- CONFIG: 24-HOUR GRID - Temp Reflection Gradient Tinges (JCV) ---
   // (Applies EXCLUSIVELY to the 24-Hour Forecast Image cells; does NOT affect 8-Day)
   // =========================================================================
@@ -12521,7 +12545,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1543';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1542';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -23038,22 +23062,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         if (!container) {
           container = document.createElement('div');
           container.className = 'forecast-images-container';
-          
-          for (let i = 0; i < 8; i++) {
-            const cell = document.createElement('div');
-            cell.className = 'forecast-image-cell dayItem';
-            cell.style.aspectRatio = '1 / 1';
-            cell.style.borderRadius = '1vw';
-            cell.style.backgroundImage = "url('img/desc-rem.jpg')";
-            cell.style.backgroundSize = 'auto 100%';
-            cell.style.backgroundRepeat = 'repeat-x';
-            cell.style.backgroundPosition = '0 center';
-            const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
-            cell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
-            cell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
-            cell.style.overflow = 'hidden';
-            container.appendChild(cell);
-          }
         }
         if (!container.parentNode || container.parentNode !== wrapper) {
           wrapper.appendChild(container);
@@ -23088,43 +23096,76 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (!container) return;
     
     // Update the images mapping from API description
-    const cells = container.querySelectorAll('.forecast-image-cell');
-    const dailyData = data?.daily || [];
+    const dailyData = (data?.daily || []).slice(0, 8);
     
     // Console report: 8-day descriptions from API
     console.log('📅 === 8-Day DAILY Weather Descriptions ===');
-    dailyData.slice(0, 8).forEach((day, index) => {
+    dailyData.forEach((day, index) => {
       const description = day?.weather?.[0]?.description || 'N/A';
       console.log(`   Day ${index + 1}: ${description}`);
     });
     console.log('==========================================');
     
-    cells.forEach((cell, index) => {
-      const dayData = dailyData[index];
-      if (!dayData || !dayData.weather || !dayData.weather[0]) return;
-      
-      const description = dayData.weather[0].description;
-      const fileName = 'desc-' + description.toLowerCase().replace(/\s+/g, '-') + '.jpg';
-      const imgPath = 'img/' + fileName;
-      const fallbackPath = 'img/desc-rem.jpg';
-      
-      const lowTemp = (dayData.temp && typeof dayData.temp.min === 'number') ? dayData.temp.min : null;
-      let tingeLayer = '';
-      if (RAIN_ITEM_TINGE_ENABLED && lowTemp !== null) {
-        const lowTempColor = tempToColor(lowTemp) || 'transparent';
-        const tingeStop = window.innerWidth <= 767 ? RAIN_ITEM_TINGE_STOP_MOBILE : RAIN_ITEM_TINGE_STOP_DESKTOP;
-        tingeLayer = `linear-gradient(to bottom, ${lowTempColor} 0%, transparent ${tingeStop}), `;
+    function getForecastDayImagePath(dayData) {
+      if (dayData && dayData.weather && dayData.weather[0] && dayData.weather[0].description) {
+        const description = dayData.weather[0].description;
+        const fileName = 'desc-' + description.toLowerCase().replace(/\s+/g, '-') + '.jpg';
+        return 'img/' + fileName;
       }
-      
-      const imgPreload = new Image();
-      imgPreload.onload = () => {
-        cell.style.backgroundImage = `${tingeLayer}url('${imgPath}')`;
-      };
-      imgPreload.onerror = () => {
-        cell.style.backgroundImage = `${tingeLayer}url('${fallbackPath}')`;
-        recordMissingAsset(imgPath);
-      };
-      imgPreload.src = imgPath;
+      return 'img/desc-rem.jpg';
+    }
+
+    const imageGroups = [];
+    if (FORECAST_MERGE_SAME_WEATHER_ENABLED) {
+      dailyData.forEach((dayData, index) => {
+        const imgPath = getForecastDayImagePath(dayData);
+        const lastGroup = imageGroups[imageGroups.length - 1];
+        if (lastGroup && lastGroup.imgPath === imgPath) {
+          lastGroup.span += 1;
+        } else {
+          imageGroups.push({
+            startIndex: index,
+            span: 1,
+            imgPath: imgPath
+          });
+        }
+      });
+    } else {
+      dailyData.forEach((dayData, index) => {
+        imageGroups.push({
+          startIndex: index,
+          span: 1,
+          imgPath: getForecastDayImagePath(dayData)
+        });
+      });
+    }
+
+    container.innerHTML = '';
+    imageGroups.forEach(group => {
+      const cell = document.createElement('div');
+      cell.className = 'forecast-image-cell dayItem';
+      cell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
+
+      // Side-scrolling animation
+      const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
+      cell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
+      cell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
+
+      const imgPath = group.imgPath;
+      if (imgPath && imgPath !== 'img/desc-rem.jpg') {
+        const imgPreload = new Image();
+        imgPreload.onload = () => {
+          cell.style.backgroundImage = `url('${imgPath}')`;
+        };
+        imgPreload.onerror = () => {
+          cell.style.backgroundImage = `url('img/desc-rem.jpg')`;
+          recordMissingAsset(imgPath);
+        };
+        imgPreload.src = imgPath;
+      } else {
+        cell.style.backgroundImage = `url('img/desc-rem.jpg')`;
+      }
+      container.appendChild(cell);
     });
 
     // Update the 8-day low temp reflection gradient tinges

@@ -946,12 +946,18 @@ main {
     grid-area: 1 / 1;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 1vw;
+    grid-template-rows: var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8));
+    gap: var(--forecast-cell-gap-desktop, 1vw);
     width: 100%;
     margin: 0 auto;
     padding-top: 0;
     margin-bottom: 0;
     align-items: center;
+
+    @media (max-width: 767px) {
+        grid-template-rows: var(--forecast-image-height-mobile, var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8)));
+        gap: var(--forecast-cell-gap-mobile, var(--forecast-cell-gap-desktop, 1vw));
+    }
 }
 
 .forecast-gradients-container {
@@ -972,9 +978,26 @@ main {
     box-sizing: border-box;
 }
 
+.forecast-image-cell {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(100, 100, 100, 0.3);
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    background-position: 0 center;
+    overflow: hidden;
+    border-radius: var(--forecast-image-border-radius-desktop, 1vw);
+
+    @media (max-width: 767px) {
+        border-radius: var(--forecast-image-border-radius-mobile, var(--forecast-image-border-radius-desktop, 1vw));
+    }
+}
+
 .forecast-gradient-cell {
+    width: 100%;
+    height: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 1vw;
+    border-radius: var(--forecast-image-border-radius-desktop, 1vw);
     overflow: hidden;
     pointer-events: none;
     mix-blend-mode: var(--forecast-gradient-blend-mode, normal);
@@ -989,6 +1012,7 @@ main {
     background-position: top left;
 
     @media (max-width: 767px) {
+        border-radius: var(--forecast-image-border-radius-mobile, var(--forecast-image-border-radius-desktop, 1vw));
         background-image: linear-gradient(
             to bottom,
             var(--cell-gradient-top, transparent) 0%,
@@ -1004,9 +1028,13 @@ main {
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 1vw;
+    gap: var(--forecast-cell-gap-desktop, 1vw);
     padding-top: 0.25vw;
     margin-bottom: -.5vw; // EDITABLE: Gap above days and dates row
+
+    @media (max-width: 767px) {
+        gap: var(--forecast-cell-gap-mobile, var(--forecast-cell-gap-desktop, 1vw));
+    }
 }
 
 .dayItem {
@@ -1030,9 +1058,13 @@ main {
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 1vw;
+    gap: var(--forecast-cell-gap-desktop, 1vw);
     padding-top: 0vw; // EDITABLE: Gap between day dates row and rain inches row
     align-items: start;
+
+    @media (max-width: 767px) {
+        gap: var(--forecast-cell-gap-mobile, var(--forecast-cell-gap-desktop, 1vw));
+    }
 }
 
 .rainItem {
