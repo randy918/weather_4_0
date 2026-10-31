@@ -2864,6 +2864,82 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--hourly-image-height-mobile', HOURLY_IMAGE_HEIGHT_MOBILE);
   document.documentElement.style.setProperty('--hourly-image-height', HOURLY_IMAGE_HEIGHT);
 
+  // =========================================================================
+  // --- CONFIG: Weather Condition Tooltips on Hover / Tap (JCV) ---
+  // (Applies to both 24-Hour and 8-Day Sky Image Cells)
+  // =========================================================================
+  const CONDITION_TOOLTIP_ENABLED = true;                         // EDITABLE: Enable/disable hover/tap tooltip for weather images
+  const CONDITION_TOOLTIP_FONT_FAMILY_DESKTOP = "'medium', sans-serif"; // EDITABLE Desktop: Tooltip font family
+  const CONDITION_TOOLTIP_FONT_FAMILY_MOBILE = "'medium', sans-serif";  // EDITABLE Mobile: Tooltip font family
+  const CONDITION_TOOLTIP_FONT_FAMILY = CONDITION_TOOLTIP_FONT_FAMILY_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_FONT_SIZE_DESKTOP = '1.3vw';            // EDITABLE Desktop: Tooltip text size
+  const CONDITION_TOOLTIP_FONT_SIZE_MOBILE = '3.5vw';             // EDITABLE Mobile: Tooltip text size
+  const CONDITION_TOOLTIP_FONT_SIZE = CONDITION_TOOLTIP_FONT_SIZE_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_TEXT_COLOR_DESKTOP = '#ffffff';         // EDITABLE Desktop: Tooltip text color
+  const CONDITION_TOOLTIP_TEXT_COLOR_MOBILE = '#ffffff';          // EDITABLE Mobile: Tooltip text color
+  const CONDITION_TOOLTIP_TEXT_COLOR = CONDITION_TOOLTIP_TEXT_COLOR_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_BG_COLOR_DESKTOP = 'rgba(18, 18, 24, 0.92)'; // EDITABLE Desktop: Tooltip background color
+  const CONDITION_TOOLTIP_BG_COLOR_MOBILE = 'rgba(18, 18, 24, 0.95)';  // EDITABLE Mobile: Tooltip background color
+  const CONDITION_TOOLTIP_BG_COLOR = CONDITION_TOOLTIP_BG_COLOR_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_BORDER_COLOR_DESKTOP = 'rgba(255, 255, 255, 0.22)'; // EDITABLE Desktop: Tooltip border color
+  const CONDITION_TOOLTIP_BORDER_COLOR_MOBILE = 'rgba(255, 255, 255, 0.28)';  // EDITABLE Mobile: Tooltip border color
+  const CONDITION_TOOLTIP_BORDER_COLOR = CONDITION_TOOLTIP_BORDER_COLOR_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_BORDER_RADIUS_DESKTOP = '0.5vw';        // EDITABLE Desktop: Tooltip rounded corners
+  const CONDITION_TOOLTIP_BORDER_RADIUS_MOBILE = '1.5vw';         // EDITABLE Mobile: Tooltip rounded corners
+  const CONDITION_TOOLTIP_BORDER_RADIUS = CONDITION_TOOLTIP_BORDER_RADIUS_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_PADDING_DESKTOP = '0.35vw 0.8vw';       // EDITABLE Desktop: Tooltip internal padding (vertical horizontal)
+  const CONDITION_TOOLTIP_PADDING_MOBILE = '1.2vw 2.6vw';         // EDITABLE Mobile: Tooltip internal padding
+  const CONDITION_TOOLTIP_PADDING = CONDITION_TOOLTIP_PADDING_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_OFFSET_Y_DESKTOP = '0.6vw';             // EDITABLE Desktop: Tooltip distance above image
+  const CONDITION_TOOLTIP_OFFSET_Y_MOBILE = '1.5vw';              // EDITABLE Mobile: Tooltip distance above image
+  const CONDITION_TOOLTIP_OFFSET_Y = CONDITION_TOOLTIP_OFFSET_Y_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_OPACITY_DESKTOP = 1.0;                  // EDITABLE Desktop: Tooltip active opacity
+  const CONDITION_TOOLTIP_OPACITY_MOBILE = 1.0;                   // EDITABLE Mobile: Tooltip active opacity
+  const CONDITION_TOOLTIP_OPACITY = CONDITION_TOOLTIP_OPACITY_DESKTOP; // Fallback alias
+
+  const CONDITION_TOOLTIP_SHADOW_DESKTOP = '0 4px 16px rgba(0, 0, 0, 0.65)'; // EDITABLE Desktop: Tooltip drop shadow
+  const CONDITION_TOOLTIP_SHADOW_MOBILE = '0 4px 16px rgba(0, 0, 0, 0.75)';  // EDITABLE Mobile: Tooltip drop shadow
+  const CONDITION_TOOLTIP_SHADOW = CONDITION_TOOLTIP_SHADOW_DESKTOP; // Fallback alias
+
+  document.documentElement.style.setProperty('--condition-tooltip-font-family-desktop', CONDITION_TOOLTIP_FONT_FAMILY_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-font-family-mobile', CONDITION_TOOLTIP_FONT_FAMILY_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-font-family', CONDITION_TOOLTIP_FONT_FAMILY);
+  document.documentElement.style.setProperty('--condition-tooltip-font-size-desktop', CONDITION_TOOLTIP_FONT_SIZE_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-font-size-mobile', CONDITION_TOOLTIP_FONT_SIZE_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-font-size', CONDITION_TOOLTIP_FONT_SIZE);
+  document.documentElement.style.setProperty('--condition-tooltip-text-color-desktop', CONDITION_TOOLTIP_TEXT_COLOR_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-text-color-mobile', CONDITION_TOOLTIP_TEXT_COLOR_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-text-color', CONDITION_TOOLTIP_TEXT_COLOR);
+  document.documentElement.style.setProperty('--condition-tooltip-bg-color-desktop', CONDITION_TOOLTIP_BG_COLOR_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-bg-color-mobile', CONDITION_TOOLTIP_BG_COLOR_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-bg-color', CONDITION_TOOLTIP_BG_COLOR);
+  document.documentElement.style.setProperty('--condition-tooltip-border-color-desktop', CONDITION_TOOLTIP_BORDER_COLOR_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-border-color-mobile', CONDITION_TOOLTIP_BORDER_COLOR_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-border-color', CONDITION_TOOLTIP_BORDER_COLOR);
+  document.documentElement.style.setProperty('--condition-tooltip-border-radius-desktop', CONDITION_TOOLTIP_BORDER_RADIUS_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-border-radius-mobile', CONDITION_TOOLTIP_BORDER_RADIUS_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-border-radius', CONDITION_TOOLTIP_BORDER_RADIUS);
+  document.documentElement.style.setProperty('--condition-tooltip-padding-desktop', CONDITION_TOOLTIP_PADDING_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-padding-mobile', CONDITION_TOOLTIP_PADDING_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-padding', CONDITION_TOOLTIP_PADDING);
+  document.documentElement.style.setProperty('--condition-tooltip-offset-y-desktop', CONDITION_TOOLTIP_OFFSET_Y_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-offset-y-mobile', CONDITION_TOOLTIP_OFFSET_Y_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-offset-y', CONDITION_TOOLTIP_OFFSET_Y);
+  document.documentElement.style.setProperty('--condition-tooltip-opacity-desktop', String(CONDITION_TOOLTIP_OPACITY_DESKTOP));
+  document.documentElement.style.setProperty('--condition-tooltip-opacity-mobile', String(CONDITION_TOOLTIP_OPACITY_MOBILE));
+  document.documentElement.style.setProperty('--condition-tooltip-opacity', String(CONDITION_TOOLTIP_OPACITY));
+  document.documentElement.style.setProperty('--condition-tooltip-shadow-desktop', CONDITION_TOOLTIP_SHADOW_DESKTOP);
+  document.documentElement.style.setProperty('--condition-tooltip-shadow-mobile', CONDITION_TOOLTIP_SHADOW_MOBILE);
+  document.documentElement.style.setProperty('--condition-tooltip-shadow', CONDITION_TOOLTIP_SHADOW);
+
   const HOURLY_MIN_HEIGHT_VW = 5.5; // EDITABLE: Minimum height for single-temperature 24-hour bars
 
   // EDITABLE: F&C Dual Temp mode strictly for 24-hour bars
@@ -12545,7 +12621,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1542';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1543';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22045,6 +22121,90 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
   }
 
+  // Helper to format weather description into Title Case (e.g. "Overcast Clouds")
+  function formatWeatherCondition(desc) {
+    if (!desc || typeof desc !== 'string') return '';
+    return desc
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  // Weather Condition Tooltip Manager (shared by 24-hour and 8-day image cells)
+  let conditionTooltipTimer = null;
+  function getConditionTooltipElement() {
+    let el = document.getElementById('weather-condition-tooltip');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'weather-condition-tooltip';
+      el.className = 'weather-condition-tooltip';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function showConditionTooltip(targetEl, text) {
+    if (!CONDITION_TOOLTIP_ENABLED || !text) return;
+    const tooltip = getConditionTooltipElement();
+    tooltip.textContent = text;
+    tooltip.classList.add('visible');
+
+    if (conditionTooltipTimer) {
+      clearTimeout(conditionTooltipTimer);
+      conditionTooltipTimer = null;
+    }
+
+    const rect = targetEl.getBoundingClientRect();
+    const tipWidth = tooltip.offsetWidth || 100;
+    const halfWidth = tipWidth / 2;
+    const margin = 8;
+    let targetX = rect.left + rect.width / 2;
+
+    // Keep within horizontal screen bounds
+    if (targetX - halfWidth < margin) {
+      targetX = margin + halfWidth;
+    } else if (targetX + halfWidth > window.innerWidth - margin) {
+      targetX = window.innerWidth - margin - halfWidth;
+    }
+
+    tooltip.style.left = `${targetX}px`;
+
+    // Position above target, or below if too close to top edge
+    if (rect.top - (tooltip.offsetHeight || 30) < 10) {
+      tooltip.style.top = `${rect.bottom}px`;
+      tooltip.classList.add('tooltip-below');
+    } else {
+      tooltip.style.top = `${rect.top}px`;
+      tooltip.classList.remove('tooltip-below');
+    }
+
+    // Auto-hide after 3 seconds on mobile touch
+    conditionTooltipTimer = setTimeout(() => {
+      hideConditionTooltip();
+    }, 3000);
+  }
+
+  function hideConditionTooltip() {
+    if (conditionTooltipTimer) {
+      clearTimeout(conditionTooltipTimer);
+      conditionTooltipTimer = null;
+    }
+    const tooltip = document.getElementById('weather-condition-tooltip');
+    if (tooltip) {
+      tooltip.classList.remove('visible');
+    }
+  }
+
+  // Dismiss tooltip on global scroll or touch elsewhere
+  if (typeof window !== 'undefined') {
+    window.addEventListener('scroll', hideConditionTooltip, { passive: true });
+    document.addEventListener('touchstart', (e) => {
+      if (!e.target.closest('.hourly-image') && !e.target.closest('.forecast-image-cell')) {
+        hideConditionTooltip();
+      }
+    }, { passive: true });
+  }
+
   // Create and update the 24-hour forecast row
   function updateHourlyForecast(data) {
     const containerId = 'hourly-forecast-wrapper';
@@ -22106,6 +22266,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (HOURLY_MERGE_SAME_WEATHER_ENABLED) {
       hourlyData.forEach((hour, index) => {
         const imgPath = getHourlyImagePath(hour);
+        const desc = (hour.weather && hour.weather[0] && hour.weather[0].description) ? hour.weather[0].description : '';
         const lastGroup = imageGroups[imageGroups.length - 1];
         if (lastGroup && lastGroup.imgPath === imgPath) {
           lastGroup.span += 1;
@@ -22113,16 +22274,19 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           imageGroups.push({
             startIndex: index,
             span: 1,
-            imgPath: imgPath
+            imgPath: imgPath,
+            description: desc
           });
         }
       });
     } else {
       hourlyData.forEach((hour, index) => {
+        const desc = (hour.weather && hour.weather[0] && hour.weather[0].description) ? hour.weather[0].description : '';
         imageGroups.push({
           startIndex: index,
           span: 1,
-          imgPath: getHourlyImagePath(hour)
+          imgPath: getHourlyImagePath(hour),
+          description: desc
         });
       });
     }
@@ -22137,6 +22301,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
       imgCell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
       imgCell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
+
+      const formattedDesc = formatWeatherCondition(group.description);
+      if (formattedDesc) {
+        imgCell.dataset.weatherDesc = formattedDesc;
+        imgCell.addEventListener('mouseenter', () => showConditionTooltip(imgCell, formattedDesc));
+        imgCell.addEventListener('mouseleave', hideConditionTooltip);
+        imgCell.addEventListener('click', (e) => {
+          showConditionTooltip(imgCell, formattedDesc);
+          e.stopPropagation();
+        });
+      }
 
       const imgPath = group.imgPath;
       if (imgPath && imgPath !== 'img/desc-rem.jpg') {
@@ -23119,6 +23294,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (FORECAST_MERGE_SAME_WEATHER_ENABLED) {
       dailyData.forEach((dayData, index) => {
         const imgPath = getForecastDayImagePath(dayData);
+        const desc = (dayData && dayData.weather && dayData.weather[0] && dayData.weather[0].description) ? dayData.weather[0].description : '';
         const lastGroup = imageGroups[imageGroups.length - 1];
         if (lastGroup && lastGroup.imgPath === imgPath) {
           lastGroup.span += 1;
@@ -23126,16 +23302,19 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           imageGroups.push({
             startIndex: index,
             span: 1,
-            imgPath: imgPath
+            imgPath: imgPath,
+            description: desc
           });
         }
       });
     } else {
       dailyData.forEach((dayData, index) => {
+        const desc = (dayData && dayData.weather && dayData.weather[0] && dayData.weather[0].description) ? dayData.weather[0].description : '';
         imageGroups.push({
           startIndex: index,
           span: 1,
-          imgPath: getForecastDayImagePath(dayData)
+          imgPath: getForecastDayImagePath(dayData),
+          description: desc
         });
       });
     }
@@ -23150,6 +23329,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
       cell.style.setProperty('animation', `scroll-weather-bg ${WEATHER_IMAGE_SCROLL_SPEED_S}s linear infinite`, 'important');
       cell.style.setProperty('animation-delay', `${randomDelay}s`, 'important');
+
+      const formattedDesc = formatWeatherCondition(group.description);
+      if (formattedDesc) {
+        cell.dataset.weatherDesc = formattedDesc;
+        cell.addEventListener('mouseenter', () => showConditionTooltip(cell, formattedDesc));
+        cell.addEventListener('mouseleave', hideConditionTooltip);
+        cell.addEventListener('click', (e) => {
+          showConditionTooltip(cell, formattedDesc);
+          e.stopPropagation();
+        });
+      }
 
       const imgPath = group.imgPath;
       if (imgPath && imgPath !== 'img/desc-rem.jpg') {

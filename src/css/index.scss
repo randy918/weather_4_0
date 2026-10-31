@@ -668,6 +668,7 @@ main {
     background-repeat: repeat-x;
     background-position: 0 center;
     overflow: hidden;
+    cursor: pointer;
 }
 
 .hourly-gradient-cell {
@@ -986,6 +987,7 @@ main {
     background-repeat: repeat-x;
     background-position: 0 center;
     overflow: hidden;
+    cursor: pointer;
     border-radius: var(--forecast-image-border-radius-desktop, 1vw);
 
     @media (max-width: 767px) {
@@ -4213,6 +4215,60 @@ main {
         visibility: visible !important;
     }
 }
+
+// Weather Condition Tooltip (JCV-driven)
+.weather-condition-tooltip {
+    position: fixed;
+    z-index: 99999;
+    pointer-events: none;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: var(--condition-tooltip-font-family-desktop, 'medium', sans-serif);
+    font-size: var(--condition-tooltip-font-size-desktop, 1.3vw);
+    color: var(--condition-tooltip-text-color-desktop, #ffffff);
+    background: var(--condition-tooltip-bg-color-desktop, rgba(18, 18, 24, 0.92));
+    border: 1px solid var(--condition-tooltip-border-color-desktop, rgba(255, 255, 255, 0.22));
+    border-radius: var(--condition-tooltip-border-radius-desktop, 0.5vw);
+    padding: var(--condition-tooltip-padding-desktop, 0.35vw 0.8vw);
+    box-shadow: var(--condition-tooltip-shadow-desktop, 0 4px 16px rgba(0, 0, 0, 0.65));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: translate(-50%, calc(-100% - var(--condition-tooltip-offset-y-desktop, 0.6vw)));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0.15s;
+
+    &.visible {
+        opacity: var(--condition-tooltip-opacity-desktop, 1);
+        visibility: visible;
+    }
+
+    &.tooltip-below {
+        transform: translate(-50%, var(--condition-tooltip-offset-y-desktop, 0.6vw));
+    }
+
+    @media (max-width: 767px) {
+        font-family: var(--condition-tooltip-font-family-mobile, var(--condition-tooltip-font-family-desktop, 'medium', sans-serif));
+        font-size: var(--condition-tooltip-font-size-mobile, 3.5vw);
+        color: var(--condition-tooltip-text-color-mobile, var(--condition-tooltip-text-color-desktop, #ffffff));
+        background: var(--condition-tooltip-bg-color-mobile, var(--condition-tooltip-bg-color-desktop, rgba(18, 18, 24, 0.95)));
+        border: 1px solid var(--condition-tooltip-border-color-mobile, var(--condition-tooltip-border-color-desktop, rgba(255, 255, 255, 0.28)));
+        border-radius: var(--condition-tooltip-border-radius-mobile, var(--condition-tooltip-border-radius-desktop, 1.5vw));
+        padding: var(--condition-tooltip-padding-mobile, var(--condition-tooltip-padding-desktop, 1.2vw 2.6vw));
+        box-shadow: var(--condition-tooltip-shadow-mobile, var(--condition-tooltip-shadow-desktop, 0 4px 16px rgba(0, 0, 0, 0.75)));
+        transform: translate(-50%, calc(-100% - var(--condition-tooltip-offset-y-mobile, var(--condition-tooltip-offset-y-desktop, 1.5vw))));
+
+        &.tooltip-below {
+            transform: translate(-50%, var(--condition-tooltip-offset-y-mobile, var(--condition-tooltip-offset-y-desktop, 1.5vw)));
+        }
+
+        &.visible {
+            opacity: var(--condition-tooltip-opacity-mobile, var(--condition-tooltip-opacity-desktop, 1));
+        }
+    }
+}
+
 
 
 
