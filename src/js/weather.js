@@ -12655,7 +12655,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1549';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1550';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22365,6 +22365,44 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }, { passive: true });
   }
 
+  // Helper to apply single-column or multi-column continuous temperature tinge to a gradient cell
+  function applyGradientCellColors(gradCell, colors, topA, midA, botA, varPrefix) {
+    const validColors = (colors || []).filter(Boolean);
+    if (validColors.length === 0) return;
+
+    const allSame = validColors.every(c => c === validColors[0]);
+    if (allSame) {
+      gradCell.classList.remove('multi-color-gradient');
+      gradCell.style.removeProperty('background-image');
+      const baseColor = validColors[0];
+      const hsl = parseHslString(baseColor);
+      if (hsl) {
+        const [h, s, l] = hsl;
+        gradCell.style.setProperty(`${varPrefix}-gradient-top`, `hsla(${h}, ${s}%, ${l}%, ${topA})`);
+        gradCell.style.setProperty(`${varPrefix}-gradient-mid`, `hsla(${h}, ${s}%, ${l}%, ${midA})`);
+        gradCell.style.setProperty(`${varPrefix}-gradient-bottom`, `hsla(${h}, ${s}%, ${l}%, ${botA})`);
+      } else {
+        gradCell.style.setProperty(`${varPrefix}-gradient-top`, `color-mix(in srgb, ${baseColor} ${Math.round(topA * 100)}%, transparent)`);
+        gradCell.style.setProperty(`${varPrefix}-gradient-mid`, `color-mix(in srgb, ${baseColor} ${Math.round(midA * 100)}%, transparent)`);
+        gradCell.style.setProperty(`${varPrefix}-gradient-bottom`, `color-mix(in srgb, ${baseColor} ${Math.round(botA * 100)}%, transparent)`);
+      }
+    } else {
+      const n = validColors.length;
+      const stops = [];
+      for (let k = 0; k < n; k++) {
+        const startPct = k === 0 ? 0 : ((k + 0.25) / n) * 100;
+        const endPct = k === n - 1 ? 100 : ((k + 0.75) / n) * 100;
+        stops.push(`${validColors[k]} ${startPct.toFixed(2)}%`);
+        stops.push(`${validColors[k]} ${endPct.toFixed(2)}%`);
+      }
+      gradCell.classList.add('multi-color-gradient');
+      gradCell.style.backgroundImage = `linear-gradient(to right, ${stops.join(', ')})`;
+      gradCell.style.setProperty(`${varPrefix}-mask-top`, `rgba(0, 0, 0, ${topA})`);
+      gradCell.style.setProperty(`${varPrefix}-mask-mid`, `rgba(0, 0, 0, ${midA})`);
+      gradCell.style.setProperty(`${varPrefix}-mask-bottom`, `rgba(0, 0, 0, ${botA})`);
+    }
+  }
+
   // Create and update the 24-hour forecast row
   function updateHourlyForecast(data) {
     const containerId = 'hourly-forecast-wrapper';
@@ -22486,6 +22524,29 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (HOURLY_GRADIENTS_ENABLED) {
       gradientsContainer = document.createElement('div');
       gradientsContainer.className = 'hourly-gradients-container';
+
+      const isMobile = window.innerWidth <= 767;
+      const topA = isMobile ? HOURLY_GRADIENT_OPACITY_TOP_MOBILE : HOURLY_GRADIENT_OPACITY_TOP_DESKTOP;
+      const midA = isMobile ? HOURLY_GRADIENT_OPACITY_MID_MOBILE : HOURLY_GRADIENT_OPACITY_MID_DESKTOP;
+      const botA = isMobile ? HOURLY_GRADIENT_OPACITY_BOTTOM_MOBILE : HOURLY_GRADIENT_OPACITY_BOTTOM_DESKTOP;
+
+      imageGroups.forEach(group => {
+        const gradCell = document.createElement('div');
+        gradCell.className = `hourly-gradient-cell hourly-gradient-cell-${group.startIndex}`;
+        gradCell.style.borderRadius = HOURLY_IMAGE_BORDER_RADIUS;
+        gradCell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
+        gradCell.dataset.startIndex = group.startIndex;
+        gradCell.dataset.span = group.span;
+
+        const groupColors = [];
+        for (let k = 0; k < group.span; k++) {
+          const hour = hourlyData[group.startIndex + k];
+          const tempF = typeof hour?.temp === 'number' ? Math.round(hour.temp) : 0;
+          groupColors.push(tempToColor(tempF));
+        }
+        applyGradientCellColors(gradCell, groupColors, topA, midA, botA, '--hourly-cell');
+        gradientsContainer.appendChild(gradCell);
+      });
     }
     
     const labelsContainer = document.createElement('div');
@@ -22539,35 +22600,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
       
       barsContainer.appendChild(bar);
-      
-      // 2. Hourly Reflection Gradient Tinge Cell (Duplicate cell overlapping top of image)
-      if (HOURLY_GRADIENTS_ENABLED && gradientsContainer) {
-        const gradCell = document.createElement('div');
-        gradCell.className = `hourly-gradient-cell hourly-gradient-cell-${index}`;
-        gradCell.style.borderRadius = HOURLY_IMAGE_BORDER_RADIUS;
-
-        const hourColor = tempToColor(tempF);
-        if (hourColor) {
-          const isMobile = window.innerWidth <= 767;
-          const topA = isMobile ? HOURLY_GRADIENT_OPACITY_TOP_MOBILE : HOURLY_GRADIENT_OPACITY_TOP_DESKTOP;
-          const midA = isMobile ? HOURLY_GRADIENT_OPACITY_MID_MOBILE : HOURLY_GRADIENT_OPACITY_MID_DESKTOP;
-          const botA = isMobile ? HOURLY_GRADIENT_OPACITY_BOTTOM_MOBILE : HOURLY_GRADIENT_OPACITY_BOTTOM_DESKTOP;
-
-          const hsl = parseHslString(hourColor);
-          if (hsl) {
-            const [h, s, l] = hsl;
-            gradCell.style.setProperty('--hourly-cell-gradient-top', `hsla(${h}, ${s}%, ${l}%, ${topA})`);
-            gradCell.style.setProperty('--hourly-cell-gradient-mid', `hsla(${h}, ${s}%, ${l}%, ${midA})`);
-            gradCell.style.setProperty('--hourly-cell-gradient-bottom', `hsla(${h}, ${s}%, ${l}%, ${botA})`);
-          } else {
-            gradCell.style.setProperty('--hourly-cell-gradient-top', `color-mix(in srgb, ${hourColor} ${Math.round(topA * 100)}%, transparent)`);
-            gradCell.style.setProperty('--hourly-cell-gradient-mid', `color-mix(in srgb, ${hourColor} ${Math.round(midA * 100)}%, transparent)`);
-            gradCell.style.setProperty('--hourly-cell-gradient-bottom', `color-mix(in srgb, ${hourColor} ${Math.round(botA * 100)}%, transparent)`);
-          }
-          gradCell.title = `Hour ${index + 1}: ${tempF}°`;
-        }
-        gradientsContainer.appendChild(gradCell);
-      }
       
       // 3. Label
       const label = document.createElement('div');
@@ -22643,23 +22675,16 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     const botA = isMobile ? HOURLY_GRADIENT_OPACITY_BOTTOM_MOBILE : HOURLY_GRADIENT_OPACITY_BOTTOM_DESKTOP;
 
     gradCells.forEach((gradCell, index) => {
-      const hour = hourlyData[index];
-      if (!hour) return;
-      const tempF = typeof hour.temp === 'number' ? Math.round(hour.temp) : 0;
-      const hourColor = tempToColor(tempF);
-      if (!hourColor) return;
-
-      const hsl = parseHslString(hourColor);
-      if (hsl) {
-        const [h, s, l] = hsl;
-        gradCell.style.setProperty('--hourly-cell-gradient-top', `hsla(${h}, ${s}%, ${l}%, ${topA})`);
-        gradCell.style.setProperty('--hourly-cell-gradient-mid', `hsla(${h}, ${s}%, ${l}%, ${midA})`);
-        gradCell.style.setProperty('--hourly-cell-gradient-bottom', `hsla(${h}, ${s}%, ${l}%, ${botA})`);
-      } else {
-        gradCell.style.setProperty('--hourly-cell-gradient-top', `color-mix(in srgb, ${hourColor} ${Math.round(topA * 100)}%, transparent)`);
-        gradCell.style.setProperty('--hourly-cell-gradient-mid', `color-mix(in srgb, ${hourColor} ${Math.round(midA * 100)}%, transparent)`);
-        gradCell.style.setProperty('--hourly-cell-gradient-bottom', `color-mix(in srgb, ${hourColor} ${Math.round(botA * 100)}%, transparent)`);
+      const startIndex = parseInt(gradCell.dataset.startIndex ?? index, 10);
+      const span = parseInt(gradCell.dataset.span ?? 1, 10);
+      const groupColors = [];
+      for (let k = 0; k < span; k++) {
+        const hour = hourlyData[startIndex + k];
+        if (!hour) continue;
+        const tempF = typeof hour.temp === 'number' ? Math.round(hour.temp) : 0;
+        groupColors.push(tempToColor(tempF));
       }
+      applyGradientCellColors(gradCell, groupColors, topA, midA, botA, '--hourly-cell');
     });
   }
 
@@ -23399,11 +23424,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         if (FORECAST_GRADIENTS_ENABLED && !gradContainer) {
           gradContainer = document.createElement('div');
           gradContainer.className = 'forecast-gradients-container';
-          for (let i = 0; i < 8; i++) {
-            const gradCell = document.createElement('div');
-            gradCell.className = `forecast-gradient-cell forecast-gradient-cell-${i}`;
-            gradContainer.appendChild(gradCell);
-          }
           wrapper.appendChild(gradContainer);
         }
         
@@ -23414,11 +23434,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     } else if (FORECAST_GRADIENTS_ENABLED && !gradContainer && wrapper) {
       gradContainer = document.createElement('div');
       gradContainer.className = 'forecast-gradients-container';
-      for (let i = 0; i < 8; i++) {
-        const gradCell = document.createElement('div');
-        gradCell.className = `forecast-gradient-cell forecast-gradient-cell-${i}`;
-        gradContainer.appendChild(gradCell);
-      }
       wrapper.appendChild(gradContainer);
     }
     
@@ -23506,36 +23521,31 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       container.appendChild(cell);
     });
 
-    // Update the 8-day low temp reflection gradient tinges
+    // Update the 8-day low temp reflection gradient tinges (merged to match imageGroups)
     if (gradContainer) {
       if (FORECAST_GRADIENTS_ENABLED) {
         gradContainer.style.display = '';
-        const gradCells = gradContainer.querySelectorAll('.forecast-gradient-cell');
+        gradContainer.innerHTML = '';
         const isMobile = window.innerWidth <= 767;
         const topA = isMobile ? FORECAST_GRADIENT_OPACITY_TOP_MOBILE : FORECAST_GRADIENT_OPACITY_TOP_DESKTOP;
         const midA = isMobile ? FORECAST_GRADIENT_OPACITY_MID_MOBILE : FORECAST_GRADIENT_OPACITY_MID_DESKTOP;
         const botA = isMobile ? FORECAST_GRADIENT_OPACITY_BOTTOM_MOBILE : FORECAST_GRADIENT_OPACITY_BOTTOM_DESKTOP;
 
-        gradCells.forEach((gradCell, index) => {
-          const dayData = dailyData[index];
-          const loTemp = dayData?.temp?.min;
-          if (typeof loTemp !== 'number') return;
-          const loTempF = Math.round(loTemp);
-          const loColor = tempToColor(loTempF);
-          if (!loColor) return;
+        imageGroups.forEach(group => {
+          const gradCell = document.createElement('div');
+          gradCell.className = `forecast-gradient-cell forecast-gradient-cell-${group.startIndex}`;
+          gradCell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
 
-          const hsl = parseHslString(loColor);
-          if (hsl) {
-            const [h, s, l] = hsl;
-            gradCell.style.setProperty('--cell-gradient-top', `hsla(${h}, ${s}%, ${l}%, ${topA})`);
-            gradCell.style.setProperty('--cell-gradient-mid', `hsla(${h}, ${s}%, ${l}%, ${midA})`);
-            gradCell.style.setProperty('--cell-gradient-bottom', `hsla(${h}, ${s}%, ${l}%, ${botA})`);
-          } else {
-            gradCell.style.setProperty('--cell-gradient-top', `color-mix(in srgb, ${loColor} ${Math.round(topA * 100)}%, transparent)`);
-            gradCell.style.setProperty('--cell-gradient-mid', `color-mix(in srgb, ${loColor} ${Math.round(midA * 100)}%, transparent)`);
-            gradCell.style.setProperty('--cell-gradient-bottom', `color-mix(in srgb, ${loColor} ${Math.round(botA * 100)}%, transparent)`);
+          const groupColors = [];
+          for (let k = 0; k < group.span; k++) {
+            const dayData = dailyData[group.startIndex + k];
+            const loTemp = dayData?.temp?.min;
+            if (typeof loTemp === 'number') {
+              groupColors.push(tempToColor(Math.round(loTemp)));
+            }
           }
-          gradCell.title = `Day ${index + 1} Low: ${loTempF}°`;
+          applyGradientCellColors(gradCell, groupColors, topA, midA, botA, '--cell');
+          gradContainer.appendChild(gradCell);
         });
       } else {
         gradContainer.style.display = 'none';
