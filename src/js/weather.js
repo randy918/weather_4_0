@@ -2869,8 +2869,9 @@ import weatherConditions from '../data/weather-conditions.json';
   const HOURLY_IMAGE_BORDER_RADIUS = '0.5vw';         // EDITABLE: Weather images rounded corners
   document.documentElement.style.setProperty('--hourly-image-border-radius', HOURLY_IMAGE_BORDER_RADIUS);
 
-  // EDITABLE: Hourly sky images joining & dimensions (JCV)
+  // EDITABLE: Hourly sky images & temperature bars joining & dimensions (JCV)
   const HOURLY_MERGE_SAME_WEATHER_ENABLED = true;   // EDITABLE: Join adjacent hourly cells with identical weather into a continuous banner
+  const HOURLY_MERGE_SAME_TEMP_ENABLED = true;      // EDITABLE: Join adjacent hourly temperature bars with identical temperature
   const HOURLY_CELL_GAP_DESKTOP = '0.25vw';         // EDITABLE Desktop: Gap between hourly columns
   const HOURLY_CELL_GAP_MOBILE = '0.25vw';          // EDITABLE Mobile: Gap between hourly columns
   const HOURLY_CELL_GAP = HOURLY_CELL_GAP_DESKTOP;  // Fallback alias
@@ -12655,7 +12656,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1551';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1552';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22554,6 +22555,68 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     
     const rainContainer = document.createElement('div');
     rainContainer.className = 'hourly-rain-container';
+
+    // 1. Build and render combined temperature bars for adjacent hours with the same temperature
+    const tempBarGroups = [];
+    hourlyData.forEach((hour, index) => {
+      const tempF = typeof hour.temp === 'number' ? Math.round(hour.temp) : 0;
+      const tempC = Math.round((tempF - 32) * 5 / 9);
+      const tempDisplay = displayUnit === 'C' ? tempC : tempF;
+      const lastGroup = tempBarGroups[tempBarGroups.length - 1];
+      if (HOURLY_MERGE_SAME_TEMP_ENABLED && lastGroup && lastGroup.tempDisplay === tempDisplay) {
+        lastGroup.span += 1;
+      } else {
+        tempBarGroups.push({
+          startIndex: index,
+          span: 1,
+          tempF: tempF,
+          tempC: tempC,
+          tempDisplay: tempDisplay
+        });
+      }
+    });
+
+    // Dynamically select the minimum height based on the current mode
+    const minHeightVW = displayUnit === 'BOTH' ? DUAL_HOURLY_MIN_HEIGHT_VW : HOURLY_MIN_HEIGHT_VW;
+
+    tempBarGroups.forEach(barGroup => {
+      const { startIndex, span, tempF, tempC, tempDisplay } = barGroup;
+      const isCombo = span > 1;
+      const ratio = range > 0 ? (tempF - hourlyMin) / range : 0.5;
+
+      const bar = document.createElement('div');
+      bar.className = isCombo ? 'hourly-bar hourly-bar-combo' : 'hourly-bar';
+      bar.style.gridColumn = `${startIndex + 1} / span ${span}`;
+      bar.style.height = `calc(${minHeightVW}vw + (100% - ${minHeightVW}vw) * ${ratio})`;
+      bar.style.backgroundColor = tempToColor(tempF) || 'gray';
+      bar.style.fontSize = HOURLY_TEMP_FONT_SIZE;
+      bar.style.color = HOURLY_TEMP_COLOR;
+      bar.style.borderRadius = HOURLY_BAR_BORDER_RADIUS;
+
+      if (displayUnit === 'BOTH') {
+        if (isCombo) {
+          bar.style.paddingLeft = '0';
+        }
+        const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
+        const scaleStyle = (!isCombo && tempF >= 100) ? `transform: scaleX(0.7) !important; transform-origin: center; ${colorStyle}` : colorStyle;
+        const leftOffset = isCombo ? '0vw' : DUAL_HOURLY_LEFT_OFFSET;
+        const topLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempF}°` : `${tempF}`;
+        const botLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempC}°` : `${tempC}`;
+        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${leftOffset}; ${scaleStyle}"><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${topLabel}</span><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${botLabel}</span></span>`;
+      } else {
+        bar.style.paddingLeft = '0';
+        const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
+        const scaleStyle = (!isCombo && tempF >= 100)
+          ? `transform: scaleX(0.7) !important; transform-origin: center; display: block !important; width: 100% !important; text-align: center !important; position: relative !important; left: -0.3vw !important; ${colorStyle}`
+          : `display: block !important; width: 100% !important; text-align: center !important; ${colorStyle}`;
+        const labelHtml = isCombo
+          ? `<span style="opacity: 0;">°</span>${tempDisplay}°`
+          : `${tempDisplay}`;
+        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'bold', sans-serif; font-size: ${HOURLY_TEMP_FONT_SIZE} !important; ${scaleStyle}">${labelHtml}</span>`;
+      }
+
+      barsContainer.appendChild(bar);
+    });
     
     hourlyData.forEach((hour, index) => {
       // Extract live API data
@@ -22570,36 +22633,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             rainMm = 0;
           }
       }
-
-      const tempF = typeof hour.temp === 'number' ? Math.round(hour.temp) : 0;
-      const tempDisplay = displayUnit === 'C' ? Math.round((tempF - 32) * 5 / 9) : tempF;
-      const ratio = range > 0 ? (tempF - hourlyMin) / range : 0.5;
-      
-      // Dynamically select the minimum height based on the current mode
-      const minHeightVW = displayUnit === 'BOTH' ? DUAL_HOURLY_MIN_HEIGHT_VW : HOURLY_MIN_HEIGHT_VW;
-
-      // 1. Bar
-      const bar = document.createElement('div');
-      bar.className = 'hourly-bar';
-      bar.style.height = `calc(${minHeightVW}vw + (100% - ${minHeightVW}vw) * ${ratio})`;
-      bar.style.backgroundColor = tempToColor(tempF) || 'gray';
-      bar.style.fontSize = HOURLY_TEMP_FONT_SIZE;
-      bar.style.color = HOURLY_TEMP_COLOR;
-      bar.style.borderRadius = HOURLY_BAR_BORDER_RADIUS;
-      
-      if (displayUnit === 'BOTH') {
-        const tempC = Math.round((tempF - 32) * 5 / 9);
-        const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
-        const scaleStyle = tempF >= 100 ? `transform: scaleX(0.7) !important; transform-origin: center; ${colorStyle}` : '';
-        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${DUAL_HOURLY_LEFT_OFFSET}; ${scaleStyle}"><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempF}</span><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempC}</span></span>`;
-      } else {
-        bar.style.paddingLeft = '0';
-        const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
-        const scaleStyle = tempF >= 100 ? `transform: scaleX(0.7) !important; transform-origin: center; display: block !important; width: 100% !important; text-align: center !important; position: relative !important; left: -0.3vw !important; ${colorStyle}` : 'display: block !important; width: 100% !important; text-align: center !important;';
-        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'bold', sans-serif; font-size: ${HOURLY_TEMP_FONT_SIZE} !important; ${scaleStyle}">${tempDisplay}</span>`;
-      }
-      
-      barsContainer.appendChild(bar);
       
       // 3. Label
       const label = document.createElement('div');
