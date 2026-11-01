@@ -899,6 +899,10 @@ main {
         line-height: 1;
         position: relative;
         z-index: var(--hi-bar-text-z-index, 25);
+
+        span {
+            display: inline;
+        }
     }
 }
 

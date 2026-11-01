@@ -12656,7 +12656,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1553';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1554';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22821,7 +22821,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldHiTemp}${formatSlash()}${oldHiTempC}</span>`);
         } else {
           const colorStyle = oldHiTemp >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-          setHiItemContent(item, index === 0, `<span ${colorStyle}>${oldHiTempDisplay}°</span>`);
+          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${oldHiTempDisplay}°</span>`);
         }
         item.style.backgroundColor = tempToColor(oldHiTemp) || '';
         item.style.opacity = '1';
@@ -22848,7 +22848,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
           } else {
             const colorStyle = hiTempF >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-            setHiItemContent(item, index === 0, `<span ${colorStyle}>${hiTempDisplay}°</span>`);
+            setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${hiTempDisplay}°</span>`);
           }
           
           // Animate back up to the new high cell height
@@ -22890,7 +22890,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
         } else {
           const colorStyle = hiTempF >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-          setHiItemContent(item, index === 0, `<span ${colorStyle}>${hiTempDisplay}°</span>`);
+          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${hiTempDisplay}°</span>`);
         }
         item.style.backgroundColor = tempToColor(hiTempF) || '';
         item.style.opacity = '1';
@@ -22928,7 +22928,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldLoTemp}${formatSlash()}${oldLoTempC}</span>`;
           } else {
             const colorStyle = oldLoTemp >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-            loItem.innerHTML = `<span ${colorStyle}>${oldLoTempDisplay}°</span>`;
+            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${oldLoTempDisplay}°</span>`;
           }
           const oldLoColor = tempToColor(oldLoTemp) || '';
           loItem.style.backgroundColor = oldLoColor;
@@ -22955,7 +22955,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
               loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
             } else {
               const colorStyle = loTempF >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-              loItem.innerHTML = `<span ${colorStyle}>${loTempDisplay}°</span>`;
+              loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${loTempDisplay}°</span>`;
             }
 
             // Animate back up to the new low cell height
@@ -22982,7 +22982,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
           } else {
             const colorStyle = loTempF >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-            loItem.innerHTML = `<span ${colorStyle}>${loTempDisplay}°</span>`;
+            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${loTempDisplay}°</span>`;
           }
           const normalLoColor = tempToColor(loTempF) || '';
           loItem.style.backgroundColor = normalLoColor;
