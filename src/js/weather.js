@@ -327,12 +327,21 @@ import weatherConditions from '../data/weather-conditions.json';
   const SPACESHIP_FLOAT_MIN_DURATION_MS = 10000;        // EDITABLE: Min time to float right
   const SPACESHIP_FLOAT_MAX_DURATION_MS = 20000;        // EDITABLE: Max time to float right
 
+  const SPACESHIP_FLOAT_CHANCE_DESKTOP = 0.40;          // EDITABLE Desktop: Probability (0-1) that a rise takes a flight (40%)
+  const SPACESHIP_FLOAT_CHANCE_MOBILE = 0.40;           // EDITABLE Mobile: Probability (0-1) that a rise takes a flight (40%)
+  const SPACESHIP_FLOAT_SCALE_CHANCE_DESKTOP = 0.40;    // EDITABLE Desktop: Probability (0-1) during a flight that the ship scales (40% of 40%)
+  const SPACESHIP_FLOAT_SCALE_CHANCE_MOBILE = 0.40;     // EDITABLE Mobile: Probability (0-1) during a flight that the ship scales (40% of 40%)
+  const SPACESHIP_FLOAT_MIN_SCALE_DESKTOP = 0.66;       // EDITABLE Desktop: Min random scale during flight (66%)
+  const SPACESHIP_FLOAT_MAX_SCALE_DESKTOP = 2.00;       // EDITABLE Desktop: Max random scale during flight (200%)
+  const SPACESHIP_FLOAT_MIN_SCALE_MOBILE = 0.66;        // EDITABLE Mobile: Min random scale during flight (66%)
+  const SPACESHIP_FLOAT_MAX_SCALE_MOBILE = 2.00;        // EDITABLE Mobile: Max random scale during flight (200%)
+
   function triggerSpaceshipRiseAnimation() {
     const video = document.getElementById('spaceship-video');
     if (!video) return;
 
     // Prevent re-triggering if already animating
-    if (video.classList.contains('rising') || video.classList.contains('landing') || video.classList.contains('floating-right') || video.classList.contains('returning-from-below')) return;
+    if (video.classList.contains('rising') || video.classList.contains('landing') || video.classList.contains('floating-away') || video.classList.contains('floating-right') || video.classList.contains('returning-from-below')) return;
     
     const isMobile = window.innerWidth <= 767;
     const minDist = isMobile ? SPACESHIP_RISE_MIN_DISTANCE_MOBILE : SPACESHIP_RISE_MIN_DISTANCE_DESKTOP;
@@ -348,6 +357,7 @@ import weatherConditions from '../data/weather-conditions.json';
     document.documentElement.style.setProperty('--spaceship-rise-distance', riseDist + 'vw');
     document.documentElement.style.setProperty('--spaceship-rise-duration', riseDur + 'ms');
     document.documentElement.style.setProperty('--spaceship-land-duration', landDur + 'ms');
+    document.documentElement.style.setProperty('--spaceship-float-scale', 1);
 
     // Trigger rise
     video.classList.remove('landing');
@@ -357,8 +367,9 @@ import weatherConditions from '../data/weather-conditions.json';
     
     // Hover logic then land or float right
     setTimeout(() => {
+      const floatChance = isMobile ? SPACESHIP_FLOAT_CHANCE_MOBILE : SPACESHIP_FLOAT_CHANCE_DESKTOP;
       // 40% chance to float away instead of landing
-      if (Math.random() < 0.40) {
+      if (Math.random() < floatChance) {
         const floatDur = (Math.random() * (SPACESHIP_FLOAT_MAX_DURATION_MS - SPACESHIP_FLOAT_MIN_DURATION_MS) + SPACESHIP_FLOAT_MIN_DURATION_MS) * 1.5; // 50% longer for the longer away trips
         
         // Randomize float away destination (Right or Top only, never Left)
@@ -379,10 +390,19 @@ import weatherConditions from '../data/weather-conditions.json';
         if (Math.random() < 0.30) {
            tilt = (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 6 + 2);
         }
+
+        // 40% of flights (40% of 40%) slowly scale randomly between 66% and 200%
+        const scaleChance = isMobile ? SPACESHIP_FLOAT_SCALE_CHANCE_MOBILE : SPACESHIP_FLOAT_SCALE_CHANCE_DESKTOP;
+        const minScale = isMobile ? SPACESHIP_FLOAT_MIN_SCALE_MOBILE : SPACESHIP_FLOAT_MIN_SCALE_DESKTOP;
+        const maxScale = isMobile ? SPACESHIP_FLOAT_MAX_SCALE_MOBILE : SPACESHIP_FLOAT_MAX_SCALE_DESKTOP;
+        const floatScale = (Math.random() < scaleChance)
+          ? (Math.random() * (maxScale - minScale) + minScale).toFixed(2)
+          : 1;
         
         document.documentElement.style.setProperty('--spaceship-float-x', destX + 'vw');
         document.documentElement.style.setProperty('--spaceship-float-y', destY + 'vw');
         document.documentElement.style.setProperty('--spaceship-float-rotate', tilt + 'deg');
+        document.documentElement.style.setProperty('--spaceship-float-scale', floatScale);
         document.documentElement.style.setProperty('--spaceship-float-duration', floatDur + 'ms');
         video.classList.remove('rising');
         video.classList.add('floating-away');
@@ -394,7 +414,8 @@ import weatherConditions from '../data/weather-conditions.json';
           clearInterval(floatCheckInterval);
           clearTimeout(fallbackTimeout);
           
-          // Off screen right now. Teleport below left.
+          // Off screen right now. Teleport below left and reset scale to 100%.
+          document.documentElement.style.setProperty('--spaceship-float-scale', 1);
           video.classList.remove('floating-away');
           video.classList.add('returning-from-below');
           
@@ -12634,7 +12655,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1546';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1549';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
