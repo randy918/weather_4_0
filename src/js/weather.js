@@ -336,6 +336,72 @@ import weatherConditions from '../data/weather-conditions.json';
   const SPACESHIP_FLOAT_MIN_SCALE_MOBILE = 0.66;        // EDITABLE Mobile: Min random scale during flight (66%)
   const SPACESHIP_FLOAT_MAX_SCALE_MOBILE = 2.00;        // EDITABLE Mobile: Max random scale during flight (200%)
 
+  let spaceshipHoverTimeoutId = null;
+  let spaceshipFloatCheckIntervalId = null;
+  let spaceshipFloatFallbackTimeoutId = null;
+  let spaceshipLandCleanupTimeoutId = null;
+
+  function clearSpaceshipTimers() {
+    if (spaceshipHoverTimeoutId) {
+      clearTimeout(spaceshipHoverTimeoutId);
+      spaceshipHoverTimeoutId = null;
+    }
+    if (spaceshipFloatCheckIntervalId) {
+      clearInterval(spaceshipFloatCheckIntervalId);
+      spaceshipFloatCheckIntervalId = null;
+    }
+    if (spaceshipFloatFallbackTimeoutId) {
+      clearTimeout(spaceshipFloatFallbackTimeoutId);
+      spaceshipFloatFallbackTimeoutId = null;
+    }
+    if (spaceshipLandCleanupTimeoutId) {
+      clearTimeout(spaceshipLandCleanupTimeoutId);
+      spaceshipLandCleanupTimeoutId = null;
+    }
+  }
+
+  function returnSpaceshipToBase() {
+    const video = document.getElementById('spaceship-video');
+    if (!video) return;
+
+    clearSpaceshipTimers();
+
+    const returnDur = Math.random() * (SPACESHIP_LAND_MAX_DURATION_MS - SPACESHIP_LAND_MIN_DURATION_MS) + SPACESHIP_LAND_MIN_DURATION_MS;
+    document.documentElement.style.setProperty('--spaceship-land-duration', returnDur + 'ms');
+
+    video.classList.remove('rising', 'floating-away', 'floating-right', 'returning-from-below');
+    video.classList.add('landing');
+
+    spaceshipLandCleanupTimeoutId = setTimeout(() => {
+      spaceshipLandCleanupTimeoutId = null;
+      video.classList.remove('landing');
+      document.documentElement.style.setProperty('--spaceship-float-scale', 1);
+    }, returnDur);
+  }
+
+  function handleVersionSpaceshipToggle(e) {
+    if (e) e.stopPropagation();
+    const video = document.getElementById('spaceship-video');
+    if (!video) return;
+
+    const isInFlight = (
+      video.classList.contains('rising') ||
+      video.classList.contains('floating-away') ||
+      video.classList.contains('floating-right') ||
+      video.classList.contains('returning-from-below')
+    );
+
+    if (isInFlight) {
+      returnSpaceshipToBase();
+    } else {
+      if (video.classList.contains('landing')) {
+        clearSpaceshipTimers();
+        video.classList.remove('landing');
+      }
+      triggerSpaceshipRiseAnimation();
+    }
+  }
+
   function triggerSpaceshipRiseAnimation() {
     const video = document.getElementById('spaceship-video');
     if (!video) return;
@@ -343,6 +409,8 @@ import weatherConditions from '../data/weather-conditions.json';
     // Prevent re-triggering if already animating
     if (video.classList.contains('rising') || video.classList.contains('landing') || video.classList.contains('floating-away') || video.classList.contains('floating-right') || video.classList.contains('returning-from-below')) return;
     
+    clearSpaceshipTimers();
+
     const isMobile = window.innerWidth <= 767;
     const minDist = isMobile ? SPACESHIP_RISE_MIN_DISTANCE_MOBILE : SPACESHIP_RISE_MIN_DISTANCE_DESKTOP;
     const maxDist = isMobile ? SPACESHIP_RISE_MAX_DISTANCE_MOBILE : SPACESHIP_RISE_MAX_DISTANCE_DESKTOP;
@@ -366,7 +434,8 @@ import weatherConditions from '../data/weather-conditions.json';
     video.classList.add('rising');
     
     // Hover logic then land or float right
-    setTimeout(() => {
+    spaceshipHoverTimeoutId = setTimeout(() => {
+      spaceshipHoverTimeoutId = null;
       const floatChance = isMobile ? SPACESHIP_FLOAT_CHANCE_MOBILE : SPACESHIP_FLOAT_CHANCE_DESKTOP;
       // 40% chance to float away instead of landing
       if (Math.random() < floatChance) {
@@ -407,12 +476,15 @@ import weatherConditions from '../data/weather-conditions.json';
         video.classList.remove('rising');
         video.classList.add('floating-away');
         
-        let floatCheckInterval;
-        let fallbackTimeout;
-        
         const cleanupFloat = () => {
-          clearInterval(floatCheckInterval);
-          clearTimeout(fallbackTimeout);
+          if (spaceshipFloatCheckIntervalId) {
+            clearInterval(spaceshipFloatCheckIntervalId);
+            spaceshipFloatCheckIntervalId = null;
+          }
+          if (spaceshipFloatFallbackTimeoutId) {
+            clearTimeout(spaceshipFloatFallbackTimeoutId);
+            spaceshipFloatFallbackTimeoutId = null;
+          }
           
           // Off screen right now. Teleport below left and reset scale to 100%.
           document.documentElement.style.setProperty('--spaceship-float-scale', 1);
@@ -429,7 +501,8 @@ import weatherConditions from '../data/weather-conditions.json';
               video.classList.remove('returning-from-below');
               video.classList.add('landing');
               
-              setTimeout(() => {
+              spaceshipLandCleanupTimeoutId = setTimeout(() => {
+                spaceshipLandCleanupTimeoutId = null;
                 video.classList.remove('landing');
               }, returnDur);
             });
@@ -437,10 +510,10 @@ import weatherConditions from '../data/weather-conditions.json';
         };
 
         // Fallback in case it somehow never goes off screen
-        fallbackTimeout = setTimeout(cleanupFloat, floatDur);
+        spaceshipFloatFallbackTimeoutId = setTimeout(cleanupFloat, floatDur);
         
         // Check every 250ms if the pixel box is entirely off camera
-        floatCheckInterval = setInterval(() => {
+        spaceshipFloatCheckIntervalId = setInterval(() => {
           const rect = video.getBoundingClientRect();
           const isOffScreen = (
             rect.bottom < 0 ||
@@ -459,7 +532,8 @@ import weatherConditions from '../data/weather-conditions.json';
         video.classList.add('landing');
         
         // Cleanup landing class after touchdown
-        setTimeout(() => {
+        spaceshipLandCleanupTimeoutId = setTimeout(() => {
+          spaceshipLandCleanupTimeoutId = null;
           video.classList.remove('landing');
         }, landDur);
       }
@@ -16146,8 +16220,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       el.style.width = '100%';
       el.style.textAlign = 'center';
       el.style.zIndex = '15';
-      el.style.pointerEvents = 'none';
+      el.style.pointerEvents = 'auto';
+      el.style.cursor = 'pointer';
       el.style.transition = 'color 0.5s ease, opacity 1s ease';
+      el.addEventListener('click', handleVersionSpaceshipToggle);
     }
 
     el.textContent = `${VERSION_PREFIX}${VERSION_NUMBER}`;
