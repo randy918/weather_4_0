@@ -2946,11 +2946,11 @@ import weatherConditions from '../data/weather-conditions.json';
   // EDITABLE: Hourly sky images & temperature bars joining & dimensions (JCV)
   const HOURLY_MERGE_SAME_WEATHER_ENABLED = true;   // EDITABLE: Join adjacent hourly cells with identical weather into a continuous banner
   const HOURLY_MERGE_SAME_TEMP_ENABLED = true;      // EDITABLE: Join adjacent hourly temperature bars with identical temperature
-  const HOURLY_CELL_GAP_DESKTOP = '0.25vw';         // EDITABLE Desktop: Gap between hourly columns
-  const HOURLY_CELL_GAP_MOBILE = '0.25vw';          // EDITABLE Mobile: Gap between hourly columns
+  const HOURLY_CELL_GAP_DESKTOP = '0.5vw';          // EDITABLE Desktop: Gap between hourly columns
+  const HOURLY_CELL_GAP_MOBILE = '0.5vw';           // EDITABLE Mobile: Gap between hourly columns
   const HOURLY_CELL_GAP = HOURLY_CELL_GAP_DESKTOP;  // Fallback alias
-  const HOURLY_IMAGE_HEIGHT_DESKTOP = 'calc((100vw - 23 * var(--hourly-cell-gap-desktop, 0.25vw)) / 24)'; // EDITABLE Desktop: Height matching single cell width
-  const HOURLY_IMAGE_HEIGHT_MOBILE = 'calc((100vw - 23 * var(--hourly-cell-gap-mobile, 0.25vw)) / 24)';   // EDITABLE Mobile: Height matching single cell width
+  const HOURLY_IMAGE_HEIGHT_DESKTOP = 'calc((100vw - 23 * var(--hourly-cell-gap-desktop, 0.5vw)) / 24)'; // EDITABLE Desktop: Height matching single cell width
+  const HOURLY_IMAGE_HEIGHT_MOBILE = 'calc((100vw - 23 * var(--hourly-cell-gap-mobile, 0.5vw)) / 24)';   // EDITABLE Mobile: Height matching single cell width
   const HOURLY_IMAGE_HEIGHT = HOURLY_IMAGE_HEIGHT_DESKTOP; // Fallback alias
 
   document.documentElement.style.setProperty('--hourly-cell-gap-desktop', HOURLY_CELL_GAP_DESKTOP);
@@ -12730,7 +12730,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1554';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1555';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
