@@ -751,18 +751,18 @@ import weatherConditions from '../data/weather-conditions.json';
   const HOURLY_BAR_SHADOW_ENABLED = true;                       // EDITABLE: Enable/disable 24-hour color-change bar shadows
   const HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP = '0.5vw';         // EDITABLE Desktop: Top inset lowering shadow below neighbor's rounded top corner
   const HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE = '0.5vw';          // EDITABLE Mobile: Top inset lowering shadow below neighbor's rounded top corner
-  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP = '-1.2vw';     // EDITABLE Desktop: Leftward horizontal shadow offset (negative = left, when color steps UP)
-  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE = '-1.4vw';      // EDITABLE Mobile: Leftward horizontal shadow offset (negative = left, when color steps UP)
-  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP = '1.2vw';     // EDITABLE Desktop: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
-  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE = '1.4vw';      // EDITABLE Mobile: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
+  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP = '-1.8vw';     // EDITABLE Desktop: Leftward horizontal shadow offset (negative = left, when color steps UP)
+  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE = '-2.0vw';      // EDITABLE Mobile: Leftward horizontal shadow offset (negative = left, when color steps UP)
+  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP = '1.8vw';     // EDITABLE Desktop: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
+  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE = '2.0vw';      // EDITABLE Mobile: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
   const HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP = '0vw';             // EDITABLE Desktop: Vertical shadow offset
   const HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE = '0vw';              // EDITABLE Mobile: Vertical shadow offset
-  const HOURLY_BAR_SHADOW_BLUR_DESKTOP = '1.2vw';               // EDITABLE Desktop: Shadow blur size
-  const HOURLY_BAR_SHADOW_BLUR_MOBILE = '1.5vw';                // EDITABLE Mobile: Shadow blur size
+  const HOURLY_BAR_SHADOW_BLUR_DESKTOP = '1.5vw';               // EDITABLE Desktop: Shadow blur size
+  const HOURLY_BAR_SHADOW_BLUR_MOBILE = '1.8vw';                // EDITABLE Mobile: Shadow blur size
   const HOURLY_BAR_SHADOW_SPREAD_DESKTOP = '0vw';               // EDITABLE Desktop: Shadow spread size
   const HOURLY_BAR_SHADOW_SPREAD_MOBILE = '0vw';                // EDITABLE Mobile: Shadow spread size
-  const HOURLY_BAR_SHADOW_OPACITY_DESKTOP = 0.25;               // EDITABLE Desktop: Shadow opacity (0.0 = clear, 1.0 = solid black)
-  const HOURLY_BAR_SHADOW_OPACITY_MOBILE = 0.25;                // EDITABLE Mobile: Shadow opacity (0.0 = clear, 1.0 = solid black)
+  const HOURLY_BAR_SHADOW_OPACITY_DESKTOP = 0.50;               // EDITABLE Desktop: Shadow opacity (0.0 = clear, 1.0 = solid black)
+  const HOURLY_BAR_SHADOW_OPACITY_MOBILE = 0.50;                // EDITABLE Mobile: Shadow opacity (0.0 = clear, 1.0 = solid black)
   const HOURLY_BAR_SHADOW_BLEND_MODE = 'multiply';              // EDITABLE: Blend mode for the bar color-change shadows
   const HOURLY_BAR_SHADOW_Z_INDEX = 1;                          // EDITABLE: Z-index of shadow layer (placed at z: 1, under bar fill layer at z: 2)
 
@@ -12773,7 +12773,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1557';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1558';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version

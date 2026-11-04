@@ -649,18 +649,18 @@ main {
         z-index: var(--hourly-bar-shadow-z-index, 1);
 
         &.hourly-bar-shadow-left {
-            box-shadow: var(--hourly-bar-shadow-left-desktop, -1.2vw 0vw 1.2vw 0vw rgba(0, 0, 0, 0.25));
+            box-shadow: var(--hourly-bar-shadow-left-desktop, -1.8vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
 
             @media (max-width: 767px) {
-                box-shadow: var(--hourly-bar-shadow-left-mobile, -1.4vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.25));
+                box-shadow: var(--hourly-bar-shadow-left-mobile, -2.0vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
             }
         }
 
         &.hourly-bar-shadow-right {
-            box-shadow: var(--hourly-bar-shadow-right-desktop, 1.2vw 0vw 1.2vw 0vw rgba(0, 0, 0, 0.25));
+            box-shadow: var(--hourly-bar-shadow-right-desktop, 1.8vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
 
             @media (max-width: 767px) {
-                box-shadow: var(--hourly-bar-shadow-right-mobile, 1.4vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.25));
+                box-shadow: var(--hourly-bar-shadow-right-mobile, 2.0vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
             }
         }
     }
