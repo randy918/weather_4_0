@@ -4,6 +4,7 @@
 //? ████████████████████████████████████  ROOT VARIABLES
 
 :root {
+    color-scheme: only dark;
    
     --border-s: 0.2vw;
     --border-m: 0.33vw;
@@ -65,7 +66,7 @@
   --newGray900:  hsl(220, 26%, 16%);
   --newGray950:  hsl(220, 30%, 10%);
   --newGray1000: hsl(220, 35%, 5%);
-    --bitByBitBlonde: hsl(29, 49%, 89%)
+    --bitByBitBlonde: hsl(29, 49%, 89%);
     --coolGray50: rgb(245, 247, 250);
     --coolGray100: hsl(214, 15%, 91%);
     --coolGray200: hsl(210, 16%, 82%);
@@ -171,6 +172,8 @@
 
 html, body {
     background-color: #000;
+    color-scheme: only dark;
+    -webkit-color-filter: none !important;
 }
 
 body {

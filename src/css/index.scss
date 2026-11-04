@@ -609,6 +609,7 @@ main {
 
 .hourly-bar {
     position: relative;
+    z-index: auto; // Do not trap children in a per-bar stacking context so .fc-mode-text sits above all neighbor shadows
     text-align: center;
     color: white;
     font-size: 0.72vw; // Base size (can be overridden by JS inline style)
@@ -618,7 +619,7 @@ main {
     line-height: 1.2;
     background-color: transparent !important; // Keep parent transparent so directional shadows sit Z-under the fill layer
 
-    // Solid bar color fill layer at z-index 2 (above shadow layer at z-index 1, below text at z-index 3)
+    // Solid bar color fill layer (above shadow layer, below text)
     &::after {
         content: '';
         position: absolute;
@@ -629,12 +630,12 @@ main {
         background-color: var(--hourly-bar-bg, transparent);
         border-radius: inherit;
         pointer-events: none;
-        z-index: 2;
+        z-index: var(--hourly-bar-fill-z, 10);
     }
 
     .fc-mode-text {
         position: relative;
-        z-index: 3;
+        z-index: var(--hourly-bar-text-z-index, 50) !important;
     }
 
     .hourly-bar-shadow {
@@ -646,7 +647,7 @@ main {
         border-radius: inherit;
         mix-blend-mode: var(--hourly-bar-shadow-blend-mode, multiply);
         pointer-events: none;
-        z-index: var(--hourly-bar-shadow-z-index, 1);
+        z-index: var(--hourly-bar-shadow-z, 9);
 
         &.hourly-bar-shadow-left {
             box-shadow: var(--hourly-bar-shadow-left-desktop, -1.8vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));

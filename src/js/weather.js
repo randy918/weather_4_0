@@ -747,7 +747,7 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--lo-temp-shadow-z-index', String(LO_TEMP_SHADOW_Z_INDEX));
 
   // --- CONFIG: 24-Hour Temp Bar Color-Change Shadows (JCV) ---
-  // Casts a slight shadow to the left when 10° color steps UP, and to the right when 10° color steps DOWN
+  // Casts a chromatic shadow to the left when 10° color steps UP, and to the right when 10° color steps DOWN
   const HOURLY_BAR_SHADOW_ENABLED = true;                       // EDITABLE: Enable/disable 24-hour color-change bar shadows
   const HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP = '0.5vw';         // EDITABLE Desktop: Top inset lowering shadow below neighbor's rounded top corner
   const HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE = '0.5vw';          // EDITABLE Mobile: Top inset lowering shadow below neighbor's rounded top corner
@@ -761,25 +761,24 @@ import weatherConditions from '../data/weather-conditions.json';
   const HOURLY_BAR_SHADOW_BLUR_MOBILE = '1.8vw';                // EDITABLE Mobile: Shadow blur size
   const HOURLY_BAR_SHADOW_SPREAD_DESKTOP = '0vw';               // EDITABLE Desktop: Shadow spread size
   const HOURLY_BAR_SHADOW_SPREAD_MOBILE = '0vw';                // EDITABLE Mobile: Shadow spread size
-  const HOURLY_BAR_SHADOW_OPACITY_DESKTOP = 0.50;               // EDITABLE Desktop: Shadow opacity (0.0 = clear, 1.0 = solid black)
-  const HOURLY_BAR_SHADOW_OPACITY_MOBILE = 0.50;                // EDITABLE Mobile: Shadow opacity (0.0 = clear, 1.0 = solid black)
-  const HOURLY_BAR_SHADOW_BLEND_MODE = 'multiply';              // EDITABLE: Blend mode for the bar color-change shadows
-  const HOURLY_BAR_SHADOW_Z_INDEX = 1;                          // EDITABLE: Z-index of shadow layer (placed at z: 1, under bar fill layer at z: 2)
-
-  const hourlyBarShadowLeftDesktop = `${HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP} ${HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP} ${HOURLY_BAR_SHADOW_BLUR_DESKTOP} ${HOURLY_BAR_SHADOW_SPREAD_DESKTOP} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_DESKTOP})`;
-  const hourlyBarShadowLeftMobile = `${HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE} ${HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE} ${HOURLY_BAR_SHADOW_BLUR_MOBILE} ${HOURLY_BAR_SHADOW_SPREAD_MOBILE} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_MOBILE})`;
-  const hourlyBarShadowRightDesktop = `${HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP} ${HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP} ${HOURLY_BAR_SHADOW_BLUR_DESKTOP} ${HOURLY_BAR_SHADOW_SPREAD_DESKTOP} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_DESKTOP})`;
-  const hourlyBarShadowRightMobile = `${HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE} ${HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE} ${HOURLY_BAR_SHADOW_BLUR_MOBILE} ${HOURLY_BAR_SHADOW_SPREAD_MOBILE} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_MOBILE})`;
+  const HOURLY_BAR_SHADOW_OPACITY_DESKTOP = 0.75;               // EDITABLE Desktop: Chromatic shadow opacity (0.0 to 1.0)
+  const HOURLY_BAR_SHADOW_OPACITY_MOBILE = 0.75;                // EDITABLE Mobile: Chromatic shadow opacity (0.0 to 1.0)
+  const HOURLY_BAR_SHADOW_SATURATION_DESKTOP = 100;             // EDITABLE Desktop: Saturation (%) of the shadowed bar's color (100 = max vividness)
+  const HOURLY_BAR_SHADOW_SATURATION_MOBILE = 100;              // EDITABLE Mobile: Saturation (%) of the shadowed bar's color
+  const HOURLY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP = 0.65;       // EDITABLE Desktop: Lightness multiplier on the shadowed bar's color (<1 deepens color)
+  const HOURLY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE = 0.65;        // EDITABLE Mobile: Lightness multiplier on the shadowed bar's color
+  const HOURLY_BAR_SHADOW_HUE_SHIFT_DESKTOP = 0;                // EDITABLE Desktop: Optional hue shift in degrees (0 = pure shadowed bar hue)
+  const HOURLY_BAR_SHADOW_HUE_SHIFT_MOBILE = 0;                 // EDITABLE Mobile: Optional hue shift in degrees
+  const HOURLY_BAR_SHADOW_BLEND_MODE = 'multiply';              // EDITABLE: Blend mode ('multiply', 'color-burn', 'overlay', 'normal')
+  const HOURLY_BAR_SHADOW_Z_INDEX = 1;                          // EDITABLE: Base z-index offset of shadow layer
+  const HOURLY_BAR_TEXT_Z_INDEX = 50;                           // EDITABLE: Z-index of temperature digits (always above all bar fills and shadows)
 
   document.documentElement.style.setProperty('--hourly-bar-shadow-top-desktop', HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
   document.documentElement.style.setProperty('--hourly-bar-shadow-top-mobile', HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE);
   document.documentElement.style.setProperty('--hourly-bar-shadow-top', window.innerWidth <= 767 ? HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE : HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
-  document.documentElement.style.setProperty('--hourly-bar-shadow-left-desktop', hourlyBarShadowLeftDesktop);
-  document.documentElement.style.setProperty('--hourly-bar-shadow-left-mobile', hourlyBarShadowLeftMobile);
-  document.documentElement.style.setProperty('--hourly-bar-shadow-right-desktop', hourlyBarShadowRightDesktop);
-  document.documentElement.style.setProperty('--hourly-bar-shadow-right-mobile', hourlyBarShadowRightMobile);
   document.documentElement.style.setProperty('--hourly-bar-shadow-blend-mode', HOURLY_BAR_SHADOW_BLEND_MODE);
   document.documentElement.style.setProperty('--hourly-bar-shadow-z-index', String(HOURLY_BAR_SHADOW_Z_INDEX));
+  document.documentElement.style.setProperty('--hourly-bar-text-z-index', String(HOURLY_BAR_TEXT_Z_INDEX));
 
   // =========================================================================
   // --- CONFIG: 8-DAY GRID - Low Temp Reflection Gradient Tinges (JCV) ---
@@ -12773,7 +12772,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1558';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1561';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22711,7 +22710,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       bar.style.height = `calc(${minHeightVW}vw + (100% - ${minHeightVW}vw) * ${ratio})`;
       bar.style.backgroundColor = barColor;
       bar.style.setProperty('--hourly-bar-bg', barColor);
-      bar.style.zIndex = String(10 + currBucket);
+      bar.style.setProperty('--hourly-bar-fill-z', String(10 + currBucket * 2));
+      bar.style.setProperty('--hourly-bar-shadow-z', String(10 + currBucket * 2 - 1));
       bar.style.fontSize = HOURLY_TEMP_FONT_SIZE;
       bar.style.color = HOURLY_TEMP_COLOR;
       bar.style.borderRadius = HOURLY_BAR_BORDER_RADIUS;
@@ -22739,11 +22739,40 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
 
       // 10° color-change directional shadows:
-      // - If cells changed color UPWARDS from left neighbor (currBucket > prevBucket), cast shadow to the left
-      // - If cells change color DOWNWARDS to right neighbor (currBucket > nextBucket), cast shadow to the right
+      // Uses a deeper, full-saturation version of the shadowed neighbor bar's own color
       if (HOURLY_BAR_SHADOW_ENABLED) {
         const prevGroup = groupIdx > 0 ? tempBarGroups[groupIdx - 1] : null;
         const nextGroup = groupIdx < tempBarGroups.length - 1 ? tempBarGroups[groupIdx + 1] : null;
+
+        const buildChromaticShadowCss = (targetTempF, isLeft) => {
+          const targetColor = tempToColor(targetTempF) || barColor;
+          const hsl = parseHslString(targetColor);
+          const buildForMode = (mobile) => {
+            const offsetX = isLeft
+              ? (mobile ? HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE : HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP)
+              : (mobile ? HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE : HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP);
+            const offsetY = mobile ? HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE : HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP;
+            const blur = mobile ? HOURLY_BAR_SHADOW_BLUR_MOBILE : HOURLY_BAR_SHADOW_BLUR_DESKTOP;
+            const spread = mobile ? HOURLY_BAR_SHADOW_SPREAD_MOBILE : HOURLY_BAR_SHADOW_SPREAD_DESKTOP;
+            const opacity = mobile ? HOURLY_BAR_SHADOW_OPACITY_MOBILE : HOURLY_BAR_SHADOW_OPACITY_DESKTOP;
+            const sat = mobile ? HOURLY_BAR_SHADOW_SATURATION_MOBILE : HOURLY_BAR_SHADOW_SATURATION_DESKTOP;
+            const lScale = mobile ? HOURLY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE : HOURLY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP;
+            const hShift = mobile ? HOURLY_BAR_SHADOW_HUE_SHIFT_MOBILE : HOURLY_BAR_SHADOW_HUE_SHIFT_DESKTOP;
+
+            let shadowColorStr = `rgba(0, 0, 0, ${opacity})`;
+            if (hsl) {
+              const [h, , l] = hsl;
+              const newH = (h + hShift + 360) % 360;
+              const newL = Math.max(12, Math.min(65, Math.round(l * lScale)));
+              shadowColorStr = `hsla(${newH}, ${sat}%, ${newL}%, ${opacity})`;
+            }
+            return `${offsetX} ${offsetY} ${blur} ${spread} ${shadowColorStr}`;
+          };
+          return {
+            desktop: buildForMode(false),
+            mobile: buildForMode(true)
+          };
+        };
 
         if (prevGroup && currBucket > getTempColorBucketIndex(prevGroup.tempF)) {
           const prevRatio = range > 0 ? (prevGroup.tempF - hourlyMin) / range : 0.5;
@@ -22751,6 +22780,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const shadowLeftEl = document.createElement('div');
           shadowLeftEl.className = 'hourly-bar-shadow hourly-bar-shadow-left';
           shadowLeftEl.style.height = `calc(${prevHeightVW.toFixed(3)}vw - var(--hourly-bar-shadow-top, 0.5vw))`;
+          const shadows = buildChromaticShadowCss(prevGroup.tempF, true);
+          shadowLeftEl.style.setProperty('--hourly-bar-shadow-left-desktop', shadows.desktop);
+          shadowLeftEl.style.setProperty('--hourly-bar-shadow-left-mobile', shadows.mobile);
           bar.appendChild(shadowLeftEl);
         }
 
@@ -22760,6 +22792,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const shadowRightEl = document.createElement('div');
           shadowRightEl.className = 'hourly-bar-shadow hourly-bar-shadow-right';
           shadowRightEl.style.height = `calc(${nextHeightVW.toFixed(3)}vw - var(--hourly-bar-shadow-top, 0.5vw))`;
+          const shadows = buildChromaticShadowCss(nextGroup.tempF, false);
+          shadowRightEl.style.setProperty('--hourly-bar-shadow-right-desktop', shadows.desktop);
+          shadowRightEl.style.setProperty('--hourly-bar-shadow-right-mobile', shadows.mobile);
           bar.appendChild(shadowRightEl);
         }
       }
