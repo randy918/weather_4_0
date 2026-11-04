@@ -12772,7 +12772,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1561';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '15a';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-11-04';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
