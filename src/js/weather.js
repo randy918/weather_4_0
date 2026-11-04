@@ -559,6 +559,7 @@ import weatherConditions from '../data/weather-conditions.json';
     document.documentElement.style.setProperty('--rain-fade-bottom', isMobile ? RAIN_FADE_BOTTOM_MOBILE : RAIN_FADE_BOTTOM_DESKTOP);
     document.documentElement.style.setProperty('--rain-opacity', isMobile ? RAIN_OPACITY_MOBILE : RAIN_OPACITY_DESKTOP);
     document.documentElement.style.setProperty('--lo-temp-shadow-top', isMobile ? LO_TEMP_SHADOW_TOP_OFFSET_MOBILE : LO_TEMP_SHADOW_TOP_OFFSET_DESKTOP);
+    document.documentElement.style.setProperty('--hourly-bar-shadow-top', isMobile ? HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE : HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-line-height', isMobile ? ALERT_MODAL_LINE_HEIGHT_MOBILE : ALERT_MODAL_LINE_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-title-line-height', isMobile ? ALERT_MODAL_TITLE_LINE_HEIGHT_MOBILE : ALERT_MODAL_TITLE_LINE_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-body-top-margin', isMobile ? ALERT_MODAL_BODY_TOP_MARGIN_MOBILE : ALERT_MODAL_BODY_TOP_MARGIN_DESKTOP);
@@ -744,6 +745,41 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--lo-temp-shadow-mobile', loTempShadowMobile);
   document.documentElement.style.setProperty('--lo-temp-shadow-blend-mode', LO_TEMP_SHADOW_BLEND_MODE);
   document.documentElement.style.setProperty('--lo-temp-shadow-z-index', String(LO_TEMP_SHADOW_Z_INDEX));
+
+  // --- CONFIG: 24-Hour Temp Bar Color-Change Shadows (JCV) ---
+  // Casts a slight shadow to the left when 10° color steps UP, and to the right when 10° color steps DOWN
+  const HOURLY_BAR_SHADOW_ENABLED = true;                       // EDITABLE: Enable/disable 24-hour color-change bar shadows
+  const HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP = '0.5vw';         // EDITABLE Desktop: Top inset lowering shadow below neighbor's rounded top corner
+  const HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE = '0.5vw';          // EDITABLE Mobile: Top inset lowering shadow below neighbor's rounded top corner
+  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP = '-1.2vw';     // EDITABLE Desktop: Leftward horizontal shadow offset (negative = left, when color steps UP)
+  const HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE = '-1.4vw';      // EDITABLE Mobile: Leftward horizontal shadow offset (negative = left, when color steps UP)
+  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP = '1.2vw';     // EDITABLE Desktop: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
+  const HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE = '1.4vw';      // EDITABLE Mobile: Rightward horizontal shadow offset (positive = right, when color steps DOWN)
+  const HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP = '0vw';             // EDITABLE Desktop: Vertical shadow offset
+  const HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE = '0vw';              // EDITABLE Mobile: Vertical shadow offset
+  const HOURLY_BAR_SHADOW_BLUR_DESKTOP = '1.2vw';               // EDITABLE Desktop: Shadow blur size
+  const HOURLY_BAR_SHADOW_BLUR_MOBILE = '1.5vw';                // EDITABLE Mobile: Shadow blur size
+  const HOURLY_BAR_SHADOW_SPREAD_DESKTOP = '0vw';               // EDITABLE Desktop: Shadow spread size
+  const HOURLY_BAR_SHADOW_SPREAD_MOBILE = '0vw';                // EDITABLE Mobile: Shadow spread size
+  const HOURLY_BAR_SHADOW_OPACITY_DESKTOP = 0.25;               // EDITABLE Desktop: Shadow opacity (0.0 = clear, 1.0 = solid black)
+  const HOURLY_BAR_SHADOW_OPACITY_MOBILE = 0.25;                // EDITABLE Mobile: Shadow opacity (0.0 = clear, 1.0 = solid black)
+  const HOURLY_BAR_SHADOW_BLEND_MODE = 'multiply';              // EDITABLE: Blend mode for the bar color-change shadows
+  const HOURLY_BAR_SHADOW_Z_INDEX = 1;                          // EDITABLE: Z-index of shadow layer (placed at z: 1, under bar fill layer at z: 2)
+
+  const hourlyBarShadowLeftDesktop = `${HOURLY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP} ${HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP} ${HOURLY_BAR_SHADOW_BLUR_DESKTOP} ${HOURLY_BAR_SHADOW_SPREAD_DESKTOP} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_DESKTOP})`;
+  const hourlyBarShadowLeftMobile = `${HOURLY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE} ${HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE} ${HOURLY_BAR_SHADOW_BLUR_MOBILE} ${HOURLY_BAR_SHADOW_SPREAD_MOBILE} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_MOBILE})`;
+  const hourlyBarShadowRightDesktop = `${HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP} ${HOURLY_BAR_SHADOW_OFFSET_Y_DESKTOP} ${HOURLY_BAR_SHADOW_BLUR_DESKTOP} ${HOURLY_BAR_SHADOW_SPREAD_DESKTOP} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_DESKTOP})`;
+  const hourlyBarShadowRightMobile = `${HOURLY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE} ${HOURLY_BAR_SHADOW_OFFSET_Y_MOBILE} ${HOURLY_BAR_SHADOW_BLUR_MOBILE} ${HOURLY_BAR_SHADOW_SPREAD_MOBILE} rgba(0, 0, 0, ${HOURLY_BAR_SHADOW_OPACITY_MOBILE})`;
+
+  document.documentElement.style.setProperty('--hourly-bar-shadow-top-desktop', HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-top-mobile', HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-top', window.innerWidth <= 767 ? HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE : HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-left-desktop', hourlyBarShadowLeftDesktop);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-left-mobile', hourlyBarShadowLeftMobile);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-right-desktop', hourlyBarShadowRightDesktop);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-right-mobile', hourlyBarShadowRightMobile);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-blend-mode', HOURLY_BAR_SHADOW_BLEND_MODE);
+  document.documentElement.style.setProperty('--hourly-bar-shadow-z-index', String(HOURLY_BAR_SHADOW_Z_INDEX));
 
   // =========================================================================
   // --- CONFIG: 8-DAY GRID - Low Temp Reflection Gradient Tinges (JCV) ---
@@ -3480,6 +3516,13 @@ import weatherConditions from '../data/weather-conditions.json';
 
 
 
+
+  function getTempColorBucketIndex(temp) {
+    if (typeof temp !== 'number' || Number.isNaN(temp)) return 0;
+    const roundedTemp = Math.round(temp);
+    const idx = TEMP_COLORS.findIndex(b => roundedTemp < b.max);
+    return idx !== -1 ? idx : TEMP_COLORS.length - 1;
+  }
 
   function tempToColor(temp) {
     if (typeof temp !== 'number' || Number.isNaN(temp)) return null;
@@ -12730,7 +12773,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '1556';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
+  const VERSION_NUMBER = '1557';                  // EDITABLE: Auto-incremented on dist build by passive-versioning plugin
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22655,16 +22698,20 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     // Dynamically select the minimum height based on the current mode
     const minHeightVW = displayUnit === 'BOTH' ? DUAL_HOURLY_MIN_HEIGHT_VW : HOURLY_MIN_HEIGHT_VW;
 
-    tempBarGroups.forEach(barGroup => {
+    tempBarGroups.forEach((barGroup, groupIdx) => {
       const { startIndex, span, tempF, tempC, tempDisplay } = barGroup;
       const isCombo = span > 1;
       const ratio = range > 0 ? (tempF - hourlyMin) / range : 0.5;
+      const barColor = tempToColor(tempF) || 'gray';
+      const currBucket = getTempColorBucketIndex(tempF);
 
       const bar = document.createElement('div');
       bar.className = isCombo ? 'hourly-bar hourly-bar-combo' : 'hourly-bar';
       bar.style.gridColumn = `${startIndex + 1} / span ${span}`;
       bar.style.height = `calc(${minHeightVW}vw + (100% - ${minHeightVW}vw) * ${ratio})`;
-      bar.style.backgroundColor = tempToColor(tempF) || 'gray';
+      bar.style.backgroundColor = barColor;
+      bar.style.setProperty('--hourly-bar-bg', barColor);
+      bar.style.zIndex = String(10 + currBucket);
       bar.style.fontSize = HOURLY_TEMP_FONT_SIZE;
       bar.style.color = HOURLY_TEMP_COLOR;
       bar.style.borderRadius = HOURLY_BAR_BORDER_RADIUS;
@@ -22689,6 +22736,32 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           ? `<span style="opacity: 0;">°</span>${tempDisplay}°`
           : `${tempDisplay}`;
         bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'bold', sans-serif; font-size: ${HOURLY_TEMP_FONT_SIZE} !important; ${scaleStyle}">${labelHtml}</span>`;
+      }
+
+      // 10° color-change directional shadows:
+      // - If cells changed color UPWARDS from left neighbor (currBucket > prevBucket), cast shadow to the left
+      // - If cells change color DOWNWARDS to right neighbor (currBucket > nextBucket), cast shadow to the right
+      if (HOURLY_BAR_SHADOW_ENABLED) {
+        const prevGroup = groupIdx > 0 ? tempBarGroups[groupIdx - 1] : null;
+        const nextGroup = groupIdx < tempBarGroups.length - 1 ? tempBarGroups[groupIdx + 1] : null;
+
+        if (prevGroup && currBucket > getTempColorBucketIndex(prevGroup.tempF)) {
+          const prevRatio = range > 0 ? (prevGroup.tempF - hourlyMin) / range : 0.5;
+          const prevHeightVW = minHeightVW + (40 - minHeightVW) * prevRatio;
+          const shadowLeftEl = document.createElement('div');
+          shadowLeftEl.className = 'hourly-bar-shadow hourly-bar-shadow-left';
+          shadowLeftEl.style.height = `calc(${prevHeightVW.toFixed(3)}vw - var(--hourly-bar-shadow-top, 0.5vw))`;
+          bar.appendChild(shadowLeftEl);
+        }
+
+        if (nextGroup && currBucket > getTempColorBucketIndex(nextGroup.tempF)) {
+          const nextRatio = range > 0 ? (nextGroup.tempF - hourlyMin) / range : 0.5;
+          const nextHeightVW = minHeightVW + (40 - minHeightVW) * nextRatio;
+          const shadowRightEl = document.createElement('div');
+          shadowRightEl.className = 'hourly-bar-shadow hourly-bar-shadow-right';
+          shadowRightEl.style.height = `calc(${nextHeightVW.toFixed(3)}vw - var(--hourly-bar-shadow-top, 0.5vw))`;
+          bar.appendChild(shadowRightEl);
+        }
       }
 
       barsContainer.appendChild(bar);

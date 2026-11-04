@@ -608,6 +608,7 @@ main {
 }
 
 .hourly-bar {
+    position: relative;
     text-align: center;
     color: white;
     font-size: 0.72vw; // Base size (can be overridden by JS inline style)
@@ -615,6 +616,54 @@ main {
     padding-top: 0.5vw;
     padding-left: 0.3vw; // Visual centering adjustment for the degree symbol
     line-height: 1.2;
+    background-color: transparent !important; // Keep parent transparent so directional shadows sit Z-under the fill layer
+
+    // Solid bar color fill layer at z-index 2 (above shadow layer at z-index 1, below text at z-index 3)
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: var(--hourly-bar-bg, transparent);
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .fc-mode-text {
+        position: relative;
+        z-index: 3;
+    }
+
+    .hourly-bar-shadow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: transparent;
+        border-radius: inherit;
+        mix-blend-mode: var(--hourly-bar-shadow-blend-mode, multiply);
+        pointer-events: none;
+        z-index: var(--hourly-bar-shadow-z-index, 1);
+
+        &.hourly-bar-shadow-left {
+            box-shadow: var(--hourly-bar-shadow-left-desktop, -1.2vw 0vw 1.2vw 0vw rgba(0, 0, 0, 0.25));
+
+            @media (max-width: 767px) {
+                box-shadow: var(--hourly-bar-shadow-left-mobile, -1.4vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.25));
+            }
+        }
+
+        &.hourly-bar-shadow-right {
+            box-shadow: var(--hourly-bar-shadow-right-desktop, 1.2vw 0vw 1.2vw 0vw rgba(0, 0, 0, 0.25));
+
+            @media (max-width: 767px) {
+                box-shadow: var(--hourly-bar-shadow-right-mobile, 1.4vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.25));
+            }
+        }
+    }
 }
 
 .hourly-images-wrapper {
