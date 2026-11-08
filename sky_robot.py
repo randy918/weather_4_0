@@ -48,6 +48,8 @@ live_data = json.loads(req.read())
 real_uv = live_data.get("current", {}).get("uvi", 0.0)
 print(f"🤖 SKY ROBOT: OpenWeather says the current UV is {real_uv}")
 
+now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 # Fetch NOAA X-ray Flux for Solar Flares and Radio Blackouts
 print("🤖 SKY ROBOT: Reaching out to NOAA SWPC for Solar Flares...")
 NOAA_URL = "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json"
@@ -55,6 +57,7 @@ real_flux = 0.0
 real_flare_str = "A1.0"
 r_cls = "R0"
 r_val = 0.1
+xray_time_tag = now_utc_iso
 
 try:
     req_noaa = urllib.request.urlopen(NOAA_URL)
@@ -62,6 +65,7 @@ try:
     primary_readings = [d for d in noaa_data if d.get("energy") == "0.1-0.8nm" and isinstance(d.get("flux"), float)]
     if primary_readings:
         real_flux = primary_readings[-1]["flux"]
+        xray_time_tag = primary_readings[-1].get("time_tag") or now_utc_iso
         
         # Calculate Flare Class
         if real_flux < 1e-7:
@@ -99,6 +103,7 @@ print("🤖 SKY ROBOT: Reaching out to NOAA SWPC for Geomagnetic Storms...")
 NOAA_KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
 real_kp = 0.0
 g_cls = "G0"
+kp_time_tag = now_utc_iso
 
 try:
     req_kp = urllib.request.urlopen(NOAA_KP_URL)
@@ -108,6 +113,7 @@ try:
         latest = kp_data[-1]
         if "Kp" in latest:
             real_kp = float(latest["Kp"])
+            kp_time_tag = latest.get("time_tag") or now_utc_iso
             
             # Calculate Geomagnetic Storm Class
             if real_kp < 5:
@@ -132,6 +138,7 @@ NOAA_PROTON_URL = "https://services.swpc.noaa.gov/json/goes/primary/integral-pro
 real_proton_flux = 0.0
 s_cls = "S0"
 s_val = 0.2
+proton_time_tag = now_utc_iso
 
 try:
     req_proton = urllib.request.urlopen(NOAA_PROTON_URL)
@@ -139,6 +146,7 @@ try:
     proton_readings = [d for d in proton_data if d.get("energy") == ">=10 MeV" and isinstance(d.get("flux"), (int, float))]
     if proton_readings:
         real_proton_flux = float(proton_readings[-1]["flux"])
+        proton_time_tag = proton_readings[-1].get("time_tag") or now_utc_iso
         s_val = round(real_proton_flux, 1)
 
         # Calculate Solar Radiation Storm Class (S0 - S5)
@@ -164,6 +172,7 @@ print("🤖 SKY ROBOT: Reaching out to NOAA SWPC for Solar Wind Bz (IMF)...")
 NOAA_BZ_URL = "https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json"
 real_bz = 1.2
 bz_cls = "BZ0"
+bz_time_tag = now_utc_iso
 
 try:
     req_bz = urllib.request.urlopen(NOAA_BZ_URL)
@@ -172,6 +181,7 @@ try:
         latest_bz = bz_data[0]
         if "bz_gsm" in latest_bz and latest_bz["bz_gsm"] is not None:
             real_bz = float(latest_bz["bz_gsm"])
+            bz_time_tag = latest_bz.get("time_tag") or now_utc_iso
             if real_bz >= 0:
                 bz_cls = "BZ0"
             elif real_bz >= -5:
@@ -193,6 +203,7 @@ print("🤖 SKY ROBOT: Reaching out to NOAA SWPC for Solar Wind Speed...")
 NOAA_SPEED_URL = "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json"
 real_speed = 474.0
 w_cls = "W1"
+speed_time_tag = now_utc_iso
 
 try:
     req_speed = urllib.request.urlopen(NOAA_SPEED_URL)
@@ -201,6 +212,7 @@ try:
         latest_speed = speed_data[0]
         if "proton_speed" in latest_speed and latest_speed["proton_speed"] is not None:
             real_speed = float(latest_speed["proton_speed"])
+            speed_time_tag = latest_speed.get("time_tag") or now_utc_iso
             if real_speed < 400:
                 w_cls = "W0"
             elif real_speed < 500:
@@ -250,16 +262,22 @@ if not today_record:
         "dt_record": today_str,
         "pk_uv_val": 0.0,
         "pk_flr_cls": "A1.0",
+        "pk_flr_time": xray_time_tag,
         "pk_r_cls": "R0",
         "pk_r_val": 0.1,
+        "pk_r_time": xray_time_tag,
         "pk_g_cls": "G0",
         "pk_g_val": 0.0,
+        "pk_g_time": kp_time_tag,
         "pk_s_cls": "S0",
         "pk_s_val": 0.2,
+        "pk_s_time": proton_time_tag,
         "pk_bz_cls": "BZ0",
         "pk_bz_val": 1.2,
+        "pk_bz_time": bz_time_tag,
         "pk_w_cls": "W1",
         "pk_w_val": 474,
+        "pk_w_time": speed_time_tag,
         "pk_xray_flux": 0.0,
         "pk_kp_index": 0.0,
         "pk_proton_flux": 0.0,
@@ -279,6 +297,18 @@ else:
     if "pk_w_cls" not in today_record:
         today_record["pk_w_cls"] = "W1"
         today_record["pk_w_val"] = 474
+    if "pk_flr_time" not in today_record:
+        today_record["pk_flr_time"] = xray_time_tag
+    if "pk_r_time" not in today_record:
+        today_record["pk_r_time"] = xray_time_tag
+    if "pk_g_time" not in today_record:
+        today_record["pk_g_time"] = kp_time_tag
+    if "pk_s_time" not in today_record:
+        today_record["pk_s_time"] = proton_time_tag
+    if "pk_bz_time" not in today_record:
+        today_record["pk_bz_time"] = bz_time_tag
+    if "pk_w_time" not in today_record:
+        today_record["pk_w_time"] = speed_time_tag
 
 # 5. Check if the current UV broke the daily record!
 if real_uv > today_record.get("pk_uv_val", 0.0):
@@ -292,8 +322,10 @@ if real_flux > today_record.get("pk_xray_flux", 0.0):
     print(f"🤖 SKY ROBOT: New Solar Flare Peak! {real_flare_str} broke the old record.")
     today_record["pk_xray_flux"] = real_flux
     today_record["pk_flr_cls"] = real_flare_str
+    today_record["pk_flr_time"] = xray_time_tag
     today_record["pk_r_cls"] = r_cls
     today_record["pk_r_val"] = round(r_val, 1)
+    today_record["pk_r_time"] = xray_time_tag
 else:
     print(f"🤖 SKY ROBOT: Solar Flare Peak remains at {today_record.get('pk_flr_cls', 'Unknown')}")
 
@@ -303,6 +335,7 @@ if real_kp > today_record.get("pk_kp_index", 0.0):
     today_record["pk_kp_index"] = real_kp
     today_record["pk_g_cls"] = g_cls
     today_record["pk_g_val"] = round(real_kp, 1)
+    today_record["pk_g_time"] = kp_time_tag
 else:
     print(f"🤖 SKY ROBOT: Geomagnetic Peak remains at {today_record.get('pk_g_cls', 'G0')} ({today_record.get('pk_kp_index', 0.0):.1f} Kp)")
 
@@ -312,6 +345,7 @@ if real_proton_flux > today_record.get("pk_proton_flux", 0.0):
     today_record["pk_proton_flux"] = real_proton_flux
     today_record["pk_s_cls"] = s_cls
     today_record["pk_s_val"] = s_val
+    today_record["pk_s_time"] = proton_time_tag
 else:
     print(f"🤖 SKY ROBOT: Solar Radiation Storm Peak remains at {today_record.get('pk_s_cls', 'S0')} ({today_record.get('pk_s_val', 0.2):.1f} pfu)")
 
@@ -321,6 +355,7 @@ if real_bz < today_record.get("pk_bz_val", 1.2):
     print(f"🤖 SKY ROBOT: New IMF Bz Peak! {bz_cls} ({real_bz:+.1f} nT) is more Southward than old peak.")
     today_record["pk_bz_val"] = round(real_bz, 1)
     today_record["pk_bz_cls"] = bz_cls
+    today_record["pk_bz_time"] = bz_time_tag
 else:
     print(f"🤖 SKY ROBOT: IMF Bz Peak remains at {today_record.get('pk_bz_cls', 'BZ0')} ({today_record.get('pk_bz_val', 1.2):+.1f} nT)")
 
@@ -329,6 +364,7 @@ if real_speed > today_record.get("pk_w_val", 0):
     print(f"🤖 SKY ROBOT: New Solar Wind Speed Peak! {w_cls} ({real_speed:.0f} km/s) broke the old record.")
     today_record["pk_w_val"] = round(real_speed)
     today_record["pk_w_cls"] = w_cls
+    today_record["pk_w_time"] = speed_time_tag
 else:
     print(f"🤖 SKY ROBOT: Solar Wind Speed Peak remains at {today_record.get('pk_w_cls', 'W1')} ({today_record.get('pk_w_val', 474):.0f} km/s)")
 

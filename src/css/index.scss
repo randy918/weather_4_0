@@ -609,6 +609,7 @@ main {
 
 .hourly-bar {
     position: relative;
+    overflow: hidden; // Strictly clip directional shadows inside the cell so the gap between cells is untouched
     z-index: auto; // Do not trap children in a per-bar stacking context so .fc-mode-text sits above all neighbor shadows
     text-align: center;
     color: white;
@@ -617,9 +618,9 @@ main {
     padding-top: 0.5vw;
     padding-left: 0.3vw; // Visual centering adjustment for the degree symbol
     line-height: 1.2;
-    background-color: transparent !important; // Keep parent transparent so directional shadows sit Z-under the fill layer
+    background-color: transparent !important; // Keep parent transparent so directional shadows sit cleanly over the fill layer
 
-    // Solid bar color fill layer (above shadow layer, below text)
+    // Solid bar color fill layer (below inset shadow layer and text)
     &::after {
         content: '';
         position: absolute;
@@ -640,28 +641,28 @@ main {
 
     .hourly-bar-shadow {
         position: absolute;
+        top: -4vw;
+        bottom: -4vw;
         left: 0;
         right: 0;
-        bottom: 0;
         background: transparent;
-        border-radius: inherit;
         mix-blend-mode: var(--hourly-bar-shadow-blend-mode, multiply);
         pointer-events: none;
-        z-index: var(--hourly-bar-shadow-z, 9);
+        z-index: var(--hourly-bar-shadow-z, 11);
 
         &.hourly-bar-shadow-left {
-            box-shadow: var(--hourly-bar-shadow-left-desktop, -1.8vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
+            box-shadow: var(--hourly-bar-shadow-left-desktop, inset -1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
 
             @media (max-width: 767px) {
-                box-shadow: var(--hourly-bar-shadow-left-mobile, -2.0vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
+                box-shadow: var(--hourly-bar-shadow-left-mobile, inset -1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
             }
         }
 
         &.hourly-bar-shadow-right {
-            box-shadow: var(--hourly-bar-shadow-right-desktop, 1.8vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
+            box-shadow: var(--hourly-bar-shadow-right-desktop, inset 1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
 
             @media (max-width: 767px) {
-                box-shadow: var(--hourly-bar-shadow-right-mobile, 2.0vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
+                box-shadow: var(--hourly-bar-shadow-right-mobile, inset 1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
             }
         }
     }
@@ -804,6 +805,7 @@ main {
 }
 
 .hourly-label {
+    position: relative;
     text-align: center;
     color: white;
     font-size: var(--hourly-label-font-size-desktop, 1.5vw);
@@ -825,6 +827,26 @@ main {
         opacity: 0.8;
         color: white; // Force white to prevent inheriting brown
         font-size: inherit; // Enforce scaling exactly with parent
+    }
+
+    .hourly-day-label {
+        position: absolute;
+        top: calc(100% + var(--hourly-day-label-space-above-desktop, 0.2vw));
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--hourly-day-label-font-family-desktop, 'medium', sans-serif);
+        font-size: var(--hourly-day-label-font-size-desktop, var(--hourly-label-font-size-desktop, 2.25vw));
+        color: var(--hourly-day-label-color-desktop, hsl(195, 90%, 45%));
+        line-height: 1;
+        white-space: nowrap;
+        pointer-events: none;
+
+        @media (max-width: 767px) {
+            top: calc(100% + var(--hourly-day-label-space-above-mobile, var(--hourly-day-label-space-above-desktop, 0.25vw)));
+            font-family: var(--hourly-day-label-font-family-mobile, var(--hourly-day-label-font-family-desktop, 'medium', sans-serif));
+            font-size: var(--hourly-day-label-font-size-mobile, var(--hourly-label-font-size-mobile, 2.75vw));
+            color: var(--hourly-day-label-color-mobile, var(--hourly-day-label-color-desktop, hsl(195, 90%, 45%)));
+        }
     }
 }
 
@@ -3841,7 +3863,11 @@ main {
     left: var(--spaceship-left, 0vw);
     width: var(--spaceship-width, 15vw);
     z-index: 9999;
-    pointer-events: none; // Allows clicks to pass through
+    pointer-events: auto; // Clickable when resting at base
+    cursor: pointer;
+    border-radius: 0;
+    clip-path: inset(0px 0px var(--spaceship-crop-bottom, 1px) 0px);
+    -webkit-clip-path: inset(0px 0px var(--spaceship-crop-bottom, 1px) 0px);
     object-fit: contain;
     mix-blend-mode: screen; // Default to screen for iOS black background fallback
     @media (min-width: 768px) {
@@ -3854,6 +3880,15 @@ main {
     // Slow land down and smooth finish
     transition: transform var(--spaceship-land-duration, 4s) cubic-bezier(0.6, 0.0, 0.4, 1.0), translate var(--spaceship-land-duration, 4s) cubic-bezier(0.6, 0.0, 0.4, 1.0), scale var(--spaceship-land-duration, 4s) cubic-bezier(0.6, 0.0, 0.4, 1.0);
     
+    &.rising,
+    &.floating-away,
+    &.floating-right,
+    &.returning-from-below,
+    &.landing {
+        pointer-events: none; // Pass clicks through while in flight
+        cursor: default;
+    }
+
     &.rising {
         translate: 0 0;
         scale: 1;
