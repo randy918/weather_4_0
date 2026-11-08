@@ -1,6 +1,7 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Last Updated: 2026-11-08 09:33 am
+// Version: 17b
+// Last Updated: 2026-11-08 09:45 am
 // Changelog:
 // - 2026-11-08 09:33 am: Added 3rd peak line ("6hrs 45m ago" in euro-light) to all 6 sun gauges.
 // =============================================================================
