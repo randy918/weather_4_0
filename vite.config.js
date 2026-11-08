@@ -1,8 +1,9 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 17c
-// Last Updated: 2026-11-08 11:09 am
+// Version: 17e
+// Last Updated: 2026-11-08 11:59 am
 // Changelog:
+// - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".
 // - 2026-11-08 09:43 am: Added passive Version & Last Updated header sync for primal files on version bump.
 // =============================================================================
 
@@ -159,7 +160,7 @@ function incrementVersionNumber(context = 'build') {
     const indexPath = resolve(__dirname, 'index.html');
     if (fs.existsSync(indexPath)) {
       let indexContent = fs.readFileSync(indexPath, 'utf8');
-      indexContent = indexContent.replace(/<title>Weather.*?<\/title>/i, `<title>Weather ${nextVersion}</title>`);
+      indexContent = indexContent.replace(/<title>[^<]*Weather[^<]*<\/title>/i, `<title>${nextVersion} Weather</title>`);
       indexContent = indexContent.replace(
         /(Version:\s*)(\d+[a-z]?)/i,
         `$1${nextVersion}`
@@ -202,7 +203,7 @@ const passiveVersioningPlugin = () => {
         const content = fs.readFileSync(weatherJsPath, 'utf8');
         const match = content.match(/const\s+VERSION_NUMBER\s*=\s*['"]([^'"]+)['"]/);
         if (match) {
-          return html.replace(/<title>Weather.*?<\/title>/i, `<title>Weather ${match[1]}</title>`);
+          return html.replace(/<title>[^<]*Weather[^<]*<\/title>/i, `<title>${match[1]} Weather</title>`);
         }
       }
       return html;

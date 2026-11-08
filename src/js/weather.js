@@ -1,8 +1,10 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 17c
-// Last Updated: 2026-11-08 11:29 am
+// Version: 17e
+// Last Updated: 2026-11-08 12:00 pm
 // Changelog:
+// - 2026-11-08 12:00 pm: Moved version number to front of tab title ("17e Weather").
+// - 2026-11-08 11:53 am: Updated peak time & duration formatting ("h" unit, omit hours when < 1h, "0m" -> "–m").
 // - 2026-11-08 11:25 am: Added 4th peak line ("for 1hr 13m" division duration in euro-light) to all 6 sun gauges.
 // - 2026-11-08 09:33 am: Added 3rd peak line ("6hrs 45m ago" in euro-light) to all 6 sun gauges.
 // =============================================================================
@@ -9577,18 +9579,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_FLARE_SUBLABEL_COLOR = 'auto';                     // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const SOLAR_FLARE_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';       // EDITABLE Desktop: Margin top below dial circle
   const SOLAR_FLARE_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';        // EDITABLE Mobile: Margin top below dial circle
-  const SOLAR_FLARE_PEAK_TIME_MANUAL = '6hrs 45m ago';           // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_FLARE_PEAK_TIME_MANUAL = '6h 45m ago';             // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_FLARE_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw';  // EDITABLE Desktop: Margin top for the PEAK line
   const SOLAR_FLARE_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';   // EDITABLE Mobile: Margin top for the PEAK line
   const SOLAR_FLARE_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
   const SOLAR_FLARE_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw';// EDITABLE Mobile: Margin top between PEAK class and value
-  const SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const SOLAR_FLARE_PEAK_DURATION_MANUAL = 'for 1hr 13m';        // EDITABLE: Manual/fallback duration of daily peak division
-  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_FLARE_PEAK_DURATION_MANUAL = 'for 1h 13m';         // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -9735,18 +9737,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_RADIATION_STORM_SUBLABEL_COLOR = 'auto';             // EDITABLE: 'auto' (matches dial color) or custom CSS color
   const SOLAR_RADIATION_STORM_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop: Margin top below dial circle
   const SOLAR_RADIATION_STORM_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile: Margin top below dial circle
-  const SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL = '6hrs 45m ago';   // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL = '6h 45m ago';     // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw'; // EDITABLE Mobile: Margin top between PEAK class and value
-  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
-  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL = 'for 1h 13m';              // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -9902,18 +9904,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const RADIO_BLACKOUT_SUBLABEL_COLOR = 'auto';                  // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const RADIO_BLACKOUT_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';    // EDITABLE Desktop: Margin top below dial circle
   const RADIO_BLACKOUT_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';     // EDITABLE Mobile: Margin top below dial circle
-  const RADIO_BLACKOUT_PEAK_TIME_MANUAL = '6hrs 45m ago';          // EDITABLE: Manual/fallback elapsed time since daily peak
+  const RADIO_BLACKOUT_PEAK_TIME_MANUAL = '6h 45m ago';            // EDITABLE: Manual/fallback elapsed time since daily peak
   const RADIO_BLACKOUT_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const RADIO_BLACKOUT_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const RADIO_BLACKOUT_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
   const RADIO_BLACKOUT_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw';  // EDITABLE Mobile: Margin top between PEAK class and value
-  const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const RADIO_BLACKOUT_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
-  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const RADIO_BLACKOUT_PEAK_DURATION_MANUAL = 'for 1h 13m';              // EDITABLE: Manual/fallback duration of daily peak division
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -10052,18 +10054,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const GEOMAGNETIC_STORM_SUBLABEL_COLOR = 'auto';                  // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const GEOMAGNETIC_STORM_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';    // EDITABLE Desktop: Margin top below dial circle
   const GEOMAGNETIC_STORM_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';     // EDITABLE Mobile: Margin top below dial circle
-  const GEOMAGNETIC_STORM_PEAK_TIME_MANUAL = '6hrs 45m ago';          // EDITABLE: Manual/fallback elapsed time since daily peak
+  const GEOMAGNETIC_STORM_PEAK_TIME_MANUAL = '6h 45m ago';            // EDITABLE: Manual/fallback elapsed time since daily peak
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw';  // EDITABLE Mobile: Margin top between PEAK class and value
-  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
-  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL = 'for 1h 13m';              // EDITABLE: Manual/fallback duration of daily peak division
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -10209,18 +10211,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_BZ_SUBLABEL_COLOR = 'auto';             // EDITABLE: 'auto' or custom color
   const SOLAR_WIND_BZ_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile
-  const SOLAR_WIND_BZ_PEAK_TIME_MANUAL = '6hrs 45m ago';   // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_WIND_BZ_PEAK_TIME_MANUAL = '6h 45m ago';     // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw'; // EDITABLE Mobile
-  const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const SOLAR_WIND_BZ_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
-  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_WIND_BZ_PEAK_DURATION_MANUAL = 'for 1h 13m';              // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -10377,18 +10379,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_SPEED_SUBLABEL_COLOR = 'auto';          // EDITABLE: 'auto' or custom color
   const SOLAR_WIND_SPEED_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile
-  const SOLAR_WIND_SPEED_PEAK_TIME_MANUAL = '6hrs 45m ago';// EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_WIND_SPEED_PEAK_TIME_MANUAL = '6h 45m ago';  // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_VALUE_MARGIN_TOP_MOBILE = '1.0vw'; // EDITABLE Mobile
-  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6hrs 45m") font family
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 3rd peak line ("6h 45m ago") font family
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 3rd peak line font size
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
-  const SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
-  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL = 'for 1h 13m';              // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1h 13m") font family
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
@@ -12983,13 +12985,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '17c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '17e';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
   if (typeof document !== 'undefined') {
-    document.title = `Weather ${VERSION_NUMBER}`;
+    document.title = `${VERSION_NUMBER} Weather`;
   }
 
   // Font style & size (default style/size of "Tulsa" / "Traverse City", which is 5vw)
@@ -16482,7 +16484,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
     el.textContent = `${VERSION_PREFIX}${VERSION_NUMBER}`;
     if (typeof document !== 'undefined') {
-      document.title = `Weather ${VERSION_NUMBER}`;
+      document.title = `${VERSION_NUMBER} Weather`;
     }
     el.style.fontFamily = VERSION_FONT_FAMILY;
     el.style.fontSize = versionFontSize;
@@ -17069,46 +17071,58 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     return Date.parse(str);
   }
 
-  function formatTimeSincePeak(peakTimeInput, fallbackStr = '6hrs 45m ago') {
+  function normalizeHourMinUnits(str) {
+    return String(str || '')
+      .replace(/(\d+)hrs?\b/gi, '$1h')
+      .replace(/(?:\b0|[–-])h\s*/gi, '')
+      .replace(/\b0m\b/g, '–m')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatHoursMinutesParts(totalMinutes) {
+    const minsTotal = Math.max(0, Math.round(totalMinutes));
+    const hours = Math.floor(minsTotal / 60);
+    const minutes = minsTotal % 60;
+    const mStr = (minutes === 0) ? '–m' : `${minutes}m`;
+    if (hours >= 1) {
+      return `${hours}h ${mStr}`;
+    }
+    return mStr;
+  }
+
+  function formatTimeSincePeak(peakTimeInput, fallbackStr = '6h 45m ago') {
     if (typeof peakTimeInput === 'string') {
       const trimmed = peakTimeInput.trim();
-      if (trimmed && (trimmed.includes('hr') || (trimmed.includes('m') && !/^\d{4}-\d{2}-\d{2}/.test(trimmed)))) {
-        return trimmed.endsWith('ago') ? trimmed : `${trimmed} ago`;
+      if (trimmed && (trimmed.includes('h') || (trimmed.includes('m') && !/^\d{4}-\d{2}-\d{2}/.test(trimmed)))) {
+        const normalized = normalizeHourMinUnits(trimmed);
+        return normalized.endsWith('ago') ? normalized : `${normalized} ago`;
       }
     }
     const peakMs = parsePeakTimestampMs(peakTimeInput);
     if (!isNaN(peakMs) && peakMs > 0) {
       const diffMs = Math.max(0, Date.now() - peakMs);
       const totalMinutes = Math.floor(diffMs / 60000);
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      return `${hours}hrs ${minutes}m ago`;
+      return `${formatHoursMinutesParts(totalMinutes)} ago`;
     }
-    return fallbackStr;
+    return normalizeHourMinUnits(fallbackStr);
   }
 
-  function formatPeakDuration(durInput, fallbackStr = 'for 1hr 13m') {
+  function formatPeakDuration(durInput, fallbackStr = 'for 1h 13m') {
     if (typeof durInput === 'number' && !isNaN(durInput)) {
-      const totalMinutes = Math.max(1, Math.round(durInput));
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      const hrUnit = (hours === 1) ? 'hr' : 'hrs';
-      return `for ${hours}${hrUnit} ${minutes}m`;
+      return `for ${formatHoursMinutesParts(durInput)}`;
     }
     if (typeof durInput === 'string') {
       const trimmed = durInput.trim();
       if (trimmed) {
         if (/^\d+(\.\d+)?$/.test(trimmed)) {
-          const totalMinutes = Math.max(1, Math.round(parseFloat(trimmed)));
-          const hours = Math.floor(totalMinutes / 60);
-          const minutes = totalMinutes % 60;
-          const hrUnit = (hours === 1) ? 'hr' : 'hrs';
-          return `for ${hours}${hrUnit} ${minutes}m`;
+          return `for ${formatHoursMinutesParts(parseFloat(trimmed))}`;
         }
-        return trimmed.startsWith('for ') ? trimmed : `for ${trimmed}`;
+        const normalized = normalizeHourMinUnits(trimmed);
+        return normalized.startsWith('for ') ? normalized : `for ${normalized}`;
       }
     }
-    return fallbackStr;
+    return normalizeHourMinUnits(fallbackStr);
   }
 
   function formatImpactSublabelHtml(arrowDir, text, forceFirstWordBreak = false) {
