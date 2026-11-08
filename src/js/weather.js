@@ -1,7 +1,7 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 17e
-// Last Updated: 2026-11-08 12:00 pm
+// Version: 17f
+// Last Updated: 2026-11-08 12:08 pm
 // Changelog:
 // - 2026-11-08 12:00 pm: Moved version number to front of tab title ("17e Weather").
 // - 2026-11-08 11:53 am: Updated peak time & duration formatting ("h" unit, omit hours when < 1h, "0m" -> "–m").
@@ -12985,7 +12985,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '17e';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '17f';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
