@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 17f
-// Last Updated: 2026-11-08 12:08 pm
+// Version: 17g
+// Last Updated: 2026-11-08 12:32 pm
 // Changelog:
+// - 2026-11-08 12:31 pm: Added asterisk (*) to Line 2 top labels on Bz and W gauges (e.g., NORTH*, SOUTH*, WIND*, STREAM*, GALE*) to denote custom scale indices.
 // - 2026-11-08 12:00 pm: Moved version number to front of tab title ("17e Weather").
 // - 2026-11-08 11:53 am: Updated peak time & duration formatting ("h" unit, omit hours when < 1h, "0m" -> "–m").
 // - 2026-11-08 11:25 am: Added 4th peak line ("for 1hr 13m" division duration in euro-light) to all 6 sun gauges.
@@ -10118,17 +10119,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
   // Level Descriptive Labels (JCV)
   const SOLAR_WIND_BZ_LABEL_BZ0_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz0
-  const SOLAR_WIND_BZ_LABEL_BZ0_LINE2 = 'NORTH';           // EDITABLE: Line 2 label for Bz0
+  const SOLAR_WIND_BZ_LABEL_BZ0_LINE2 = 'NORTH*';          // EDITABLE: Line 2 label for Bz0 (* denotes custom 0-5 scale)
   const SOLAR_WIND_BZ_LABEL_BZ1_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz1
-  const SOLAR_WIND_BZ_LABEL_BZ1_LINE2 = 'SOUTH';           // EDITABLE: Line 2 label for Bz1
+  const SOLAR_WIND_BZ_LABEL_BZ1_LINE2 = 'SOUTH*';          // EDITABLE: Line 2 label for Bz1 (* denotes custom 0-5 scale)
   const SOLAR_WIND_BZ_LABEL_BZ2_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz2
-  const SOLAR_WIND_BZ_LABEL_BZ2_LINE2 = 'SOUTH';           // EDITABLE: Line 2 label for Bz2
+  const SOLAR_WIND_BZ_LABEL_BZ2_LINE2 = 'SOUTH*';          // EDITABLE: Line 2 label for Bz2 (* denotes custom 0-5 scale)
   const SOLAR_WIND_BZ_LABEL_BZ3_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz3
-  const SOLAR_WIND_BZ_LABEL_BZ3_LINE2 = 'SOUTH';           // EDITABLE: Line 2 label for Bz3
+  const SOLAR_WIND_BZ_LABEL_BZ3_LINE2 = 'SOUTH*';          // EDITABLE: Line 2 label for Bz3 (* denotes custom 0-5 scale)
   const SOLAR_WIND_BZ_LABEL_BZ4_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz4
-  const SOLAR_WIND_BZ_LABEL_BZ4_LINE2 = 'SOUTH';           // EDITABLE: Line 2 label for Bz4
+  const SOLAR_WIND_BZ_LABEL_BZ4_LINE2 = 'SOUTH*';          // EDITABLE: Line 2 label for Bz4 (* denotes custom 0-5 scale)
   const SOLAR_WIND_BZ_LABEL_BZ5_LINE1 = 'IMF Bz';          // EDITABLE: Line 1 label for Bz5
-  const SOLAR_WIND_BZ_LABEL_BZ5_LINE2 = 'SOUTH';           // EDITABLE: Line 2 label for Bz5
+  const SOLAR_WIND_BZ_LABEL_BZ5_LINE2 = 'SOUTH*';          // EDITABLE: Line 2 label for Bz5 (* denotes custom 0-5 scale)
 
   // Circular Progress Ring & Track (JCV)
   const SOLAR_WIND_BZ_START_ANGLE_DEG_DESKTOP = 90;        // EDITABLE Desktop: Arc start angle
@@ -10272,17 +10273,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
   // Level Descriptive Labels (JCV)
   const SOLAR_WIND_SPEED_LABEL_W0_LINE1 = 'SOLAR';         // EDITABLE: Line 1 label for W0
-  const SOLAR_WIND_SPEED_LABEL_W0_LINE2 = 'WIND';          // EDITABLE: Line 2 label for W0
+  const SOLAR_WIND_SPEED_LABEL_W0_LINE2 = 'WIND*';         // EDITABLE: Line 2 label for W0 (* denotes custom 0-5 scale)
   const SOLAR_WIND_SPEED_LABEL_W1_LINE1 = 'ELEVATED';      // EDITABLE: Line 1 label for W1
-  const SOLAR_WIND_SPEED_LABEL_W1_LINE2 = 'WIND';          // EDITABLE: Line 2 label for W1
+  const SOLAR_WIND_SPEED_LABEL_W1_LINE2 = 'WIND*';         // EDITABLE: Line 2 label for W1 (* denotes custom 0-5 scale)
   const SOLAR_WIND_SPEED_LABEL_W2_LINE1 = 'FAST';          // EDITABLE: Line 1 label for W2
-  const SOLAR_WIND_SPEED_LABEL_W2_LINE2 = 'STREAM';        // EDITABLE: Line 2 label for W2
+  const SOLAR_WIND_SPEED_LABEL_W2_LINE2 = 'STREAM*';       // EDITABLE: Line 2 label for W2 (* denotes custom 0-5 scale)
   const SOLAR_WIND_SPEED_LABEL_W3_LINE1 = 'HIGH SPEED';    // EDITABLE: Line 1 label for W3
-  const SOLAR_WIND_SPEED_LABEL_W3_LINE2 = 'STREAM';        // EDITABLE: Line 2 label for W3
+  const SOLAR_WIND_SPEED_LABEL_W3_LINE2 = 'STREAM*';       // EDITABLE: Line 2 label for W3 (* denotes custom 0-5 scale)
   const SOLAR_WIND_SPEED_LABEL_W4_LINE1 = 'SEVERE';        // EDITABLE: Line 1 label for W4
-  const SOLAR_WIND_SPEED_LABEL_W4_LINE2 = 'GALE';          // EDITABLE: Line 2 label for W4
+  const SOLAR_WIND_SPEED_LABEL_W4_LINE2 = 'GALE*';         // EDITABLE: Line 2 label for W4 (* denotes custom 0-5 scale)
   const SOLAR_WIND_SPEED_LABEL_W5_LINE1 = 'EXTREME';       // EDITABLE: Line 1 label for W5
-  const SOLAR_WIND_SPEED_LABEL_W5_LINE2 = 'GALE';          // EDITABLE: Line 2 label for W5
+  const SOLAR_WIND_SPEED_LABEL_W5_LINE2 = 'GALE*';         // EDITABLE: Line 2 label for W5 (* denotes custom 0-5 scale)
 
   // Circular Progress Ring & Track (JCV)
   const SOLAR_WIND_SPEED_START_ANGLE_DEG_DESKTOP = 90;     // EDITABLE Desktop: Arc start angle
@@ -12985,7 +12986,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '17f';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '17g';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
@@ -19203,7 +19204,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       case 'BZ3': return { line1: SOLAR_WIND_BZ_LABEL_BZ3_LINE1, line2: SOLAR_WIND_BZ_LABEL_BZ3_LINE2 };
       case 'BZ4': return { line1: SOLAR_WIND_BZ_LABEL_BZ4_LINE1, line2: SOLAR_WIND_BZ_LABEL_BZ4_LINE2 };
       case 'BZ5': return { line1: SOLAR_WIND_BZ_LABEL_BZ5_LINE1, line2: SOLAR_WIND_BZ_LABEL_BZ5_LINE2 };
-      default:  return { line1: 'IMF Bz', line2: 'NORTH' };
+      default:  return { line1: 'IMF Bz', line2: 'NORTH*' };
     }
   }
 
@@ -19510,7 +19511,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       case 'W3': return { line1: SOLAR_WIND_SPEED_LABEL_W3_LINE1, line2: SOLAR_WIND_SPEED_LABEL_W3_LINE2 };
       case 'W4': return { line1: SOLAR_WIND_SPEED_LABEL_W4_LINE1, line2: SOLAR_WIND_SPEED_LABEL_W4_LINE2 };
       case 'W5': return { line1: SOLAR_WIND_SPEED_LABEL_W5_LINE1, line2: SOLAR_WIND_SPEED_LABEL_W5_LINE2 };
-      default:  return { line1: 'SOLAR', line2: 'WIND' };
+      default:  return { line1: 'SOLAR', line2: 'WIND*' };
     }
   }
 

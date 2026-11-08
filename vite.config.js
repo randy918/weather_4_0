@@ -1,7 +1,7 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 17f
-// Last Updated: 2026-11-08 12:00 pm
+// Version: 17g
+// Last Updated: 2026-11-08 12:08 pm
 // Changelog:
 // - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".
 // - 2026-11-08 09:43 am: Added passive Version & Last Updated header sync for primal files on version bump.
