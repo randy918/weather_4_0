@@ -1,7 +1,7 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 17b
-// Last Updated: 2026-11-08 09:45 am
+// Version: 17c
+// Last Updated: 2026-11-08 11:09 am
 // Changelog:
 // - 2026-11-08 09:43 am: Added passive Version & Last Updated header sync for primal files on version bump.
 // =============================================================================

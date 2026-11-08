@@ -2,13 +2,14 @@
 """
 =============================================================================
 🤖 SKY ROBOT - Backend Automation Script
-Version: 17b
-Last Updated: 2026-11-08 09:45 am
+Version: 17c
+Last Updated: 2026-11-08 11:28 am
 =============================================================================
 Description:
 Fetches weather, UV, and solar flare data to maintain the db.json database.
 
 Changelog / Metadata:
+- 2026-11-08 11:25 am: Added division-based peak duration tracking (pk_flr_dur_mins, pk_r_dur_mins, pk_g_dur_mins, pk_s_dur_mins, pk_bz_dur_mins, pk_w_dur_mins) for the 4th peak line ("for 1hr 13m").
 - 2026-11-08 09:33 am: Added peak timestamp tracking (pk_flr_time, pk_r_time, pk_g_time, pk_s_time, pk_bz_time, pk_w_time) for all 6 sun gauges.
 - 2026-10-15: Added NOAA GOES >=10 MeV Proton Flux integration for Solar Radiation Storms (S-Scale: S0-S5).
 - 2026-10-09: Added 30-day passive auto-backup feature for db.json.
@@ -57,10 +58,12 @@ now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 print("🤖 SKY ROBOT: Reaching out to NOAA SWPC for Solar Flares...")
 NOAA_URL = "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json"
 real_flux = 0.0
+flare_cls = "A"
 real_flare_str = "A1.0"
 r_cls = "R0"
 r_val = 0.1
 xray_time_tag = now_utc_iso
+primary_readings = []
 
 try:
     req_noaa = urllib.request.urlopen(NOAA_URL)
@@ -142,6 +145,7 @@ real_proton_flux = 0.0
 s_cls = "S0"
 s_val = 0.2
 proton_time_tag = now_utc_iso
+proton_readings = []
 
 try:
     req_proton = urllib.request.urlopen(NOAA_PROTON_URL)
@@ -263,24 +267,31 @@ if not today_record:
     print(f"🤖 SKY ROBOT: Creating a brand new record for {today_str}!")
     today_record = {
         "dt_record": today_str,
+        "last_run_utc": None,
         "pk_uv_val": 0.0,
         "pk_flr_cls": "A1.0",
         "pk_flr_time": xray_time_tag,
+        "pk_flr_dur_mins": 0,
         "pk_r_cls": "R0",
         "pk_r_val": 0.1,
         "pk_r_time": xray_time_tag,
+        "pk_r_dur_mins": 0,
         "pk_g_cls": "G0",
         "pk_g_val": 0.0,
         "pk_g_time": kp_time_tag,
+        "pk_g_dur_mins": 0,
         "pk_s_cls": "S0",
         "pk_s_val": 0.2,
         "pk_s_time": proton_time_tag,
+        "pk_s_dur_mins": 0,
         "pk_bz_cls": "BZ0",
         "pk_bz_val": 1.2,
         "pk_bz_time": bz_time_tag,
+        "pk_bz_dur_mins": 0,
         "pk_w_cls": "W1",
         "pk_w_val": 474,
         "pk_w_time": speed_time_tag,
+        "pk_w_dur_mins": 0,
         "pk_xray_flux": 0.0,
         "pk_kp_index": 0.0,
         "pk_proton_flux": 0.0,
@@ -312,6 +323,30 @@ else:
         today_record["pk_bz_time"] = bz_time_tag
     if "pk_w_time" not in today_record:
         today_record["pk_w_time"] = speed_time_tag
+    for dur_key in ("pk_flr_dur_mins", "pk_r_dur_mins", "pk_g_dur_mins", "pk_s_dur_mins", "pk_bz_dur_mins", "pk_w_dur_mins"):
+        if dur_key not in today_record:
+            today_record[dur_key] = 1
+
+# Calculate elapsed minutes since last run of sky_robot.py today
+now_utc_dt = datetime.now(timezone.utc)
+elapsed_mins = 1
+last_run_str = today_record.get("last_run_utc")
+if last_run_str:
+    try:
+        prev_utc_dt = datetime.strptime(last_run_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        diff_mins = round((now_utc_dt - prev_utc_dt).total_seconds() / 60.0)
+        elapsed_mins = max(1, min(60, diff_mins))
+    except Exception:
+        elapsed_mins = 1
+today_record["last_run_utc"] = now_utc_iso
+
+# Snapshot previous peak divisions before checking for new peak records
+old_flr_div = str(today_record.get("pk_flr_cls", "A1.0")).strip()[:1].upper()
+old_r_div = str(today_record.get("pk_r_cls", "R0")).strip().upper()
+old_g_div = str(today_record.get("pk_g_cls", "G0")).strip().upper()
+old_s_div = str(today_record.get("pk_s_cls", "S0")).strip().upper()
+old_bz_div = str(today_record.get("pk_bz_cls", "BZ0")).strip().upper()
+old_w_div = str(today_record.get("pk_w_cls", "W1")).strip().upper()
 
 # 5. Check if the current UV broke the daily record!
 if real_uv > today_record.get("pk_uv_val", 0.0):
@@ -370,6 +405,33 @@ if real_speed > today_record.get("pk_w_val", 0):
     today_record["pk_w_time"] = speed_time_tag
 else:
     print(f"🤖 SKY ROBOT: Solar Wind Speed Peak remains at {today_record.get('pk_w_cls', 'W1')} ({today_record.get('pk_w_val', 474):.0f} km/s)")
+
+# 5g. Update division-based peak durations (in minutes) for all 6 sun gauges
+def update_division_duration(dur_key, old_div, new_peak_div, curr_div, elapsed):
+    prev_dur = int(today_record.get(dur_key, 0) or 0)
+    if new_peak_div != old_div:
+        # Entered a brand new higher division today; start counting from this interval
+        today_record[dur_key] = max(1, elapsed)
+    elif curr_div == new_peak_div:
+        # Still in (or returned to) the daily peak division; accumulate elapsed minutes
+        today_record[dur_key] = max(1, prev_dur + elapsed)
+    else:
+        # Currently below the daily peak division; preserve accumulated duration
+        today_record[dur_key] = max(1, prev_dur)
+
+new_flr_div = str(today_record.get("pk_flr_cls", "A1.0")).strip()[:1].upper()
+new_r_div = str(today_record.get("pk_r_cls", "R0")).strip().upper()
+new_g_div = str(today_record.get("pk_g_cls", "G0")).strip().upper()
+new_s_div = str(today_record.get("pk_s_cls", "S0")).strip().upper()
+new_bz_div = str(today_record.get("pk_bz_cls", "BZ0")).strip().upper()
+new_w_div = str(today_record.get("pk_w_cls", "W1")).strip().upper()
+
+update_division_duration("pk_flr_dur_mins", old_flr_div, new_flr_div, flare_cls.upper(), elapsed_mins)
+update_division_duration("pk_r_dur_mins", old_r_div, new_r_div, r_cls.upper(), elapsed_mins)
+update_division_duration("pk_g_dur_mins", old_g_div, new_g_div, g_cls.upper(), elapsed_mins)
+update_division_duration("pk_s_dur_mins", old_s_div, new_s_div, s_cls.upper(), elapsed_mins)
+update_division_duration("pk_bz_dur_mins", old_bz_div, new_bz_div, bz_cls.upper(), elapsed_mins)
+update_division_duration("pk_w_dur_mins", old_w_div, new_w_div, w_cls.upper(), elapsed_mins)
 
 # 6. Update the system timestamp and save it perfectly formatted for Earth
 database["sys_last_upd"] = get_central_now().strftime("%Y-%m-%d %I:%M %p")

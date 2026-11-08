@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 17b
-// Last Updated: 2026-11-08 09:45 am
+// Version: 17c
+// Last Updated: 2026-11-08 11:29 am
 // Changelog:
+// - 2026-11-08 11:25 am: Added 4th peak line ("for 1hr 13m" division duration in euro-light) to all 6 sun gauges.
 // - 2026-11-08 09:33 am: Added 3rd peak line ("6hrs 45m ago" in euro-light) to all 6 sun gauges.
 // =============================================================================
 
@@ -9586,6 +9587,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const SOLAR_FLARE_PEAK_DURATION_MANUAL = 'for 1hr 13m';        // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const SOLAR_FLARE_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const SOLAR_FLARE_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';           // EDITABLE Desktop: Fine vertical nudge
   const SOLAR_FLARE_SUBLABEL_OFFSET_Y_MOBILE = '0vw';            // EDITABLE Mobile: Fine vertical nudge
   const SOLAR_FLARE_SUBLABEL_WIDTH_DESKTOP = '100%';             // EDITABLE Desktop: Sublabel width (100% fits dial, wider breaks out)
@@ -9738,6 +9745,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';   // EDITABLE Desktop: Fine vertical nudge
   const SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_MOBILE = '0vw';    // EDITABLE Mobile: Fine vertical nudge
   const SOLAR_RADIATION_STORM_SUBLABEL_WIDTH_DESKTOP = '100%';     // EDITABLE Desktop: Sublabel width
@@ -9899,6 +9912,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const RADIO_BLACKOUT_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';        // EDITABLE Desktop: Fine vertical nudge
   const RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_MOBILE = '0vw';         // EDITABLE Mobile: Fine vertical nudge
   const RADIO_BLACKOUT_SUBLABEL_WIDTH_DESKTOP = '100%';          // EDITABLE Desktop: Sublabel width
@@ -10043,6 +10062,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';        // EDITABLE Desktop: Fine vertical nudge
   const GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_MOBILE = '0vw';         // EDITABLE Mobile: Fine vertical nudge
   const GEOMAGNETIC_STORM_SUBLABEL_WIDTH_DESKTOP = '100%';          // EDITABLE Desktop: Sublabel width
@@ -10194,6 +10219,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const SOLAR_WIND_BZ_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';   // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_MOBILE = '0vw';    // EDITABLE Mobile
   const SOLAR_WIND_BZ_SUBLABEL_WIDTH_DESKTOP = '100%';     // EDITABLE Desktop
@@ -10356,6 +10387,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 3rd peak line font size
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between peak value and time-since-peak
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between peak value and time-since-peak
+  const SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL = 'for 1hr 13m';             // EDITABLE: Manual/fallback duration of daily peak division
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_FAMILY = "'euro-light', sans-serif"; // EDITABLE: 4th peak line ("for 1hr 13m") font family
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP = 'inherit'; // EDITABLE Desktop: 4th peak line font size
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE = 'inherit';  // EDITABLE Mobile: 4th peak line font size
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP = '0vw';    // EDITABLE Desktop: Margin top between time-since-peak and peak duration
+  const SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE = '1.0vw';   // EDITABLE Mobile: Margin top between time-since-peak and peak duration
   const SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_DESKTOP = '0vw';// EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_MOBILE = '0vw'; // EDITABLE Mobile
   const SOLAR_WIND_SPEED_SUBLABEL_WIDTH_DESKTOP = '100%';  // EDITABLE Desktop
@@ -11301,6 +11338,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--solar-flare-sublabel-peak-time-font-family', SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--solar-flare-sublabel-peak-time-font-size', isMobile ? SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : SOLAR_FLARE_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--solar-flare-sublabel-peak-time-margin-top', isMobile ? SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : SOLAR_FLARE_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--solar-flare-sublabel-peak-duration-font-family', SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--solar-flare-sublabel-peak-duration-font-size', isMobile ? SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : SOLAR_FLARE_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--solar-flare-sublabel-peak-duration-margin-top', isMobile ? SOLAR_FLARE_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : SOLAR_FLARE_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--solar-flare-sublabel-offset-y-desktop', SOLAR_FLARE_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--solar-flare-sublabel-offset-y-mobile', SOLAR_FLARE_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--solar-flare-sublabel-offset-y', isMobile ? SOLAR_FLARE_SUBLABEL_OFFSET_Y_MOBILE : SOLAR_FLARE_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -11419,6 +11459,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-time-font-family', SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-time-font-size', isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-time-margin-top', isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-duration-font-family', SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-duration-font-size', isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-peak-duration-margin-top', isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-offset-y-desktop', SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-offset-y-mobile', SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--solar-radiation-storm-sublabel-offset-y', isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -11527,6 +11570,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-time-font-family', RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-time-font-size', isMobile ? RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-time-margin-top', isMobile ? RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : RADIO_BLACKOUT_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-duration-font-family', RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-duration-font-size', isMobile ? RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--radio-blackout-sublabel-peak-duration-margin-top', isMobile ? RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : RADIO_BLACKOUT_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--radio-blackout-sublabel-offset-y-desktop', RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--radio-blackout-sublabel-offset-y-mobile', RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--radio-blackout-sublabel-offset-y', isMobile ? RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_MOBILE : RADIO_BLACKOUT_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -11636,6 +11682,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-time-font-family', GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-time-font-size', isMobile ? GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-time-margin-top', isMobile ? GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-duration-font-family', GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-duration-font-size', isMobile ? GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-peak-duration-margin-top', isMobile ? GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-offset-y-desktop', GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-offset-y-mobile', GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--geomagnetic-storm-sublabel-offset-y', isMobile ? GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -11751,6 +11800,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-time-font-family', SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-time-font-size', isMobile ? SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-time-margin-top', isMobile ? SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : SOLAR_WIND_BZ_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-duration-font-family', SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-duration-font-size', isMobile ? SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--solar-wind-bz-sublabel-peak-duration-margin-top', isMobile ? SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : SOLAR_WIND_BZ_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-offset-y-desktop', SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-offset-y-mobile', SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--solar-wind-bz-sublabel-offset-y', isMobile ? SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_MOBILE : SOLAR_WIND_BZ_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -11879,6 +11931,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-time-font-family', SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_FAMILY);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-time-font-size', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_SIZE_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_FONT_SIZE_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-time-margin-top', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_PEAK_TIME_MARGIN_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-duration-font-family', SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-duration-font-size', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--solar-wind-speed-sublabel-peak-duration-margin-top', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_MARGIN_TOP_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_PEAK_DURATION_MARGIN_TOP_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-offset-y-desktop', SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_DESKTOP);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-offset-y-mobile', SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_MOBILE);
     document.documentElement.style.setProperty('--solar-wind-speed-sublabel-offset-y', isMobile ? SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_OFFSET_Y_DESKTOP);
@@ -12928,7 +12983,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '17a';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '17c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
@@ -17032,6 +17087,30 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     return fallbackStr;
   }
 
+  function formatPeakDuration(durInput, fallbackStr = 'for 1hr 13m') {
+    if (typeof durInput === 'number' && !isNaN(durInput)) {
+      const totalMinutes = Math.max(1, Math.round(durInput));
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      const hrUnit = (hours === 1) ? 'hr' : 'hrs';
+      return `for ${hours}${hrUnit} ${minutes}m`;
+    }
+    if (typeof durInput === 'string') {
+      const trimmed = durInput.trim();
+      if (trimmed) {
+        if (/^\d+(\.\d+)?$/.test(trimmed)) {
+          const totalMinutes = Math.max(1, Math.round(parseFloat(trimmed)));
+          const hours = Math.floor(totalMinutes / 60);
+          const minutes = totalMinutes % 60;
+          const hrUnit = (hours === 1) ? 'hr' : 'hrs';
+          return `for ${hours}${hrUnit} ${minutes}m`;
+        }
+        return trimmed.startsWith('for ') ? trimmed : `for ${trimmed}`;
+      }
+    }
+    return fallbackStr;
+  }
+
   function formatImpactSublabelHtml(arrowDir, text, forceFirstWordBreak = false) {
     const iconClass = (arrowDir === 'down') ? 'fa-solid fa-arrow-down' : 'fa-solid fa-arrow-up';
     const rawStr = String(text || '');
@@ -17238,6 +17317,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeSolarFlareState && activeSolarFlareState.peakTime)
       || (liveSolarFlareData && liveSolarFlareData.peakTime)
       || SOLAR_FLARE_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeSolarFlareState && activeSolarFlareState.peakDuration)
+      || (liveSolarFlareData && liveSolarFlareData.peakDurationMins)
+      || SOLAR_FLARE_PEAK_DURATION_MANUAL;
     const isLive = SOLAR_FLARE_MODE === 'live' && !activeSolarFlareState;
     
     if (isLive) {
@@ -17251,6 +17333,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
            dailyPeakFraction = calculateSolarFlareFraction(dailyPeakClass, dailyPeakValue);
            if (window.todaySkyRecord.pk_flr_time) {
              dailyPeakTime = window.todaySkyRecord.pk_flr_time;
+           }
+           if (typeof window.todaySkyRecord.pk_flr_dur_mins !== 'undefined') {
+             dailyPeakDuration = window.todaySkyRecord.pk_flr_dur_mins;
            }
            
            // Safety check: if live flare is somehow higher than DB peak, use live
@@ -17351,8 +17436,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           }
           const peakValDisplay = (typeof dailyPeakValue === 'number' || !isNaN(parseFloat(dailyPeakValue))) ? parseFloat(dailyPeakValue).toFixed(1) : String(dailyPeakValue);
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, SOLAR_FLARE_PEAK_TIME_MANUAL);
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, SOLAR_FLARE_PEAK_DURATION_MANUAL);
           const isMobile = window.innerWidth <= 767;
-          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span>`;
+          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span>`;
           sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--solar-flare-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">${line2Text}</span>`;
         }
         if (SOLAR_FLARE_SUBLABEL_COLOR === 'auto') {
@@ -17526,8 +17612,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         // Using initial values as peak if none exists yet, will be updated immediately in requestAnimationFrame
         const peakValDisplay = (typeof initialVal === 'number' || !isNaN(parseFloat(initialVal))) ? parseFloat(initialVal).toFixed(1) : String(initialVal);
         const peakTimeDisplay = formatTimeSincePeak(SOLAR_FLARE_PEAK_TIME_MANUAL, SOLAR_FLARE_PEAK_TIME_MANUAL);
+        const peakDurationDisplay = formatPeakDuration(SOLAR_FLARE_PEAK_DURATION_MANUAL, SOLAR_FLARE_PEAK_DURATION_MANUAL);
         const initialColor = getSolarFlareLevelColor(initialClass);
-        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span></span>`;
+        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-flare-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-flare-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-flare-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span></span>`;
       } else {
         innerContent = (isMobile ? SOLAR_FLARE_SUBLABEL_TEXT_MOBILE : SOLAR_FLARE_SUBLABEL_TEXT_DESKTOP);
       }
@@ -17592,7 +17679,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const initialColor2 = getSolarRadiationStormLevelColor(initialClass2);
           const formattedPeakVal = formatSolarRadiationStormValue(SOLAR_RADIATION_STORM_PEAK_VALUE_MANUAL);
           const peakTimeDisplay2 = formatTimeSincePeak(SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL, SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL);
-          const line2Text2 = `PEAK ${initialClass2}<br><span style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay2}</span>`;
+          const peakDurationDisplay2 = formatPeakDuration(SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL, SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL);
+          const line2Text2 = `PEAK ${initialClass2}<br><span style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay2}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay2}</span>`;
           innerContent2 = `<br>${baseHtml2}<br><span style="display: inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${initialColor2};">${line2Text2}</span>`;
         } else {
           innerContent2 = (isMobile ? SOLAR_RADIATION_STORM_SUBLABEL_TEXT_MOBILE : SOLAR_RADIATION_STORM_SUBLABEL_TEXT_DESKTOP);
@@ -17769,6 +17857,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeSolarRadiationStormState && activeSolarRadiationStormState.peakTime)
       || (liveSolarRadiationStormData && liveSolarRadiationStormData.peakTime)
       || SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeSolarRadiationStormState && activeSolarRadiationStormState.peakDuration)
+      || (liveSolarRadiationStormData && liveSolarRadiationStormData.peakDurationMins)
+      || SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL;
     const isLive = SOLAR_RADIATION_STORM_MODE === 'live' && !activeSolarRadiationStormState;
 
     if (isLive) {
@@ -17780,6 +17871,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           dailyPeakFraction = calculateSolarRadiationStormFraction(dailyPeakClass, dailyPeakValue);
           if (window.todaySkyRecord.pk_s_time) {
             dailyPeakTime = window.todaySkyRecord.pk_s_time;
+          }
+          if (typeof window.todaySkyRecord.pk_s_dur_mins !== 'undefined') {
+            dailyPeakDuration = window.todaySkyRecord.pk_s_dur_mins;
           }
 
           if (liveSolarRadiationStormData && fraction > dailyPeakFraction) {
@@ -17881,7 +17975,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           }
           const formattedPeakVal = formatSolarRadiationStormValue(dailyPeakValue);
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL);
-          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span>`;
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, SOLAR_RADIATION_STORM_PEAK_DURATION_MANUAL);
+          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-radiation-storm-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-radiation-storm-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span>`;
           sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--solar-radiation-storm-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">${line2Text}</span>`;
         }
         if (SOLAR_RADIATION_STORM_SUBLABEL_COLOR === 'auto') {
@@ -18134,6 +18229,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeRadioBlackoutState && activeRadioBlackoutState.peakTime)
       || (liveRadioBlackoutData && liveRadioBlackoutData.peakTime)
       || RADIO_BLACKOUT_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeRadioBlackoutState && activeRadioBlackoutState.peakDuration)
+      || (liveRadioBlackoutData && liveRadioBlackoutData.peakDurationMins)
+      || RADIO_BLACKOUT_PEAK_DURATION_MANUAL;
     const isLive = RADIO_BLACKOUT_MODE === 'live' && !activeRadioBlackoutState;
 
     if (isLive) {
@@ -18145,6 +18243,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
            dailyPeakFraction = calculateRadioBlackoutFraction(dailyPeakClass, dailyPeakValue);
            if (window.todaySkyRecord.pk_r_time) {
              dailyPeakTime = window.todaySkyRecord.pk_r_time;
+           }
+           if (typeof window.todaySkyRecord.pk_r_dur_mins !== 'undefined') {
+             dailyPeakDuration = window.todaySkyRecord.pk_r_dur_mins;
            }
            
            if (liveRadioBlackoutData && fraction > dailyPeakFraction) {
@@ -18243,7 +18344,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           }
           const peakValDisplay = formatRadioBlackoutValue(dailyPeakValue);
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, RADIO_BLACKOUT_PEAK_TIME_MANUAL);
-          sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--radio-blackout-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-time-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span></span>`;
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, RADIO_BLACKOUT_PEAK_DURATION_MANUAL);
+          sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--radio-blackout-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-time-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-duration-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span></span>`;
         }
         if (RADIO_BLACKOUT_SUBLABEL_COLOR === 'auto') {
           sublabelEl.style.color = color;
@@ -18418,8 +18520,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const baseHtml = formatImpactSublabelHtml(impact.arrow, impact.text);
         const peakValDisplay = formatRadioBlackoutValue(initialVal);
         const peakTimeDisplay = formatTimeSincePeak(RADIO_BLACKOUT_PEAK_TIME_MANUAL, RADIO_BLACKOUT_PEAK_TIME_MANUAL);
+        const peakDurationDisplay = formatPeakDuration(RADIO_BLACKOUT_PEAK_DURATION_MANUAL, RADIO_BLACKOUT_PEAK_DURATION_MANUAL);
         const initialColor = getRadioBlackoutLevelColor(initialClass);
-        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-time-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span></span>`;
+        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-time-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--radio-blackout-sublabel-peak-duration-margin-top, 0vw); font-family: var(--radio-blackout-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--radio-blackout-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span></span>`;
       } else {
         innerContent = (isMobile ? RADIO_BLACKOUT_SUBLABEL_TEXT_MOBILE : RADIO_BLACKOUT_SUBLABEL_TEXT_DESKTOP);
       }
@@ -18484,7 +18587,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const initialColorSpeed = getSolarWindSpeedLevelColor(initialClassSpeed);
           const formattedPeakVal = formatSolarWindSpeedValue(SOLAR_WIND_SPEED_PEAK_VALUE_MANUAL);
           const peakTimeDisplaySpeed = formatTimeSincePeak(SOLAR_WIND_SPEED_PEAK_TIME_MANUAL, SOLAR_WIND_SPEED_PEAK_TIME_MANUAL);
-          const line2TextSpeed = `PEAK ${initialClassSpeed}<br><span style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-time-font-size, inherit);">${peakTimeDisplaySpeed}</span>`;
+          const peakDurationDisplaySpeed = formatPeakDuration(SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL, SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL);
+          const line2TextSpeed = `PEAK ${initialClassSpeed}<br><span style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-time-font-size, inherit);">${peakTimeDisplaySpeed}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplaySpeed}</span>`;
           innerContentSpeed = `<br>${baseHtmlSpeed}<br><span style="display: inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${initialColorSpeed};">${line2TextSpeed}</span>`;
         } else {
           innerContentSpeed = (isMobile ? SOLAR_WIND_SPEED_SUBLABEL_TEXT_MOBILE : SOLAR_WIND_SPEED_SUBLABEL_TEXT_DESKTOP);
@@ -18657,6 +18761,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeGeomagneticStormState && activeGeomagneticStormState.peakTime)
       || (liveGeomagneticStormData && liveGeomagneticStormData.peakTime)
       || GEOMAGNETIC_STORM_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeGeomagneticStormState && activeGeomagneticStormState.peakDuration)
+      || (liveGeomagneticStormData && liveGeomagneticStormData.peakDurationMins)
+      || GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL;
     const isLive = GEOMAGNETIC_STORM_MODE === 'live' && !activeGeomagneticStormState;
 
     if (isLive) {
@@ -18668,6 +18775,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
            dailyPeakFraction = calculateGeomagneticStormFraction(dailyPeakClass, dailyPeakValue);
            if (window.todaySkyRecord.pk_g_time) {
              dailyPeakTime = window.todaySkyRecord.pk_g_time;
+           }
+           if (typeof window.todaySkyRecord.pk_g_dur_mins !== 'undefined') {
+             dailyPeakDuration = window.todaySkyRecord.pk_g_dur_mins;
            }
            
            if (liveGeomagneticStormData && fraction > dailyPeakFraction) {
@@ -18766,7 +18876,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           }
           const peakValDisplay = formatGeomagneticStormValue(dailyPeakValue);
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, GEOMAGNETIC_STORM_PEAK_TIME_MANUAL);
-          sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span></span>`;
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL);
+          sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-duration-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span></span>`;
         }
         if (GEOMAGNETIC_STORM_SUBLABEL_COLOR === 'auto') {
           sublabelEl.style.color = color;
@@ -18934,8 +19045,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const baseHtml = formatImpactSublabelHtml(impact.arrow, impact.text);
         const peakValDisplay = formatGeomagneticStormValue(initialVal);
         const peakTimeDisplay = formatTimeSincePeak(GEOMAGNETIC_STORM_PEAK_TIME_MANUAL, GEOMAGNETIC_STORM_PEAK_TIME_MANUAL);
+        const peakDurationDisplay = formatPeakDuration(GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL, GEOMAGNETIC_STORM_PEAK_DURATION_MANUAL);
         const initialColor = getGeomagneticStormLevelColor(initialClass);
-        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span></span>`;
+        innerContent = `<br>${baseHtml}<br><span style="font-family: 'euro-bold', sans-serif; color: ${initialColor};">PEAK ${initialClass}<br><span style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-value-margin-top, 0vw);">${peakValDisplay}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-time-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--geomagnetic-storm-sublabel-peak-duration-margin-top, 0vw); font-family: var(--geomagnetic-storm-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--geomagnetic-storm-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span></span>`;
       } else {
         innerContent = (isMobile ? GEOMAGNETIC_STORM_SUBLABEL_TEXT_MOBILE : GEOMAGNETIC_STORM_SUBLABEL_TEXT_DESKTOP);
       }
@@ -19000,7 +19112,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const formattedPeakVal = formatSolarWindBzValue(SOLAR_WIND_BZ_PEAK_VALUE_MANUAL);
           const formattedPeakClassBz = String(initialClassBz).replace(/^BZ/i, 'Bz');
           const peakTimeDisplayBz = formatTimeSincePeak(SOLAR_WIND_BZ_PEAK_TIME_MANUAL, SOLAR_WIND_BZ_PEAK_TIME_MANUAL);
-          const line2TextBz = `PEAK ${formattedPeakClassBz}<br><span style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-time-font-size, inherit);">${peakTimeDisplayBz}</span>`;
+          const peakDurationDisplayBz = formatPeakDuration(SOLAR_WIND_BZ_PEAK_DURATION_MANUAL, SOLAR_WIND_BZ_PEAK_DURATION_MANUAL);
+          const line2TextBz = `PEAK ${formattedPeakClassBz}<br><span style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-time-font-size, inherit);">${peakTimeDisplayBz}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplayBz}</span>`;
           innerContentBz = `<br>${baseHtmlBz}<br><span style="display: inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${initialColorBz};">${line2TextBz}</span>`;
         } else {
           innerContentBz = (isMobile ? SOLAR_WIND_BZ_SUBLABEL_TEXT_MOBILE : SOLAR_WIND_BZ_SUBLABEL_TEXT_DESKTOP);
@@ -19168,6 +19281,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeSolarWindBzState && activeSolarWindBzState.peakTime)
       || (liveSolarWindBzData && liveSolarWindBzData.peakTime)
       || SOLAR_WIND_BZ_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeSolarWindBzState && activeSolarWindBzState.peakDuration)
+      || (liveSolarWindBzData && liveSolarWindBzData.peakDurationMins)
+      || SOLAR_WIND_BZ_PEAK_DURATION_MANUAL;
     const isLive = SOLAR_WIND_BZ_MODE === 'live' && !activeSolarWindBzState;
 
     if (isLive) {
@@ -19179,6 +19295,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           dailyPeakFraction = calculateSolarWindBzFraction(dailyPeakClass, dailyPeakValue);
           if (window.todaySkyRecord.pk_bz_time) {
             dailyPeakTime = window.todaySkyRecord.pk_bz_time;
+          }
+          if (typeof window.todaySkyRecord.pk_bz_dur_mins !== 'undefined') {
+            dailyPeakDuration = window.todaySkyRecord.pk_bz_dur_mins;
           }
 
           if (liveSolarWindBzData && fraction > dailyPeakFraction) {
@@ -19239,7 +19358,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const formattedPeakVal = formatSolarWindBzValue(dailyPeakValue);
           const displayPeakClass = String(dailyPeakClass).replace(/^BZ/i, 'Bz');
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, SOLAR_WIND_BZ_PEAK_TIME_MANUAL);
-          const line2Text = `PEAK ${displayPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span>`;
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, SOLAR_WIND_BZ_PEAK_DURATION_MANUAL);
+          const line2Text = `PEAK ${displayPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-wind-bz-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-bz-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span>`;
           sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--solar-wind-bz-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">${line2Text}</span>`;
         }
         if (SOLAR_WIND_BZ_SUBLABEL_COLOR === 'auto') {
@@ -19469,6 +19589,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let dailyPeakTime = (activeSolarWindSpeedState && activeSolarWindSpeedState.peakTime)
       || (liveSolarWindSpeedData && liveSolarWindSpeedData.peakTime)
       || SOLAR_WIND_SPEED_PEAK_TIME_MANUAL;
+    let dailyPeakDuration = (activeSolarWindSpeedState && activeSolarWindSpeedState.peakDuration)
+      || (liveSolarWindSpeedData && liveSolarWindSpeedData.peakDurationMins)
+      || SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL;
     const isLive = SOLAR_WIND_SPEED_MODE === 'live' && !activeSolarWindSpeedState;
 
     if (isLive) {
@@ -19480,6 +19603,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           dailyPeakFraction = calculateSolarWindSpeedFraction(dailyPeakClass, dailyPeakValue);
           if (window.todaySkyRecord.pk_w_time) {
             dailyPeakTime = window.todaySkyRecord.pk_w_time;
+          }
+          if (typeof window.todaySkyRecord.pk_w_dur_mins !== 'undefined') {
+            dailyPeakDuration = window.todaySkyRecord.pk_w_dur_mins;
           }
 
           if (liveSolarWindSpeedData && fraction > dailyPeakFraction) {
@@ -19540,7 +19666,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           }
           const formattedPeakVal = formatSolarWindSpeedValue(dailyPeakValue);
           const peakTimeDisplay = formatTimeSincePeak(dailyPeakTime, SOLAR_WIND_SPEED_PEAK_TIME_MANUAL);
-          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span>`;
+          const peakDurationDisplay = formatPeakDuration(dailyPeakDuration, SOLAR_WIND_SPEED_PEAK_DURATION_MANUAL);
+          const line2Text = `PEAK ${dailyPeakClass}<br><span style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-value-margin-top, 0vw);">${formattedPeakVal}</span><br><span class="peak-time-since" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-time-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-time-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-time-font-size, inherit);">${peakTimeDisplay}</span><br><span class="peak-duration" style="display:inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-duration-margin-top, 0vw); font-family: var(--solar-wind-speed-sublabel-peak-duration-font-family, 'euro-light', sans-serif); font-size: var(--solar-wind-speed-sublabel-peak-duration-font-size, inherit);">${peakDurationDisplay}</span>`;
           sublabelEl.innerHTML = `<br>${baseHtml}<br><span style="display: inline-block; margin-top: var(--solar-wind-speed-sublabel-peak-margin-top, 0vw); font-family: 'euro-bold', sans-serif; color: ${dailyPeakColor};">${line2Text}</span>`;
         }
         if (SOLAR_WIND_SPEED_SUBLABEL_COLOR === 'auto') {
