@@ -66,3 +66,8 @@ When displaying RainViewer Doppler radar data in this workspace, follow these co
      - `S` / `s` = "down" (bottom)
    - Use this mapping whenever spatial positioning or direction is referenced and an x/y/z coordinate context is not called for.
 
+13. **Passive Self-Documentation & Metadata Dating (`weather.js`, `sky_robot.py` & Primal Files)**:
+   - Whenever modifying `src/js/weather.js`, `sky_robot.py`, or any other primal file with a top-of-file `Last Updated` / `Changelog` header, ALWAYS update the timestamp to the current minute (`YYYY-MM-DD HH:MM am/pm`) and prepend a concise changelog line at the top of the header.
+   - Maintain passive self-documentation throughout the app (inline config comments, dated changelog headers, and clear log messages) so the user can immediately verify which version of a file is deployed on GoDaddy or locally just by inspecting the first few lines.
+
+

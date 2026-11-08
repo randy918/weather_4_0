@@ -7,6 +7,7 @@ Description:
 Fetches weather, UV, and solar flare data to maintain the db.json database.
 
 Changelog / Metadata:
+- 2026-11-08 09:33 am: Added peak timestamp tracking (pk_flr_time, pk_r_time, pk_g_time, pk_s_time, pk_bz_time, pk_w_time) for all 6 sun gauges.
 - 2026-10-15: Added NOAA GOES >=10 MeV Proton Flux integration for Solar Radiation Storms (S-Scale: S0-S5).
 - 2026-10-09: Added 30-day passive auto-backup feature for db.json.
 - [Prior]: Initial script creation; OpenWeather & NOAA API integrations.

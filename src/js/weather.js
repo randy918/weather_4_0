@@ -1,3 +1,10 @@
+// =============================================================================
+// 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
+// Last Updated: 2026-11-08 09:33 am
+// Changelog:
+// - 2026-11-08 09:33 am: Added 3rd peak line ("6hrs 45m ago" in euro-light) to all 6 sun gauges.
+// =============================================================================
+
 import weatherConditions from '../data/weather-conditions.json';
 
   // 1. SETUP: Adjustable config
@@ -9568,7 +9575,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_FLARE_SUBLABEL_COLOR = 'auto';                     // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const SOLAR_FLARE_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';       // EDITABLE Desktop: Margin top below dial circle
   const SOLAR_FLARE_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';        // EDITABLE Mobile: Margin top below dial circle
-  const SOLAR_FLARE_PEAK_TIME_MANUAL = '6hrs 45m';               // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_FLARE_PEAK_TIME_MANUAL = '6hrs 45m ago';           // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_FLARE_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw';  // EDITABLE Desktop: Margin top for the PEAK line
   const SOLAR_FLARE_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';   // EDITABLE Mobile: Margin top for the PEAK line
   const SOLAR_FLARE_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
@@ -9720,7 +9727,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_RADIATION_STORM_SUBLABEL_COLOR = 'auto';             // EDITABLE: 'auto' (matches dial color) or custom CSS color
   const SOLAR_RADIATION_STORM_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop: Margin top below dial circle
   const SOLAR_RADIATION_STORM_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile: Margin top below dial circle
-  const SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL = '6hrs 45m';       // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_RADIATION_STORM_PEAK_TIME_MANUAL = '6hrs 45m ago';   // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const SOLAR_RADIATION_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
@@ -9881,7 +9888,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const RADIO_BLACKOUT_SUBLABEL_COLOR = 'auto';                  // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const RADIO_BLACKOUT_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';    // EDITABLE Desktop: Margin top below dial circle
   const RADIO_BLACKOUT_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';     // EDITABLE Mobile: Margin top below dial circle
-  const RADIO_BLACKOUT_PEAK_TIME_MANUAL = '6hrs 45m';              // EDITABLE: Manual/fallback elapsed time since daily peak
+  const RADIO_BLACKOUT_PEAK_TIME_MANUAL = '6hrs 45m ago';          // EDITABLE: Manual/fallback elapsed time since daily peak
   const RADIO_BLACKOUT_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const RADIO_BLACKOUT_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const RADIO_BLACKOUT_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
@@ -10025,7 +10032,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const GEOMAGNETIC_STORM_SUBLABEL_COLOR = 'auto';                  // EDITABLE: 'auto' (matches dial color) or custom CSS color (e.g. 'rgba(255, 255, 255, 0.70)')
   const GEOMAGNETIC_STORM_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw';    // EDITABLE Desktop: Margin top below dial circle
   const GEOMAGNETIC_STORM_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';     // EDITABLE Mobile: Margin top below dial circle
-  const GEOMAGNETIC_STORM_PEAK_TIME_MANUAL = '6hrs 45m';              // EDITABLE: Manual/fallback elapsed time since daily peak
+  const GEOMAGNETIC_STORM_PEAK_TIME_MANUAL = '6hrs 45m ago';          // EDITABLE: Manual/fallback elapsed time since daily peak
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop: Margin top for the PEAK line
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile: Margin top for the PEAK line
   const GEOMAGNETIC_STORM_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop: Margin top between PEAK class and value
@@ -10176,7 +10183,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_BZ_SUBLABEL_COLOR = 'auto';             // EDITABLE: 'auto' or custom color
   const SOLAR_WIND_BZ_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile
-  const SOLAR_WIND_BZ_PEAK_TIME_MANUAL = '6hrs 45m';       // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_WIND_BZ_PEAK_TIME_MANUAL = '6hrs 45m ago';   // EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile
   const SOLAR_WIND_BZ_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop
@@ -10338,7 +10345,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SOLAR_WIND_SPEED_SUBLABEL_COLOR = 'auto';          // EDITABLE: 'auto' or custom color
   const SOLAR_WIND_SPEED_SUBLABEL_MARGIN_TOP_DESKTOP = '0.6vw'; // EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_MARGIN_TOP_MOBILE = '1.2vw';  // EDITABLE Mobile
-  const SOLAR_WIND_SPEED_PEAK_TIME_MANUAL = '6hrs 45m';    // EDITABLE: Manual/fallback elapsed time since daily peak
+  const SOLAR_WIND_SPEED_PEAK_TIME_MANUAL = '6hrs 45m ago';// EDITABLE: Manual/fallback elapsed time since daily peak
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_MARGIN_TOP_DESKTOP = '1.5vw'; // EDITABLE Desktop
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_MARGIN_TOP_MOBILE = '3.0vw';  // EDITABLE Mobile
   const SOLAR_WIND_SPEED_SUBLABEL_PEAK_VALUE_MARGIN_TOP_DESKTOP = '0vw'; // EDITABLE Desktop
@@ -12920,8 +12927,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '16e';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-11-05';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '17a';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -17006,11 +17013,11 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     return Date.parse(str);
   }
 
-  function formatTimeSincePeak(peakTimeInput, fallbackStr = '6hrs 45m') {
+  function formatTimeSincePeak(peakTimeInput, fallbackStr = '6hrs 45m ago') {
     if (typeof peakTimeInput === 'string') {
       const trimmed = peakTimeInput.trim();
       if (trimmed && (trimmed.includes('hr') || (trimmed.includes('m') && !/^\d{4}-\d{2}-\d{2}/.test(trimmed)))) {
-        return trimmed;
+        return trimmed.endsWith('ago') ? trimmed : `${trimmed} ago`;
       }
     }
     const peakMs = parsePeakTimestampMs(peakTimeInput);
@@ -17019,7 +17026,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const totalMinutes = Math.floor(diffMs / 60000);
       const hours = Math.floor(totalMinutes / 60);
       const minutes = totalMinutes % 60;
-      return `${hours}hrs ${minutes}m`;
+      return `${hours}hrs ${minutes}m ago`;
     }
     return fallbackStr;
   }
