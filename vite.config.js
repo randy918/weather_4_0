@@ -1,8 +1,9 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 17g
-// Last Updated: 2026-11-08 12:08 pm
+// Version: 18c
+// Last Updated: 2026-11-19 04:04 pm
 // Changelog:
+// - 2026-11-19 04:04 pm: Hardened passive versioning to cross-check highest version across weather.js, index.html, primal headers, and dist/Version_*.txt so an open editor buffer can never roll versions back.
 // - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".
 // - 2026-11-08 09:43 am: Added passive Version & Last Updated header sync for primal files on version bump.
 // =============================================================================
@@ -74,7 +75,7 @@ function syncPrimalFileHeaders(nextVersion) {
     'vite.config.js'
   ];
   const headerRegex = /(Last Updated:\s*)(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2}\s*(?:am|pm))/i;
-  const headerVersionRegex = /(Version:\s*)(\d+[a-z]?)/i;
+  const headerVersionRegex = /(Version:\s*)(\d+\.?[a-z]?)/i;
 
   for (const relPath of primalFiles) {
     const fullPath = resolve(__dirname, relPath);
@@ -98,19 +99,116 @@ function syncPrimalFileHeaders(nextVersion) {
   }
 }
 
+// Compare two alphanumeric versions (e.g. '18a' vs '18b', '18z' vs '19.a', '19.a' vs '19a')
+// Returns > 0 if verA > verB, < 0 if verA < verB, 0 if equal
+function compareAlphanumericVersions(verA, verB) {
+  const parseVer = (v) => {
+    const m = String(v || '').trim().match(/^(\d+)(\.?)([a-z])$/i);
+    if (!m) return null;
+    const num = parseInt(m[1], 10);
+    // Note: '19.a' is a same-day rollover after '18z' (effective day 18, cycle 2),
+    // whereas '19a' is day 19 cycle 1.
+    const effectiveDay = m[2] === '.' ? num - 1 : num;
+    const rolloverCycle = m[2] === '.' ? 1 : 0;
+    const letterCode = m[3].toLowerCase().charCodeAt(0);
+    return { effectiveDay, rolloverCycle, letterCode };
+  };
+  const a = parseVer(verA);
+  const b = parseVer(verB);
+  if (!a && !b) return 0;
+  if (!a) return -1;
+  if (!b) return 1;
+  if (a.effectiveDay !== b.effectiveDay) return a.effectiveDay - b.effectiveDay;
+  if (a.rolloverCycle !== b.rolloverCycle) return a.rolloverCycle - b.rolloverCycle;
+  return a.letterCode - b.letterCode;
+}
+
+// Cross-check all version stamps on disk (weather.js, index.html, primal headers, dist/Version_*.txt)
+// so that if an open editor buffer saves an older VERSION_NUMBER into weather.js, we still increment
+// from the true highest recorded version.
+function getHighestRecordedVersion(fallbackVersion = '15a') {
+  const candidates = [fallbackVersion];
+  const primalFiles = [
+    'src/js/weather.js',
+    'sky_robot.py',
+    'src/css/index.scss',
+    'src/css/universal.scss',
+    'index.html',
+    'vite.config.js'
+  ];
+  const headerVersionRegex = /Version:\s*(\d+\.?[a-z])/i;
+  const titleVersionRegex = /<title>\s*(\d+\.?[a-z])\s+Weather\s*<\/title>/i;
+  const jsVersionRegex = /const\s+VERSION_NUMBER\s*=\s*['"](\d+\.?[a-z])['"]/i;
+
+  for (const relPath of primalFiles) {
+    const fullPath = resolve(__dirname, relPath);
+    if (!fs.existsSync(fullPath)) continue;
+    try {
+      const content = fs.readFileSync(fullPath, 'utf8');
+      const hMatch = content.match(headerVersionRegex);
+      if (hMatch) candidates.push(hMatch[1]);
+      const tMatch = content.match(titleVersionRegex);
+      if (tMatch) candidates.push(tMatch[1]);
+      const jMatch = content.match(jsVersionRegex);
+      if (jMatch) candidates.push(jMatch[1]);
+    } catch (e) {}
+  }
+
+  const distDir = resolve(__dirname, 'dist');
+  if (fs.existsSync(distDir)) {
+    try {
+      for (const file of fs.readdirSync(distDir)) {
+        const dMatch = file.match(/^Version_(\d+\.?[a-z])\.txt$/i);
+        if (dMatch) candidates.push(dMatch[1]);
+      }
+    } catch (e) {}
+  }
+
+  let highest = fallbackVersion;
+  for (const cand of candidates) {
+    if (compareAlphanumericVersions(cand, highest) > 0) {
+      highest = cand;
+    }
+  }
+  return highest;
+}
+
+// Cross-check the latest YYYY-MM-DD date stamp across weather.js and primal headers
+function getLatestRecordedDate(fallbackDate) {
+  let latest = fallbackDate;
+  const primalFiles = ['src/js/weather.js', 'index.html', 'src/css/index.scss', 'vite.config.js'];
+  const headerDateRegex = /Last Updated:\s*(\d{4}-\d{2}-\d{2})/i;
+  for (const relPath of primalFiles) {
+    const fullPath = resolve(__dirname, relPath);
+    if (!fs.existsSync(fullPath)) continue;
+    try {
+      const content = fs.readFileSync(fullPath, 'utf8');
+      const m = content.match(headerDateRegex);
+      if (m && m[1] > latest) {
+        latest = m[1];
+      }
+    } catch (e) {}
+  }
+  return latest;
+}
+
 // Helper to step version:
-// - Same calendar day: 15a -> 15b -> 15c ... -> 15z -> 16a
-// - New calendar day (regardless of how many days passed): 15d -> 16a
+// - Same calendar day: 15a -> 15b -> ... -> 15z -> 16.a -> 16.b ... (dot denotes same-day rollover past z)
+// - New calendar day (regardless of how many days passed): 15d -> 16a, or 16.c -> 17a
 function getNextAlphanumericVersion(verStr, isNewDay = false) {
-  const match = String(verStr).match(/^(\d+)([a-z])$/i);
+  const match = String(verStr).match(/^(\d+)(\.?)([a-z])$/i);
   if (!match) return '15a';
   const num = parseInt(match[1], 10);
-  const letter = match[2].toLowerCase();
-  if (isNewDay || letter === 'z') {
+  const dot = match[2]; // '.' if already in a same-day rollover group, '' otherwise
+  const letter = match[3].toLowerCase();
+  if (isNewDay) {
     return `${num + 1}a`;
   }
+  if (letter === 'z') {
+    return `${num + 1}.a`;
+  }
   const nextLetter = String.fromCharCode(letter.charCodeAt(0) + 1);
-  return `${num}${nextLetter}`;
+  return `${num}${dot}${nextLetter}`;
 }
 
 // Helper function to increment version number in src/js/weather.js
@@ -119,15 +217,16 @@ function incrementVersionNumber(context = 'build') {
   if (!fs.existsSync(weatherJsPath)) return;
 
   let weatherJsContent = fs.readFileSync(weatherJsPath, 'utf8');
-  const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+[a-z]?)(['"]\s*;)/i;
+  const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+\.?[a-z]?)(['"]\s*;)/i;
   const dateRegex = /(const\s+VERSION_DATE\s*=\s*['"])([^'"]*)(['"]\s*;)/;
   const match = weatherJsContent.match(versionRegex);
 
   if (match) {
-    const currentVersion = match[2];
+    const currentVersion = getHighestRecordedVersion(match[2]);
     const todayStr = getLocalTodayString();
     const dateMatch = weatherJsContent.match(dateRegex);
-    const lastDateStr = dateMatch ? dateMatch[2] : todayStr;
+    const rawLastDateStr = dateMatch ? dateMatch[2] : todayStr;
+    const lastDateStr = getLatestRecordedDate(rawLastDateStr);
     const isNewDay = lastDateStr !== todayStr;
 
     const nextVersion = getNextAlphanumericVersion(currentVersion, isNewDay);
@@ -141,7 +240,7 @@ function incrementVersionNumber(context = 'build') {
       `$1${nextVersion}$3`
     );
     weatherJsContent = weatherJsContent.replace(
-      /(Version:\s*)(\d+[a-z]?)/i,
+      /(Version:\s*)(\d+\.?[a-z]?)/i,
       `$1${nextVersion}`
     );
     weatherJsContent = weatherJsContent.replace(
@@ -162,7 +261,7 @@ function incrementVersionNumber(context = 'build') {
       let indexContent = fs.readFileSync(indexPath, 'utf8');
       indexContent = indexContent.replace(/<title>[^<]*Weather[^<]*<\/title>/i, `<title>${nextVersion} Weather</title>`);
       indexContent = indexContent.replace(
-        /(Version:\s*)(\d+[a-z]?)/i,
+        /(Version:\s*)(\d+\.?[a-z]?)/i,
         `$1${nextVersion}`
       );
       indexContent = indexContent.replace(
@@ -172,7 +271,7 @@ function incrementVersionNumber(context = 'build') {
       fs.writeFileSync(indexPath, indexContent, 'utf8');
     }
 
-    console.log(`\n[Passive Versioning - ${context}] Incremented version to ${nextVersion} (${isNewDay ? 'new coding day' : 'same day'}) in src/js/weather.js and index.html\n`);
+    console.log(`\n[Passive Versioning - ${context}] Incremented version from ${currentVersion} to ${nextVersion} (${isNewDay ? 'new coding day' : 'same day'}) in src/js/weather.js and index.html\n`);
     return nextVersion;
   }
 }
@@ -180,6 +279,7 @@ function incrementVersionNumber(context = 'build') {
 // Custom plugin to increment the version number passively on dist build and on localhost session start
 const passiveVersioningPlugin = () => {
   let isBuild = false;
+  let activeVersion = null;
 
   return {
     name: 'passive-versioning',
@@ -188,37 +288,35 @@ const passiveVersioningPlugin = () => {
     },
     configureServer(server) {
       // Fires once whenever a Vite localhost dev session starts
-      incrementVersionNumber('localhost session');
+      activeVersion = incrementVersionNumber('localhost session');
     },
     buildStart() {
       // Fires when creating a dist build (vite build)
       if (isBuild) {
-        incrementVersionNumber('dist build');
+        activeVersion = incrementVersionNumber('dist build');
       }
+    },
+    transform(code, id) {
+      // Guarantee the compiled bundle always embeds activeVersion even if an editor buffer
+      // saves an older VERSION_NUMBER into src/js/weather.js mid-build
+      if (activeVersion && id.endsWith('src/js/weather.js')) {
+        return code.replace(
+          /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+\.?[a-z]?)(['"]\s*;)/i,
+          `$1${activeVersion}$3`
+        );
+      }
+      return null;
     },
     transformIndexHtml(html) {
       // Ensure index.html served in dev or built to dist has the current version in <title>
-      const weatherJsPath = resolve(__dirname, 'src/js/weather.js');
-      if (fs.existsSync(weatherJsPath)) {
-        const content = fs.readFileSync(weatherJsPath, 'utf8');
-        const match = content.match(/const\s+VERSION_NUMBER\s*=\s*['"]([^'"]+)['"]/);
-        if (match) {
-          return html.replace(/<title>[^<]*Weather[^<]*<\/title>/i, `<title>${match[1]} Weather</title>`);
-        }
-      }
-      return html;
+      const ver = activeVersion || getHighestRecordedVersion('18c');
+      return html.replace(/<title>[^<]*Weather[^<]*<\/title>/i, `<title>${ver} Weather</title>`);
     },
     closeBundle() {
       // Runs when dist build bundle has finished writing
       if (isBuild) {
-        const weatherJsPath = resolve(__dirname, "src/js/weather.js");
-        if (fs.existsSync(weatherJsPath)) {
-          const content = fs.readFileSync(weatherJsPath, "utf8");
-          const match = content.match(/const\s+VERSION_NUMBER\s*=\s*['"]([^'"]+)['"]/);
-          if (match) {
-            updateDistVersionFile(match[1]);
-          }
-        }
+        const ver = activeVersion || getHighestRecordedVersion('18c');
+        updateDistVersionFile(ver);
         
         // Remove the local db.json from the dist folder so it isn't accidentally uploaded
         const distDbPath = resolve(__dirname, "dist/data/db.json");

@@ -1,8 +1,13 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 17g
-// Last Updated: 2026-11-08 12:32 pm
+// Version: 18c
+// Last Updated: 2026-11-19 04:02 pm
 // Changelog:
+// - 2026-11-19 04:02 pm: Synced VERSION_NUMBER to 18c and restored DAILY_BAR_SHADOW_Z_INDEX (3), iPhone Orrery CSS data-URI mask, and .temp-glyph-fill.
+// - 2026-11-19 03:30 pm: Raised DAILY_BAR_SHADOW_Z_INDEX to 3 so 8-day directional vertical shadows render above .loItem::after on lower temp bars.
+// - 2026-11-19 03:08 pm: Added iPhone dark-mode extension immunity for temperature numerals (.temp-glyph-fill) and Orrery track ring masks (CSS data-URI mask).
+// - 2026-11-19 02:40 pm: Added 10° color-change vertical directional shadows to the 8-day forecast bars based on upper (high) temps.
+// - 2026-11-08 02:02 pm: Omitted zero-minute ("0m" / "–m") display on sun gauge peak lines (e.g. "2h ago", "for 1h", and 1m minimum when < 1h).
 // - 2026-11-08 12:31 pm: Added asterisk (*) to Line 2 top labels on Bz and W gauges (e.g., NORTH*, SOUTH*, WIND*, STREAM*, GALE*) to denote custom scale indices.
 // - 2026-11-08 12:00 pm: Moved version number to front of tab title ("17e Weather").
 // - 2026-11-08 11:53 am: Updated peak time & duration formatting ("h" unit, omit hours when < 1h, "0m" -> "–m").
@@ -587,6 +592,7 @@ import weatherConditions from '../data/weather-conditions.json';
     document.documentElement.style.setProperty('--rain-opacity', isMobile ? RAIN_OPACITY_MOBILE : RAIN_OPACITY_DESKTOP);
     document.documentElement.style.setProperty('--lo-temp-shadow-top', isMobile ? LO_TEMP_SHADOW_TOP_OFFSET_MOBILE : LO_TEMP_SHADOW_TOP_OFFSET_DESKTOP);
     document.documentElement.style.setProperty('--hourly-bar-shadow-top', isMobile ? HOURLY_BAR_SHADOW_TOP_OFFSET_MOBILE : HOURLY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
+    document.documentElement.style.setProperty('--daily-bar-shadow-top', isMobile ? DAILY_BAR_SHADOW_TOP_OFFSET_MOBILE : DAILY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-line-height', isMobile ? ALERT_MODAL_LINE_HEIGHT_MOBILE : ALERT_MODAL_LINE_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-title-line-height', isMobile ? ALERT_MODAL_TITLE_LINE_HEIGHT_MOBILE : ALERT_MODAL_TITLE_LINE_HEIGHT_DESKTOP);
     document.documentElement.style.setProperty('--alert-modal-body-top-margin', isMobile ? ALERT_MODAL_BODY_TOP_MARGIN_MOBILE : ALERT_MODAL_BODY_TOP_MARGIN_DESKTOP);
@@ -807,6 +813,40 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--hourly-bar-shadow-blend-mode', HOURLY_BAR_SHADOW_BLEND_MODE);
   document.documentElement.style.setProperty('--hourly-bar-shadow-z-index', String(HOURLY_BAR_SHADOW_Z_INDEX));
   document.documentElement.style.setProperty('--hourly-bar-text-z-index', String(HOURLY_BAR_TEXT_Z_INDEX));
+
+  // --- CONFIG: 8-Day Temp Bar Color-Change Shadows (JCV) ---
+  // Based on the UPPER (High) temp 10° color buckets: casts a chromatic vertical shadow
+  // to the left when the next day's upper temp steps UP a 10° bucket, and to the right when the previous day's upper temp was a warmer 10° bucket.
+  const DAILY_BAR_SHADOW_ENABLED = true;                        // EDITABLE: Enable/disable 8-day color-change vertical bar shadows
+  const DAILY_BAR_SHADOW_INCLUDE_LO_BAR = true;                 // EDITABLE: true = vertical shadow spans full bar height (Hi + Lo); false = Hi section only
+  const DAILY_BAR_SHADOW_TOP_OFFSET_DESKTOP = '0.5vw';          // EDITABLE Desktop: Top inset offset
+  const DAILY_BAR_SHADOW_TOP_OFFSET_MOBILE = '0.5vw';           // EDITABLE Mobile: Top inset offset
+  const DAILY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP = '-1.3vw';      // EDITABLE Desktop: Leftward inset shadow offset inside cell (negative = from right edge leftward, when color steps UP)
+  const DAILY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE = '-1.5vw';       // EDITABLE Mobile: Leftward inset shadow offset inside cell
+  const DAILY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP = '1.3vw';      // EDITABLE Desktop: Rightward inset shadow offset inside cell (positive = from left edge rightward, when color steps DOWN)
+  const DAILY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE = '1.5vw';       // EDITABLE Mobile: Rightward inset shadow offset inside cell
+  const DAILY_BAR_SHADOW_OFFSET_Y_DESKTOP = '0vw';              // EDITABLE Desktop: Vertical shadow offset
+  const DAILY_BAR_SHADOW_OFFSET_Y_MOBILE = '0vw';               // EDITABLE Mobile: Vertical shadow offset
+  const DAILY_BAR_SHADOW_BLUR_DESKTOP = '1.5vw';                // EDITABLE Desktop: Shadow blur size (matches 24-hour bars)
+  const DAILY_BAR_SHADOW_BLUR_MOBILE = '1.8vw';                 // EDITABLE Mobile: Shadow blur size (matches 24-hour bars)
+  const DAILY_BAR_SHADOW_SPREAD_DESKTOP = '0vw';                // EDITABLE Desktop: Shadow spread size
+  const DAILY_BAR_SHADOW_SPREAD_MOBILE = '0vw';                 // EDITABLE Mobile: Shadow spread size
+  const DAILY_BAR_SHADOW_OPACITY_DESKTOP = 0.75;                // EDITABLE Desktop: Chromatic shadow opacity (0.0 to 1.0)
+  const DAILY_BAR_SHADOW_OPACITY_MOBILE = 0.75;                 // EDITABLE Mobile: Chromatic shadow opacity (0.0 to 1.0)
+  const DAILY_BAR_SHADOW_SATURATION_DESKTOP = 100;              // EDITABLE Desktop: Saturation (%) of the shadowed bar's color (100 = max vividness)
+  const DAILY_BAR_SHADOW_SATURATION_MOBILE = 100;               // EDITABLE Mobile: Saturation (%) of the shadowed bar's color
+  const DAILY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP = 0.65;        // EDITABLE Desktop: Lightness multiplier on the shadowed bar's color (<1 deepens color)
+  const DAILY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE = 0.65;         // EDITABLE Mobile: Lightness multiplier on the shadowed bar's color
+  const DAILY_BAR_SHADOW_HUE_SHIFT_DESKTOP = 0;                 // EDITABLE Desktop: Optional hue shift in degrees (0 = pure shadowed bar hue)
+  const DAILY_BAR_SHADOW_HUE_SHIFT_MOBILE = 0;                  // EDITABLE Mobile: Optional hue shift in degrees
+  const DAILY_BAR_SHADOW_BLEND_MODE = 'multiply';               // EDITABLE: Blend mode ('multiply', 'color-burn', 'overlay', 'normal')
+  const DAILY_BAR_SHADOW_Z_INDEX = 3;                           // EDITABLE: Z-index of shadow clip layer inside .hiItem and .loItem (3 = above .loItem::after fill at 2, below text at 10)
+
+  document.documentElement.style.setProperty('--daily-bar-shadow-top-desktop', DAILY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
+  document.documentElement.style.setProperty('--daily-bar-shadow-top-mobile', DAILY_BAR_SHADOW_TOP_OFFSET_MOBILE);
+  document.documentElement.style.setProperty('--daily-bar-shadow-top', window.innerWidth <= 767 ? DAILY_BAR_SHADOW_TOP_OFFSET_MOBILE : DAILY_BAR_SHADOW_TOP_OFFSET_DESKTOP);
+  document.documentElement.style.setProperty('--daily-bar-shadow-blend-mode', DAILY_BAR_SHADOW_BLEND_MODE);
+  document.documentElement.style.setProperty('--daily-bar-shadow-z-index', String(DAILY_BAR_SHADOW_Z_INDEX));
 
   // =========================================================================
   // --- CONFIG: 8-DAY GRID - Low Temp Reflection Gradient Tinges (JCV) ---
@@ -12986,8 +13026,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '17g';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-11-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '18c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-11-19';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -17073,23 +17113,28 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   }
 
   function normalizeHourMinUnits(str) {
-    return String(str || '')
+    let s = String(str || '')
       .replace(/(\d+)hrs?\b/gi, '$1h')
       .replace(/(?:\b0|[–-])h\s*/gi, '')
-      .replace(/\b0m\b/g, '–m')
+      .replace(/(?:\b0|[–-])m\b/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
+    if (!/\d+[hm]\b/i.test(s)) {
+      if (/\bago$/i.test(s)) return '1m ago';
+      if (/^for\b/i.test(s)) return 'for 1m';
+      return '1m';
+    }
+    return s;
   }
 
   function formatHoursMinutesParts(totalMinutes) {
-    const minsTotal = Math.max(0, Math.round(totalMinutes));
+    const minsTotal = Math.max(1, Math.round(totalMinutes));
     const hours = Math.floor(minsTotal / 60);
     const minutes = minsTotal % 60;
-    const mStr = (minutes === 0) ? '–m' : `${minutes}m`;
     if (hours >= 1) {
-      return `${hours}h ${mStr}`;
+      return (minutes > 0) ? `${hours}h ${minutes}m` : `${hours}h`;
     }
-    return mStr;
+    return `${minutes}m`;
   }
 
   function formatTimeSincePeak(peakTimeInput, fallbackStr = '6h 45m ago') {
@@ -21618,55 +21663,20 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       svgEl.innerHTML = '';
       const isMobile = window.innerWidth <= 767;
 
+      // Render visible orbit track circles directly (without inline SVG <mask> in the DOM,
+      // because iOS Safari dark-mode extensions invert white/black inside inline DOM <mask>
+      // elements, flipping the mask so rings disappear everywhere except near the planets).
+      orreryTrackDefs.forEach(({ cls, id, r }) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('class', cls);
+        c.id = id;
+        c.setAttribute('cx', '50');
+        c.setAttribute('cy', '50');
+        c.setAttribute('r', r);
+        svgEl.appendChild(c);
+      });
+
       if (ORRERY_RING_GAPS_ENABLED) {
-        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-
-        // Reusable radialGradient for soft, gradual shadow fade into the planet
-        const grad = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
-        grad.id = 'orrery-planet-fade-grad';
-        grad.setAttribute('cx', '50%');
-        grad.setAttribute('cy', '50%');
-        grad.setAttribute('r', '50%');
-
-        const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-        stop1.setAttribute('offset', '0%');
-        stop1.setAttribute('stop-color', 'black');
-
-        const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-        stop2.setAttribute('offset', ORRERY_RING_GAP_CORE_PERCENT);
-        stop2.setAttribute('stop-color', 'black');
-
-        const stop3 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-        stop3.setAttribute('offset', ORRERY_RING_GAP_MID_PERCENT);
-        stop3.setAttribute('stop-color', '#666666');
-
-        const stop4 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-        stop4.setAttribute('offset', '85%');
-        stop4.setAttribute('stop-color', '#cccccc');
-
-        const stop5 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-        stop5.setAttribute('offset', '100%');
-        stop5.setAttribute('stop-color', 'white');
-
-        grad.appendChild(stop1);
-        grad.appendChild(stop2);
-        grad.appendChild(stop3);
-        grad.appendChild(stop4);
-        grad.appendChild(stop5);
-        defs.appendChild(grad);
-
-        const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
-        mask.id = 'orrery-orbit-tracks-gap-mask';
-
-        // Base white rectangle so all tracks are visible by default
-        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        bg.setAttribute('x', '-10');
-        bg.setAttribute('y', '-10');
-        bg.setAttribute('width', '120');
-        bg.setAttribute('height', '120');
-        bg.setAttribute('fill', 'white');
-        mask.appendChild(bg);
-
         const gapScale = isMobile ? ORRERY_RING_GAP_SCALE_MOBILE : ORRERY_RING_GAP_SCALE_DESKTOP;
         const planetGaps = [
           { r: 50.00, gap: isMobile ? ORRERY_SATURN_GAP_RADIUS_MOBILE : ORRERY_SATURN_GAP_RADIUS_DESKTOP,   angle: parseFloat(isMobile ? ORRERY_SATURN_ORBIT_ANGLE_MOBILE : ORRERY_SATURN_ORBIT_ANGLE_DESKTOP) || 0 },
@@ -21677,35 +21687,29 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           { r: 14.29, gap: isMobile ? ORRERY_MERCURY_GAP_RADIUS_MOBILE : ORRERY_MERCURY_GAP_RADIUS_DESKTOP, angle: parseFloat(isMobile ? ORRERY_MERCURY_ORBIT_ANGLE_MOBILE : ORRERY_MERCURY_ORBIT_ANGLE_DESKTOP) || 0 },
         ];
 
-        planetGaps.forEach(({ r, gap, angle }) => {
-          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          g.setAttribute('transform', `rotate(${angle} 50 50)`);
-          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('cx', '50');
-          c.setAttribute('cy', (50 - r).toString());
-          c.setAttribute('r', (parseFloat(gap) * gapScale).toString());
-          c.setAttribute('fill', 'url(#orrery-planet-fade-grad)');
-          g.appendChild(c);
-          mask.appendChild(g);
-        });
+        // Build an isolated SVG alpha mask via data URI (CSS mask-image is an external image resource,
+        // completely untouched by iPhone Safari dark-mode DOM walkers).
+        // In CSS luminance/alpha masking, opaque white = 100% visible ring, transparent = planet gap cutout.
+        const corePct = parseFloat(ORRERY_RING_GAP_CORE_PERCENT) || 28;
+        const midPct = parseFloat(ORRERY_RING_GAP_MID_PERCENT) || 60;
+        const circlesXml = planetGaps.map(({ r, gap, angle }) => {
+          const rad = (parseFloat(gap) * gapScale).toFixed(2);
+          const cy = (50 - r).toFixed(2);
+          return `<g transform="rotate(${angle} 50 50)"><circle cx="50" cy="${cy}" r="${rad}" fill="url(#g)"/></g>`;
+        }).join('');
 
-        defs.appendChild(mask);
-        svgEl.appendChild(defs);
+        const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="black"/><stop offset="${corePct}%" stop-color="black"/><stop offset="${midPct}%" stop-color="#666666"/><stop offset="85%" stop-color="#cccccc"/><stop offset="100%" stop-color="white"/></radialGradient><mask id="m" maskUnits="userSpaceOnUse" x="-2" y="-2" width="104" height="104"><rect x="-2" y="-2" width="104" height="104" fill="white"/>${circlesXml}</mask></defs><rect x="-2" y="-2" width="104" height="104" fill="white" mask="url(#m)"/></svg>`;
+        const encodedMask = `url("data:image/svg+xml;utf8,${encodeURIComponent(maskSvg)}")`;
+        svgEl.style.webkitMaskImage = encodedMask;
+        svgEl.style.maskImage = encodedMask;
+        svgEl.style.webkitMaskSize = '100% 100%';
+        svgEl.style.maskSize = '100% 100%';
+        svgEl.style.webkitMaskRepeat = 'no-repeat';
+        svgEl.style.maskRepeat = 'no-repeat';
+      } else {
+        svgEl.style.webkitMaskImage = 'none';
+        svgEl.style.maskImage = 'none';
       }
-
-      // Render visible orbit track circles
-      orreryTrackDefs.forEach(({ cls, id, r }) => {
-        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('class', cls);
-        c.id = id;
-        c.setAttribute('cx', '50');
-        c.setAttribute('cy', '50');
-        c.setAttribute('r', r);
-        if (ORRERY_RING_GAPS_ENABLED) {
-          c.setAttribute('mask', 'url(#orrery-orbit-tracks-gap-mask)');
-        }
-        svgEl.appendChild(c);
-      });
     }
 
     const planetShadowDefs = [
@@ -23183,20 +23187,22 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           bar.style.paddingLeft = '0';
         }
         const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
+        const glyphCls = tempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
         const scaleStyle = (!isCombo && tempF >= 100) ? `transform: scaleX(0.7) !important; transform-origin: center; ${colorStyle}` : colorStyle;
         const leftOffset = isCombo ? '0vw' : DUAL_HOURLY_LEFT_OFFSET;
         const topLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempF}°` : `${tempF}`;
         const botLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempC}°` : `${tempC}`;
-        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${leftOffset}; ${scaleStyle}"><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${topLabel}</span><span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${botLabel}</span></span>`;
+        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${leftOffset}; ${scaleStyle}"><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${topLabel}</span><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${botLabel}</span></span>`;
       } else {
         bar.style.paddingLeft = '0';
         const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
+        const glyphCls = tempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
         const scaleStyle = (!isCombo && tempF >= 100)
           ? `transform: scaleX(0.7) !important; transform-origin: center; display: block !important; width: 100% !important; text-align: center !important; position: relative !important; left: -0.3vw !important; ${colorStyle}`
           : `display: block !important; width: 100% !important; text-align: center !important; ${colorStyle}`;
         const labelHtml = isCombo
-          ? `<span style="opacity: 0;">°</span>${tempDisplay}°`
-          : `${tempDisplay}`;
+          ? `<span style="opacity: 0;">°</span><span class="${glyphCls}">${tempDisplay}°</span>`
+          : `<span class="${glyphCls}">${tempDisplay}</span>`;
         bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'bold', sans-serif; font-size: ${HOURLY_TEMP_FONT_SIZE} !important; ${scaleStyle}">${labelHtml}</span>`;
       }
 
@@ -23430,6 +23436,77 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
     const dailyData = data.daily || [];
 
+    // Pre-extract the 8 daily UPPER (High) temperatures to determine 10° bucket steps across neighbor days
+    const dailyHiTempsF = Array.from(hiItems).map((_, i) => {
+      const d = dailyData[i];
+      return (d && d.temp && typeof d.temp.max === 'number') ? Math.round(d.temp.max) : null;
+    });
+
+    const buildDailyChromaticShadowCss = (targetTempF, isLeft) => {
+      const targetColor = tempToColor(targetTempF) || 'gray';
+      const hsl = parseHslString(targetColor);
+      const buildForMode = (mobile) => {
+        const offsetX = isLeft
+          ? (mobile ? DAILY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP)
+          : (mobile ? DAILY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP);
+        const offsetY = mobile ? DAILY_BAR_SHADOW_OFFSET_Y_MOBILE : DAILY_BAR_SHADOW_OFFSET_Y_DESKTOP;
+        const blur = mobile ? DAILY_BAR_SHADOW_BLUR_MOBILE : DAILY_BAR_SHADOW_BLUR_DESKTOP;
+        const spread = mobile ? DAILY_BAR_SHADOW_SPREAD_MOBILE : DAILY_BAR_SHADOW_SPREAD_DESKTOP;
+        const opacity = mobile ? DAILY_BAR_SHADOW_OPACITY_MOBILE : DAILY_BAR_SHADOW_OPACITY_DESKTOP;
+        const sat = mobile ? DAILY_BAR_SHADOW_SATURATION_MOBILE : DAILY_BAR_SHADOW_SATURATION_DESKTOP;
+        const lScale = mobile ? DAILY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE : DAILY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP;
+        const hShift = mobile ? DAILY_BAR_SHADOW_HUE_SHIFT_MOBILE : DAILY_BAR_SHADOW_HUE_SHIFT_DESKTOP;
+
+        let shadowColorStr = `rgba(0, 0, 0, ${opacity})`;
+        if (hsl) {
+          const [h, , l] = hsl;
+          const newH = (h + hShift + 360) % 360;
+          const newL = Math.max(12, Math.min(65, Math.round(l * lScale)));
+          shadowColorStr = `hsla(${newH}, ${sat}%, ${newL}%, ${opacity})`;
+        }
+        return `inset ${offsetX} ${offsetY} ${blur} ${spread} ${shadowColorStr}`;
+      };
+      return {
+        desktop: buildForMode(false),
+        mobile: buildForMode(true)
+      };
+    };
+
+    const applyDailyBarShadows = (barEl, barTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge) => {
+      if (!barEl) return;
+      const barColor = tempToColor(barTempF) || '';
+      barEl.style.setProperty('--daily-bar-bg', barColor);
+      const existingClips = barEl.querySelectorAll('.daily-bar-shadow-clip');
+      existingClips.forEach(el => el.remove());
+
+      if (!DAILY_BAR_SHADOW_ENABLED || (!castLeftwardFromRightEdge && !castRightwardFromLeftEdge)) {
+        return;
+      }
+
+      const clipEl = document.createElement('div');
+      clipEl.className = 'daily-bar-shadow-clip';
+
+      if (castLeftwardFromRightEdge) {
+        const shadowLeftEl = document.createElement('div');
+        shadowLeftEl.className = 'daily-bar-shadow daily-bar-shadow-left';
+        const shadows = buildDailyChromaticShadowCss(barTempF, true);
+        shadowLeftEl.style.setProperty('--daily-bar-shadow-left-desktop', shadows.desktop);
+        shadowLeftEl.style.setProperty('--daily-bar-shadow-left-mobile', shadows.mobile);
+        clipEl.appendChild(shadowLeftEl);
+      }
+
+      if (castRightwardFromLeftEdge) {
+        const shadowRightEl = document.createElement('div');
+        shadowRightEl.className = 'daily-bar-shadow daily-bar-shadow-right';
+        const shadows = buildDailyChromaticShadowCss(barTempF, false);
+        shadowRightEl.style.setProperty('--daily-bar-shadow-right-desktop', shadows.desktop);
+        shadowRightEl.style.setProperty('--daily-bar-shadow-right-mobile', shadows.mobile);
+        clipEl.appendChild(shadowRightEl);
+      }
+
+      barEl.appendChild(clipEl);
+    };
+
     // The API returns today (index 0) + 7 days = 8 days total.
     hiItems.forEach((item, index) => {
       const dayData = dailyData[index];
@@ -23437,6 +23514,15 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
       const hiTempF = Math.round(dayData.temp.max);
       const loTempF = Math.round(dayData.temp.min);
+
+      // 10° color-change directional shadow decisions based strictly on the UPPER (High) temperature
+      const currHiBucket = getTempColorBucketIndex(hiTempF);
+      const prevHiTempF = index > 0 ? dailyHiTempsF[index - 1] : null;
+      const nextHiTempF = index < dailyHiTempsF.length - 1 ? dailyHiTempsF[index + 1] : null;
+      // Next day's upper temp is in a warmer 10° bucket -> cast shadow leftward along this bar's right inner edge
+      const castLeftwardFromRightEdge = (nextHiTempF !== null) && (getTempColorBucketIndex(nextHiTempF) > currHiBucket);
+      // Previous day's upper temp is in a warmer 10° bucket -> cast shadow rightward along this bar's left inner edge
+      const castRightwardFromLeftEdge = (prevHiTempF !== null) && (getTempColorBucketIndex(prevHiTempF) > currHiBucket);
 
       const isPhone = window.innerWidth < 768;
       const closeThreshold = isPhone ? CLOSE_HI_LO_DIFF_THRESHOLD_MOBILE : CLOSE_HI_LO_DIFF_THRESHOLD_DESKTOP;
@@ -23493,12 +23579,15 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         if (displayUnit === 'BOTH') {
           const oldHiTempC = Math.round((oldHiTemp - 32) * 5 / 9);
           const colorStyle = oldHiTemp >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-          setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldHiTemp}${formatSlash()}${oldHiTempC}</span>`);
+          const glyphCls = oldHiTemp >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+          setHiItemContent(item, index === 0, `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldHiTemp}${formatSlash()}${oldHiTempC}</span>`);
         } else {
           const colorStyle = oldHiTemp >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${oldHiTempDisplay}°</span>`);
+          const glyphCls = oldHiTemp >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${oldHiTempDisplay}°</span></span>`);
         }
         item.style.backgroundColor = tempToColor(oldHiTemp) || '';
+        applyDailyBarShadows(item, oldHiTemp, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
         item.style.opacity = '1';
 
         // Force reflow
@@ -23520,11 +23609,14 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           if (displayUnit === 'BOTH') {
             const hiTempC = Math.round((hiTempF - 32) * 5 / 9);
             const colorStyle = hiTempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-            setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
+            const glyphCls = hiTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            setHiItemContent(item, index === 0, `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
           } else {
             const colorStyle = hiTempF >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-            setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${hiTempDisplay}°</span>`);
+            const glyphCls = hiTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${hiTempDisplay}°</span></span>`);
           }
+          applyDailyBarShadows(item, hiTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
           
           // Animate back up to the new high cell height
           item.style.height = targetHeightStr;
@@ -23562,12 +23654,15 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         if (displayUnit === 'BOTH') {
           const hiTempC = Math.round((hiTempF - 32) * 5 / 9);
           const colorStyle = hiTempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-          setHiItemContent(item, index === 0, `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
+          const glyphCls = hiTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+          setHiItemContent(item, index === 0, `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: var(--hi-bar-text-z-index, 25); top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${hiTempF}${formatSlash()}${hiTempC}</span>`);
         } else {
           const colorStyle = hiTempF >= 100 ? 'style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: var(--hi-bar-text-z-index, 25);"' : 'style="color: var(--theBrown); position: relative; z-index: var(--hi-bar-text-z-index, 25);"';
-          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${hiTempDisplay}°</span>`);
+          const glyphCls = hiTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+          setHiItemContent(item, index === 0, `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${hiTempDisplay}°</span></span>`);
         }
         item.style.backgroundColor = tempToColor(hiTempF) || '';
+        applyDailyBarShadows(item, hiTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
         item.style.opacity = '1';
         if (index === 0) {
           updateDay0TempLines(data);
@@ -23600,14 +23695,21 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           if (displayUnit === 'BOTH') {
             const oldLoTempC = Math.round((oldLoTemp - 32) * 5 / 9);
             const colorStyle = oldLoTemp >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-            loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldLoTemp}${formatSlash()}${oldLoTempC}</span>`;
+            const glyphCls = oldLoTemp >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            loItem.innerHTML = `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${oldLoTemp}${formatSlash()}${oldLoTempC}</span>`;
           } else {
             const colorStyle = oldLoTemp >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${oldLoTempDisplay}°</span>`;
+            const glyphCls = oldLoTemp >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${oldLoTempDisplay}°</span></span>`;
           }
           const oldLoColor = tempToColor(oldLoTemp) || '';
           loItem.style.backgroundColor = oldLoColor;
           loItem.style.setProperty('--lo-item-bg', oldLoColor);
+          if (DAILY_BAR_SHADOW_INCLUDE_LO_BAR) {
+            applyDailyBarShadows(loItem, oldLoTemp, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
+          } else {
+            applyDailyBarShadows(loItem, oldLoTemp, false, false);
+          }
           loItem.style.opacity = '1';
 
           // Force reflow
@@ -23627,10 +23729,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             if (displayUnit === 'BOTH') {
               const loTempC = Math.round((loTempF - 32) * 5 / 9);
               const colorStyle = loTempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-              loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
+              const glyphCls = loTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+              loItem.innerHTML = `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
             } else {
               const colorStyle = loTempF >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-              loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${loTempDisplay}°</span>`;
+              const glyphCls = loTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+              loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${loTempDisplay}°</span></span>`;
+            }
+            if (DAILY_BAR_SHADOW_INCLUDE_LO_BAR) {
+              applyDailyBarShadows(loItem, loTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
+            } else {
+              applyDailyBarShadows(loItem, loTempF, false, false);
             }
 
             // Animate back up to the new low cell height
@@ -23654,14 +23763,21 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           if (displayUnit === 'BOTH') {
             const loTempC = Math.round((loTempF - 32) * 5 / 9);
             const colorStyle = loTempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : 'color: var(--theBrown);';
-            loItem.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
+            const glyphCls = loTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            loItem.innerHTML = `<span class="fc-mode-text ${glyphCls}" style="font-family: 'boldcond', sans-serif; font-size: ${DUAL_BAR_FONT_SIZE} !important; line-height: ${DUAL_BAR_LINE_HEIGHT} !important; position: relative; z-index: ${loTextZIndex}; top: ${DUAL_BAR_TOP_OFFSET}; ${colorStyle}">${loTempF}${formatSlash()}${loTempC}</span>`;
           } else {
             const colorStyle = loTempF >= 100 ? `style="color: hsl(30, 100%, 50%) !important; position: relative; z-index: ${loTextZIndex};"` : `style="color: var(--theBrown); position: relative; z-index: ${loTextZIndex};"`;
-            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span>${loTempDisplay}°</span>`;
+            const glyphCls = loTempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
+            loItem.innerHTML = `<span ${colorStyle}><span style="display: inline; opacity: 0;">°</span><span class="${glyphCls}">${loTempDisplay}°</span></span>`;
           }
           const normalLoColor = tempToColor(loTempF) || '';
           loItem.style.backgroundColor = normalLoColor;
           loItem.style.setProperty('--lo-item-bg', normalLoColor);
+          if (DAILY_BAR_SHADOW_INCLUDE_LO_BAR) {
+            applyDailyBarShadows(loItem, loTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge);
+          } else {
+            applyDailyBarShadows(loItem, loTempF, false, false);
+          }
           loItem.style.opacity = '1';
         }
       }

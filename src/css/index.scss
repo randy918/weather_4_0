@@ -1,8 +1,11 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 17b
-// Last Updated: 2026-11-08 09:45 am
+// Version: 18c
+// Last Updated: 2026-11-19 04:05 pm
 // Changelog:
+// - 2026-11-19 03:30 pm: Raised .daily-bar-shadow-clip z-index to 3 (above .loItem::after at z-index 2) so vertical directional shadows appear on lower temp bars too.
+// - 2026-11-19 03:08 pm: Added .temp-glyph-fill gradient text-clip protection so iPhone dark-mode extensions never invert brown temp text to blonde.
+// - 2026-11-19 02:40 pm: Added 10° color-change directional vertical shadows (.daily-bar-shadow-clip / .daily-bar-shadow) for 8-day forecast bars.
 // - 2026-11-08 09:43 am: Hourly bar shadow clip-path & 12pm day sublabel styling.
 // =============================================================================
 
@@ -646,6 +649,30 @@ main {
         position: relative;
         z-index: var(--hourly-bar-text-z-index, 50) !important;
     }
+}
+
+// Gradient-clipped glyph fill so iPhone Safari dark-mode extensions never lighten dark-brown temperature text to blonde
+.temp-glyph-fill {
+    color: hsl(6, 47%, 27%) !important;
+    background-image: linear-gradient(to bottom, hsl(6, 47%, 27%) 0%, hsl(6, 47%, 27%) 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.temp-glyph-fill-100s {
+    color: hsl(30, 100%, 50%) !important;
+    background-image: linear-gradient(to bottom, hsl(30, 100%, 50%) 0%, hsl(30, 100%, 50%) 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.hourly-bar-shadow-keep-placeholder {
+    display: none;
+}
+
+.hourly-bar {
 
     .hourly-bar-shadow {
         position: absolute;
@@ -984,6 +1011,47 @@ main {
             display: inline;
         }
     }
+
+    // Clipped inner fill + directional shadow container so vertical shadows never bleed into gaps between 8-day bars
+    .daily-bar-shadow-clip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        background-color: var(--daily-bar-bg, transparent);
+        z-index: var(--daily-bar-shadow-z-index, 3);
+    }
+
+    .daily-bar-shadow {
+        position: absolute;
+        top: -4vw;
+        bottom: -4vw;
+        left: 0;
+        right: 0;
+        background: transparent;
+        mix-blend-mode: var(--daily-bar-shadow-blend-mode, multiply);
+        pointer-events: none;
+
+        &.daily-bar-shadow-left {
+            box-shadow: var(--daily-bar-shadow-left-desktop, inset -1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
+
+            @media (max-width: 767px) {
+                box-shadow: var(--daily-bar-shadow-left-mobile, inset -1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
+            }
+        }
+
+        &.daily-bar-shadow-right {
+            box-shadow: var(--daily-bar-shadow-right-desktop, inset 1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
+
+            @media (max-width: 767px) {
+                box-shadow: var(--daily-bar-shadow-right-mobile, inset 1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
+            }
+        }
+    }
 }
 
 .hiItem {
@@ -1052,7 +1120,7 @@ main {
 
     span {
         position: relative;
-        z-index: 3;
+        z-index: 10;
     }
 }
 
