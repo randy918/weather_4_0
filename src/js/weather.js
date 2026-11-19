@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 18c
-// Last Updated: 2026-11-19 04:02 pm
+// Version: 18d
+// Last Updated: 2026-11-19 04:28 pm
 // Changelog:
+// - 2026-11-19 04:28 pm: Fixed iPhone 8-day side-scrolling forecast images by assigning backgroundImage synchronously before DOM append and retaining preload references against iOS Safari GC.
 // - 2026-11-19 04:02 pm: Synced VERSION_NUMBER to 18c and restored DAILY_BAR_SHADOW_Z_INDEX (3), iPhone Orrery CSS data-URI mask, and .temp-glyph-fill.
 // - 2026-11-19 03:30 pm: Raised DAILY_BAR_SHADOW_Z_INDEX to 3 so 8-day directional vertical shadows render above .loItem::after on lower temp bars.
 // - 2026-11-19 03:08 pm: Added iPhone dark-mode extension immunity for temperature numerals (.temp-glyph-fill) and Orrery track ring masks (CSS data-URI mask).
@@ -13026,7 +13027,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '18c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '18d';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-11-19';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
@@ -16913,7 +16914,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
       
       const newStr = `${month} ${day} ${dayOfWeek}`;
-      const color = getCurrentTextColor();3
+      const color = getCurrentTextColor();
            
       const el = document.getElementById('simple-month');
       if (el) {
@@ -22950,6 +22951,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }, { passive: true });
   }
 
+  // Retain active Image() preload objects so iOS Safari JavaScriptCore GC never collects them before onload/onerror
+  const _retainedImagePreloads = new Set();
+
   // Helper to apply single-column or multi-column continuous temperature tinge to a gradient cell
   function applyGradientCellColors(gradCell, colors, topA, midA, botA, varPrefix) {
     const validColors = (colors || []).filter(Boolean);
@@ -22959,6 +22963,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (allSame) {
       gradCell.classList.remove('multi-color-gradient');
       gradCell.style.removeProperty('background-image');
+      gradCell.style.removeProperty('-webkit-mask-image');
+      gradCell.style.removeProperty('mask-image');
       const baseColor = validColors[0];
       const hsl = parseHslString(baseColor);
       if (hsl) {
@@ -22985,6 +22991,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       gradCell.style.setProperty(`${varPrefix}-mask-top`, `rgba(0, 0, 0, ${topA})`);
       gradCell.style.setProperty(`${varPrefix}-mask-mid`, `rgba(0, 0, 0, ${midA})`);
       gradCell.style.setProperty(`${varPrefix}-mask-bottom`, `rgba(0, 0, 0, ${botA})`);
+      const maskGrad = `linear-gradient(to bottom, rgba(0, 0, 0, ${topA}) 0%, rgba(0, 0, 0, ${midA}) 50%, rgba(0, 0, 0, ${botA}) 100%)`;
+      gradCell.style.webkitMaskImage = maskGrad;
+      gradCell.style.maskImage = maskGrad;
     }
   }
 
@@ -23090,17 +23099,21 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         attachConditionTooltipEvents(imgCell, formattedDesc);
       }
 
-      const imgPath = group.imgPath;
-      if (imgPath && imgPath !== 'img/desc-rem.jpg') {
+      const imgPath = group.imgPath || 'img/desc-rem.jpg';
+      // Assign backgroundImage synchronously so iOS Safari paints the texture immediately when animation starts
+      imgCell.style.backgroundImage = `url('${imgPath}')`;
+      if (imgPath !== 'img/desc-rem.jpg') {
         const imgPreload = new Image();
-        imgPreload.onload = () => { imgCell.style.backgroundImage = `url('${imgPath}')`; };
+        _retainedImagePreloads.add(imgPreload);
+        imgPreload.onload = () => {
+          _retainedImagePreloads.delete(imgPreload);
+        };
         imgPreload.onerror = () => {
+          _retainedImagePreloads.delete(imgPreload);
           imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
           recordMissingAsset(imgPath);
         };
         imgPreload.src = imgPath;
-      } else {
-        imgCell.style.backgroundImage = `url('img/desc-rem.jpg')`;
       }
       imagesContainer.appendChild(imgCell);
     });
@@ -24315,8 +24328,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     container.innerHTML = '';
     imageGroups.forEach(group => {
       const cell = document.createElement('div');
-      cell.className = 'forecast-image-cell dayItem';
+      cell.className = 'forecast-image-cell';
       cell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
+
+      const imgPath = group.imgPath || 'img/desc-rem.jpg';
+      // Assign backgroundImage synchronously BEFORE starting animation or appending to DOM
+      // so iOS Safari always uploads the background texture even if detached Image() preloads are GC'd
+      cell.style.backgroundImage = `url('${imgPath}')`;
 
       // Side-scrolling animation
       const randomDelay = -Math.random() * WEATHER_IMAGE_SCROLL_SPEED_S;
@@ -24328,19 +24346,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         attachConditionTooltipEvents(cell, formattedDesc);
       }
 
-      const imgPath = group.imgPath;
-      if (imgPath && imgPath !== 'img/desc-rem.jpg') {
+      if (imgPath !== 'img/desc-rem.jpg') {
         const imgPreload = new Image();
+        _retainedImagePreloads.add(imgPreload);
         imgPreload.onload = () => {
-          cell.style.backgroundImage = `url('${imgPath}')`;
+          _retainedImagePreloads.delete(imgPreload);
         };
         imgPreload.onerror = () => {
+          _retainedImagePreloads.delete(imgPreload);
           cell.style.backgroundImage = `url('img/desc-rem.jpg')`;
           recordMissingAsset(imgPath);
         };
         imgPreload.src = imgPath;
-      } else {
-        cell.style.backgroundImage = `url('img/desc-rem.jpg')`;
       }
       container.appendChild(cell);
     });

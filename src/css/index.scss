@@ -1,8 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 18c
-// Last Updated: 2026-11-19 04:05 pm
+// Version: 18d
+// Last Updated: 2026-11-19 04:28 pm
 // Changelog:
+// - 2026-11-19 04:28 pm: Hardened .forecast-images-container and .forecast-image-cell grid stretch, stacking order, and GPU layer compositing for iPhone Safari.
 // - 2026-11-19 03:30 pm: Raised .daily-bar-shadow-clip z-index to 3 (above .loItem::after at z-index 2) so vertical directional shadows appear on lower temp bars too.
 // - 2026-11-19 03:08 pm: Added .temp-glyph-fill gradient text-clip protection so iPhone dark-mode extensions never invert brown temp text to blonde.
 // - 2026-11-19 02:40 pm: Added 10° color-change directional vertical shadows (.daily-bar-shadow-clip / .daily-bar-shadow) for 8-day forecast bars.
@@ -1139,14 +1140,13 @@ main {
 .forecast-gradients-container {
     grid-area: 1 / 1;
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-template-rows: var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8));
     gap: var(--forecast-cell-gap-desktop, 1vw);
     width: 100%;
     margin: 0 auto;
-    padding-top: 0;
-    margin-bottom: 0;
-    align-items: center;
+    padding: 0;
+    align-items: stretch;
 
     @media (max-width: 767px) {
         grid-template-rows: var(--forecast-image-height-mobile, var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8)));
@@ -1154,7 +1154,13 @@ main {
     }
 }
 
+.forecast-images-container {
+    position: relative;
+    z-index: 1;
+}
+
 .forecast-gradients-container {
+    position: relative;
     pointer-events: none;
     z-index: 5;
     opacity: var(--forecast-gradient-group-opacity-desktop, var(--forecast-gradient-group-opacity, 1));
@@ -1175,6 +1181,7 @@ main {
 .forecast-image-cell {
     width: 100%;
     height: 100%;
+    min-height: var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8));
     background-color: rgba(100, 100, 100, 0.3);
     background-size: auto 100%;
     background-repeat: repeat-x;
@@ -1183,9 +1190,12 @@ main {
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
     border-radius: var(--forecast-image-border-radius-desktop, 1vw);
 
     @media (max-width: 767px) {
+        min-height: var(--forecast-image-height-mobile, var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8)));
         border-radius: var(--forecast-image-border-radius-mobile, var(--forecast-image-border-radius-desktop, 1vw));
     }
 }
