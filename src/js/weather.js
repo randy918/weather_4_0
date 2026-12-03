@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
 // Version: 20c
-// Last Updated: 2026-12-03 02:07 pm
+// Last Updated: 2026-12-03 02:14 pm
 // Changelog:
+// - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside the Sun loading placeholder circle with a linear astronomical Sun symbol (☉) driven by SUN_LOADER_* JCVs.
 // - 2026-12-03 02:04 pm: Rejected stale GoDaddy Sub-API proxy responses (STALE_FALLBACK or >15m old) with automatic direct OpenWeather fallback, and filtered past hours out of updateRainBanner so expired hourly rain boxes never linger.
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (JCV) during live sizzling sun movie creation, eliminating broken-image '?' boxes and flicker.
 // - 2026-12-02 06:54 pm: Added fetchWithTimeout guards, parallelized NWS/RainViewer/OneCall fetches, isolated updateFields in try/catch, and added automatic startup retry so iPhone never stalls on blank UI.
@@ -9366,17 +9367,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_SIZZLE_AUTO_REFRESH_MS = 3 * 60 * 1000;   // EDITABLE: Auto-fetch fresh SUVI frames every 3 minutes
 
   // =========================================================================
-  // --- Sun Sizzle Loading Placeholder (Pulsating Circle + Mars Symbol) (JCV) ---
+  // --- Sun Sizzle Loading Placeholder (Pulsating Circle + Astronomical Sun Symbol ☉) (JCV) ---
   // Displayed while the live NOAA SUVI sizzling sun movie is being fetched & preloaded.
-  // Matches the standard page dial stroke opacity & thickness, with a linear Mars (♂) symbol inside.
+  // Matches the standard page dial stroke opacity & thickness, with a linear astronomical Sun (☉) symbol inside.
   // =========================================================================
-  const SUN_LOADER_ENABLED = true;                          // EDITABLE: Show pulsating circle + Mars symbol while sun movie is created
+  const SUN_LOADER_ENABLED = true;                          // EDITABLE: Show pulsating circle + astronomical Sun symbol (☉) while sun movie is created
   const SUN_LOADER_SIZE_DESKTOP = 'auto';                   // EDITABLE Desktop: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '30vw')
   const SUN_LOADER_SIZE_MOBILE = 'auto';                    // EDITABLE Mobile: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '32vw')
-  const SUN_LOADER_STROKE_WIDTH_DESKTOP = 2.2;              // EDITABLE Desktop: Circle & Mars symbol stroke thickness (SVG viewBox units; 2.2 matches standard dials)
-  const SUN_LOADER_STROKE_WIDTH_MOBILE = 2.2;               // EDITABLE Mobile: Circle & Mars symbol stroke thickness (SVG viewBox units)
-  const SUN_LOADER_STROKE_COLOR_DESKTOP = '#ffffff';        // EDITABLE Desktop: Stroke color of circle & Mars symbol
-  const SUN_LOADER_STROKE_COLOR_MOBILE = '#ffffff';         // EDITABLE Mobile: Stroke color of circle & Mars symbol
+  const SUN_LOADER_STROKE_WIDTH_DESKTOP = 2.2;              // EDITABLE Desktop: Outer circle & inner Sun symbol stroke thickness (SVG viewBox units; 2.2 matches standard dials)
+  const SUN_LOADER_STROKE_WIDTH_MOBILE = 2.2;               // EDITABLE Mobile: Outer circle & inner Sun symbol stroke thickness (SVG viewBox units)
+  const SUN_LOADER_STROKE_COLOR_DESKTOP = '#ffffff';        // EDITABLE Desktop: Stroke & center-dot color of circle & Sun symbol (☉)
+  const SUN_LOADER_STROKE_COLOR_MOBILE = '#ffffff';         // EDITABLE Mobile: Stroke & center-dot color of circle & Sun symbol (☉)
   const SUN_LOADER_OPACITY_DESKTOP = 0.20;                  // EDITABLE Desktop: Base opacity ("o") matching standard page circles (0.20)
   const SUN_LOADER_OPACITY_MOBILE = 0.20;                   // EDITABLE Mobile: Base opacity ("o") matching standard page circles (0.20)
   const SUN_LOADER_OFFSET_UP_Y_DESKTOP = '0vw';             // EDITABLE Desktop: Shift UP (N) in vw (positive moves UP)
@@ -9387,8 +9388,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_LOADER_OFFSET_LEFT_X_MOBILE = '0vw';            // EDITABLE Mobile: Shift LEFT (W) in vw (positive moves LEFT)
   const SUN_LOADER_OFFSET_RIGHT_X_DESKTOP = '0vw';          // EDITABLE Desktop: Shift RIGHT (E) in vw (positive moves RIGHT)
   const SUN_LOADER_OFFSET_RIGHT_X_MOBILE = '0vw';           // EDITABLE Mobile: Shift RIGHT (E) in vw (positive moves RIGHT)
-  const SUN_LOADER_MARS_SCALE_DESKTOP = 1.0;                // EDITABLE Desktop: Mars (♂) symbol scale inside circle (1.0 = balanced default)
-  const SUN_LOADER_MARS_SCALE_MOBILE = 1.0;                 // EDITABLE Mobile: Mars (♂) symbol scale inside circle
+  const SUN_LOADER_SYMBOL_SCALE_DESKTOP = 1.0;              // EDITABLE Desktop: Astronomical Sun symbol (☉) scale inside outer circle (1.0 = balanced default)
+  const SUN_LOADER_SYMBOL_SCALE_MOBILE = 1.0;               // EDITABLE Mobile: Astronomical Sun symbol (☉) scale inside outer circle
+  const SUN_LOADER_SYMBOL_RADIUS_DESKTOP = 16;              // EDITABLE Desktop: Inner ☉ symbol ring radius (SVG 0..100 viewBox units; outer ring is 46)
+  const SUN_LOADER_SYMBOL_RADIUS_MOBILE = 16;               // EDITABLE Mobile: Inner ☉ symbol ring radius (SVG 0..100 viewBox units)
+  const SUN_LOADER_DOT_RADIUS_DESKTOP = 2.8;                // EDITABLE Desktop: Center dot radius of ☉ symbol (SVG viewBox units)
+  const SUN_LOADER_DOT_RADIUS_MOBILE = 2.8;                 // EDITABLE Mobile: Center dot radius of ☉ symbol (SVG viewBox units)
   const SUN_LOADER_PULSE_DURATION_DESKTOP = '1.8s';         // EDITABLE Desktop: Pulsating cycle duration
   const SUN_LOADER_PULSE_DURATION_MOBILE = '1.8s';          // EDITABLE Mobile: Pulsating cycle duration
   const SUN_LOADER_PULSE_MIN_OPACITY = 0.25;                // EDITABLE: Lowest pulse opacity multiplier (fraction of base opacity)
@@ -11227,7 +11232,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--sun-image-inner-scale-mobile', sunInnerMobile);
     document.documentElement.style.setProperty('--sun-image-inner-scale', sunInnerActive);
 
-    // Sun Sizzle Loading Placeholder Variables (Pulsating Circle + Mars Symbol) (JCV)
+    // Sun Sizzle Loading Placeholder Variables (Pulsating Circle + Astronomical Sun Symbol ☉) (JCV)
     const isSunLoaderSizeAutoDesktop = isAutoCelestialDimension(SUN_LOADER_SIZE_DESKTOP);
     const isSunLoaderSizeAutoMobile = isAutoCelestialDimension(SUN_LOADER_SIZE_MOBILE);
     const sunLoaderSizeDesktop = isSunLoaderSizeAutoDesktop
@@ -11240,6 +11245,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       ? 'calc(var(--sun-image-width) * 0.94)'
       : (isMobile ? sunLoaderSizeMobile : sunLoaderSizeDesktop);
 
+    const activeSymbolRadius = isMobile ? SUN_LOADER_SYMBOL_RADIUS_MOBILE : SUN_LOADER_SYMBOL_RADIUS_DESKTOP;
+    const activeDotRadius = isMobile ? SUN_LOADER_DOT_RADIUS_MOBILE : SUN_LOADER_DOT_RADIUS_DESKTOP;
+
     document.documentElement.style.setProperty('--sun-loader-size-desktop', sunLoaderSizeDesktop);
     document.documentElement.style.setProperty('--sun-loader-size-mobile', sunLoaderSizeMobile);
     document.documentElement.style.setProperty('--sun-loader-size', sunLoaderSizeActive);
@@ -11250,10 +11258,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--sun-loader-offset-down-y', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_DOWN_Y_MOBILE : SUN_LOADER_OFFSET_DOWN_Y_DESKTOP));
     document.documentElement.style.setProperty('--sun-loader-offset-left-x', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_LEFT_X_MOBILE : SUN_LOADER_OFFSET_LEFT_X_DESKTOP));
     document.documentElement.style.setProperty('--sun-loader-offset-right-x', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_RIGHT_X_MOBILE : SUN_LOADER_OFFSET_RIGHT_X_DESKTOP));
-    document.documentElement.style.setProperty('--sun-loader-mars-scale', String(isMobile ? SUN_LOADER_MARS_SCALE_MOBILE : SUN_LOADER_MARS_SCALE_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-symbol-scale', String(isMobile ? SUN_LOADER_SYMBOL_SCALE_MOBILE : SUN_LOADER_SYMBOL_SCALE_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-symbol-radius', `${activeSymbolRadius}px`);
+    document.documentElement.style.setProperty('--sun-loader-dot-radius', `${activeDotRadius}px`);
     document.documentElement.style.setProperty('--sun-loader-pulse-duration', isMobile ? SUN_LOADER_PULSE_DURATION_MOBILE : SUN_LOADER_PULSE_DURATION_DESKTOP);
     document.documentElement.style.setProperty('--sun-loader-pulse-min-opacity', String(SUN_LOADER_PULSE_MIN_OPACITY));
     document.documentElement.style.setProperty('--sun-loader-pulse-max-opacity', String(SUN_LOADER_PULSE_MAX_OPACITY));
+
+    const existingSymbolCircle = document.querySelector('#sun-sizzle-loader .sun-loader-symbol-circle');
+    if (existingSymbolCircle) existingSymbolCircle.setAttribute('r', String(activeSymbolRadius));
+    const existingSymbolDot = document.querySelector('#sun-sizzle-loader .sun-loader-symbol-dot');
+    if (existingSymbolDot) existingSymbolDot.setAttribute('r', String(activeDotRadius));
 
     // Earth Inner Scale
     const isEarthInnerAutoDesktop = isAutoCelestialDimension(EARTH_IMAGE_INNER_SCALE_DESKTOP);
@@ -20616,9 +20631,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     );
     const leftCol = buildCelestialColumn('sun-col-left', leftSun, SUN_LABEL_LEFT_TEXT, 'sun-label-left');
 
-    // Pulsating Circle + Linear Mars Symbol (♂) shown while sizzling sun movie is created
+    // Pulsating Circle + Linear Astronomical Sun Symbol (☉) shown while sizzling sun movie is created
     let sunLoaderEl = null;
     if (useSunLoader) {
+      const isMobLoader = window.innerWidth <= 767;
+      const symRadius = isMobLoader ? SUN_LOADER_SYMBOL_RADIUS_MOBILE : SUN_LOADER_SYMBOL_RADIUS_DESKTOP;
+      const dotRadius = isMobLoader ? SUN_LOADER_DOT_RADIUS_MOBILE : SUN_LOADER_DOT_RADIUS_DESKTOP;
       sunLoaderEl = document.createElement('div');
       sunLoaderEl.id = 'sun-sizzle-loader';
       sunLoaderEl.className = 'sun-sizzle-loader';
@@ -20626,10 +20644,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       sunLoaderEl.innerHTML = `
         <svg class="sun-sizzle-loader-svg" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="sun-loader-ring" cx="50" cy="50" r="46" />
-          <g class="sun-loader-mars-group">
-            <circle class="sun-loader-mars-circle" cx="44" cy="56" r="14" />
-            <line class="sun-loader-mars-shaft" x1="53.9" y1="46.1" x2="70" y2="30" />
-            <polyline class="sun-loader-mars-head" points="57,30 70,30 70,43" />
+          <g class="sun-loader-symbol-group">
+            <circle class="sun-loader-symbol-circle" cx="50" cy="50" r="${symRadius}" />
+            <circle class="sun-loader-symbol-dot" cx="50" cy="50" r="${dotRadius}" />
           </g>
         </svg>
       `;

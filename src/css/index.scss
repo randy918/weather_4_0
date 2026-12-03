@@ -1,8 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
 // Version: 20c
-// Last Updated: 2026-12-03 01:06 pm
+// Last Updated: 2026-12-03 02:14 pm
 // Changelog:
+// - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside .sun-sizzle-loader with linear astronomical Sun symbol (☉) (.sun-loader-symbol-circle + .sun-loader-symbol-dot).
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (.sun-sizzle-loader) driven by --sun-loader-* JCV variables.
 // - 2026-11-19 04:46 pm: Replaced .daily-bar-shadow-clip / .daily-bar-shadow mix-blend-mode:multiply child layers with direct CSS background-image gradients on .hiItem and .loItem::after to prevent iOS Safari GPU layer eviction on 8-day forecast images.
 // - 2026-11-19 03:30 pm: Raised .daily-bar-shadow-clip z-index to 3 (above .loItem::after at z-index 2) so vertical directional shadows appear on lower temp bars too.
@@ -3112,7 +3113,7 @@ main {
     transition: opacity var(--sun-sizzle-crossfade-duration, var(--sun-animation-crossfade-duration, 70ms)) ease-in-out;
 }
 
-// Pulsating Circle + Linear Mars Symbol (♂) shown while live sizzling sun movie is created (JCV)
+// Pulsating Circle + Linear Astronomical Sun Symbol (☉) shown while live sizzling sun movie is created (JCV)
 .sun-sizzle-loader {
     position: absolute;
     top: calc(
@@ -3154,9 +3155,7 @@ main {
 }
 
 .sun-loader-ring,
-.sun-loader-mars-circle,
-.sun-loader-mars-shaft,
-.sun-loader-mars-head {
+.sun-loader-symbol-circle {
     fill: none;
     stroke: var(--sun-loader-stroke-color, #ffffff);
     stroke-width: var(--sun-loader-stroke-width, 2.2);
@@ -3164,9 +3163,14 @@ main {
     stroke-linejoin: round;
 }
 
-.sun-loader-mars-group {
+.sun-loader-symbol-dot {
+    fill: var(--sun-loader-stroke-color, #ffffff);
+    stroke: none;
+}
+
+.sun-loader-symbol-group {
     transform-origin: 50px 50px;
-    transform: scale(var(--sun-loader-mars-scale, 1));
+    transform: scale(var(--sun-loader-symbol-scale, 1));
 }
 
 @keyframes sun-loader-pulse {
