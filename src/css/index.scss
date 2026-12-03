@@ -1,8 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 18e
-// Last Updated: 2026-11-19 04:46 pm
+// Version: 19c
+// Last Updated: 2026-12-02 07:29 pm
 // Changelog:
+// - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (.sun-sizzle-loader) driven by --sun-loader-* JCV variables.
 // - 2026-11-19 04:46 pm: Replaced .daily-bar-shadow-clip / .daily-bar-shadow mix-blend-mode:multiply child layers with direct CSS background-image gradients on .hiItem and .loItem::after to prevent iOS Safari GPU layer eviction on 8-day forecast images.
 // - 2026-11-19 03:30 pm: Raised .daily-bar-shadow-clip z-index to 3 (above .loItem::after at z-index 2) so vertical directional shadows appear on lower temp bars too.
 // - 2026-11-19 03:08 pm: Added .temp-glyph-fill gradient text-clip protection so iPhone dark-mode extensions never invert brown temp text to blonde.
@@ -3109,6 +3110,72 @@ main {
     z-index: 2;
     opacity: 0;
     transition: opacity var(--sun-sizzle-crossfade-duration, var(--sun-animation-crossfade-duration, 70ms)) ease-in-out;
+}
+
+// Pulsating Circle + Linear Mars Symbol (♂) shown while live sizzling sun movie is created (JCV)
+.sun-sizzle-loader {
+    position: absolute;
+    top: calc(
+        var(--sun-image-container-margin-top, 0vw) +
+        (var(--sun-image-width, 34vw) / 2) -
+        var(--sun-loader-offset-up-y, 0vw) +
+        var(--sun-loader-offset-down-y, 0vw)
+    );
+    left: calc(
+        50% -
+        var(--sun-loader-offset-left-x, 0vw) +
+        var(--sun-loader-offset-right-x, 0vw)
+    );
+    width: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
+    height: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
+    transform: translate(-50%, -50%);
+    -webkit-transform: translate(-50%, -50%);
+    z-index: 6;
+    pointer-events: none;
+    opacity: var(--sun-loader-opacity, 0.20);
+    transition: opacity 0.45s ease;
+
+    &.is-hidden {
+        opacity: 0;
+
+        .sun-sizzle-loader-svg {
+            animation: none;
+        }
+    }
+}
+
+.sun-sizzle-loader-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    animation: sun-loader-pulse var(--sun-loader-pulse-duration, 1.8s) ease-in-out infinite;
+    will-change: opacity;
+}
+
+.sun-loader-ring,
+.sun-loader-mars-circle,
+.sun-loader-mars-shaft,
+.sun-loader-mars-head {
+    fill: none;
+    stroke: var(--sun-loader-stroke-color, #ffffff);
+    stroke-width: var(--sun-loader-stroke-width, 2.2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sun-loader-mars-group {
+    transform-origin: 50px 50px;
+    transform: scale(var(--sun-loader-mars-scale, 1));
+}
+
+@keyframes sun-loader-pulse {
+    0%, 100% {
+        opacity: var(--sun-loader-pulse-min-opacity, 0.25);
+    }
+    50% {
+        opacity: var(--sun-loader-pulse-max-opacity, 1);
+    }
 }
 
 .sun-label {

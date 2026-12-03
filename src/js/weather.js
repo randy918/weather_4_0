@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
 // Version: 19c
-// Last Updated: 2026-12-02 07:02 pm
+// Last Updated: 2026-12-02 07:29 pm
 // Changelog:
+// - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (JCV) during live sizzling sun movie creation, eliminating broken-image '?' boxes and flicker.
 // - 2026-12-02 06:54 pm: Added fetchWithTimeout guards, parallelized NWS/RainViewer/OneCall fetches, isolated updateFields in try/catch, and added automatic startup retry so iPhone never stalls on blank UI.
 // - 2026-11-19 04:46 pm: Replaced 8-day bar child mix-blend-mode:multiply DOM nodes with direct CSS background-image gradients on .hiItem and .loItem::after, and prevented redundant geolocation re-fetch on iPhone when coordinates are unchanged.
 // - 2026-11-19 04:28 pm: Fixed iPhone 8-day side-scrolling forecast images by assigning backgroundImage synchronously before DOM append and retaining preload references against iOS Safari GC.
@@ -9360,6 +9361,37 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_SIZZLE_CROSSFADE_MS_MOBILE = 50;          // EDITABLE Mobile: Cross-fade transition in ms between sizzle frames
   const SUN_SIZZLE_AUTO_REFRESH_MS = 3 * 60 * 1000;   // EDITABLE: Auto-fetch fresh SUVI frames every 3 minutes
 
+  // =========================================================================
+  // --- Sun Sizzle Loading Placeholder (Pulsating Circle + Mars Symbol) (JCV) ---
+  // Displayed while the live NOAA SUVI sizzling sun movie is being fetched & preloaded.
+  // Matches the standard page dial stroke opacity & thickness, with a linear Mars (♂) symbol inside.
+  // =========================================================================
+  const SUN_LOADER_ENABLED = true;                          // EDITABLE: Show pulsating circle + Mars symbol while sun movie is created
+  const SUN_LOADER_SIZE_DESKTOP = 'auto';                   // EDITABLE Desktop: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '30vw')
+  const SUN_LOADER_SIZE_MOBILE = 'auto';                    // EDITABLE Mobile: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '32vw')
+  const SUN_LOADER_STROKE_WIDTH_DESKTOP = 2.2;              // EDITABLE Desktop: Circle & Mars symbol stroke thickness (SVG viewBox units; 2.2 matches standard dials)
+  const SUN_LOADER_STROKE_WIDTH_MOBILE = 2.2;               // EDITABLE Mobile: Circle & Mars symbol stroke thickness (SVG viewBox units)
+  const SUN_LOADER_STROKE_COLOR_DESKTOP = '#ffffff';        // EDITABLE Desktop: Stroke color of circle & Mars symbol
+  const SUN_LOADER_STROKE_COLOR_MOBILE = '#ffffff';         // EDITABLE Mobile: Stroke color of circle & Mars symbol
+  const SUN_LOADER_OPACITY_DESKTOP = 0.20;                  // EDITABLE Desktop: Base opacity ("o") matching standard page circles (0.20)
+  const SUN_LOADER_OPACITY_MOBILE = 0.20;                   // EDITABLE Mobile: Base opacity ("o") matching standard page circles (0.20)
+  const SUN_LOADER_OFFSET_UP_Y_DESKTOP = '0vw';             // EDITABLE Desktop: Shift UP (N) in vw (positive moves UP)
+  const SUN_LOADER_OFFSET_UP_Y_MOBILE = '0vw';              // EDITABLE Mobile: Shift UP (N) in vw (positive moves UP)
+  const SUN_LOADER_OFFSET_DOWN_Y_DESKTOP = '0vw';           // EDITABLE Desktop: Shift DOWN (S) in vw (positive moves DOWN)
+  const SUN_LOADER_OFFSET_DOWN_Y_MOBILE = '0vw';            // EDITABLE Mobile: Shift DOWN (S) in vw (positive moves DOWN)
+  const SUN_LOADER_OFFSET_LEFT_X_DESKTOP = '0vw';           // EDITABLE Desktop: Shift LEFT (W) in vw (positive moves LEFT)
+  const SUN_LOADER_OFFSET_LEFT_X_MOBILE = '0vw';            // EDITABLE Mobile: Shift LEFT (W) in vw (positive moves LEFT)
+  const SUN_LOADER_OFFSET_RIGHT_X_DESKTOP = '0vw';          // EDITABLE Desktop: Shift RIGHT (E) in vw (positive moves RIGHT)
+  const SUN_LOADER_OFFSET_RIGHT_X_MOBILE = '0vw';           // EDITABLE Mobile: Shift RIGHT (E) in vw (positive moves RIGHT)
+  const SUN_LOADER_MARS_SCALE_DESKTOP = 1.0;                // EDITABLE Desktop: Mars (♂) symbol scale inside circle (1.0 = balanced default)
+  const SUN_LOADER_MARS_SCALE_MOBILE = 1.0;                 // EDITABLE Mobile: Mars (♂) symbol scale inside circle
+  const SUN_LOADER_PULSE_DURATION_DESKTOP = '1.8s';         // EDITABLE Desktop: Pulsating cycle duration
+  const SUN_LOADER_PULSE_DURATION_MOBILE = '1.8s';          // EDITABLE Mobile: Pulsating cycle duration
+  const SUN_LOADER_PULSE_MIN_OPACITY = 0.25;                // EDITABLE: Lowest pulse opacity multiplier (fraction of base opacity)
+  const SUN_LOADER_PULSE_MAX_OPACITY = 1.0;                 // EDITABLE: Peak pulse opacity multiplier (fraction of base opacity)
+  const SUN_LOADER_MIN_READY_FRAMES_DESKTOP = 8;            // EDITABLE Desktop: Valid frames preloaded before revealing sizzling sun
+  const SUN_LOADER_MIN_READY_FRAMES_MOBILE = 6;             // EDITABLE Mobile: Valid frames preloaded before revealing sizzling sun
+
   // Seed list of latest stepped real-time NOAA SUVI Fe195 frames (~4m cadence spanning ~2.5 hrs for vivid flare sizzling)
   const SUN_SIZZLE_FRAMES_SEED = [
     'https://cdn.star.nesdis.noaa.gov/GOES19/SUVI/FD/Fe195/20262572148075_GOES19-SUVI-Fe195-600x600.jpg',
@@ -11190,6 +11222,34 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     document.documentElement.style.setProperty('--sun-image-inner-scale-desktop', sunInnerDesktop);
     document.documentElement.style.setProperty('--sun-image-inner-scale-mobile', sunInnerMobile);
     document.documentElement.style.setProperty('--sun-image-inner-scale', sunInnerActive);
+
+    // Sun Sizzle Loading Placeholder Variables (Pulsating Circle + Mars Symbol) (JCV)
+    const isSunLoaderSizeAutoDesktop = isAutoCelestialDimension(SUN_LOADER_SIZE_DESKTOP);
+    const isSunLoaderSizeAutoMobile = isAutoCelestialDimension(SUN_LOADER_SIZE_MOBILE);
+    const sunLoaderSizeDesktop = isSunLoaderSizeAutoDesktop
+      ? 'calc(var(--sun-image-width-desktop) * 0.94)'
+      : formatCelestialDimension(SUN_LOADER_SIZE_DESKTOP);
+    const sunLoaderSizeMobile = isSunLoaderSizeAutoMobile
+      ? 'calc(var(--sun-image-width-mobile) * 0.94)'
+      : formatCelestialDimension(SUN_LOADER_SIZE_MOBILE);
+    const sunLoaderSizeActive = (isMobile ? isSunLoaderSizeAutoMobile : isSunLoaderSizeAutoDesktop)
+      ? 'calc(var(--sun-image-width) * 0.94)'
+      : (isMobile ? sunLoaderSizeMobile : sunLoaderSizeDesktop);
+
+    document.documentElement.style.setProperty('--sun-loader-size-desktop', sunLoaderSizeDesktop);
+    document.documentElement.style.setProperty('--sun-loader-size-mobile', sunLoaderSizeMobile);
+    document.documentElement.style.setProperty('--sun-loader-size', sunLoaderSizeActive);
+    document.documentElement.style.setProperty('--sun-loader-stroke-width', String(isMobile ? SUN_LOADER_STROKE_WIDTH_MOBILE : SUN_LOADER_STROKE_WIDTH_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-stroke-color', isMobile ? SUN_LOADER_STROKE_COLOR_MOBILE : SUN_LOADER_STROKE_COLOR_DESKTOP);
+    document.documentElement.style.setProperty('--sun-loader-opacity', String(isMobile ? SUN_LOADER_OPACITY_MOBILE : SUN_LOADER_OPACITY_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-offset-up-y', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_UP_Y_MOBILE : SUN_LOADER_OFFSET_UP_Y_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-offset-down-y', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_DOWN_Y_MOBILE : SUN_LOADER_OFFSET_DOWN_Y_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-offset-left-x', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_LEFT_X_MOBILE : SUN_LOADER_OFFSET_LEFT_X_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-offset-right-x', formatCelestialDimension(isMobile ? SUN_LOADER_OFFSET_RIGHT_X_MOBILE : SUN_LOADER_OFFSET_RIGHT_X_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-mars-scale', String(isMobile ? SUN_LOADER_MARS_SCALE_MOBILE : SUN_LOADER_MARS_SCALE_DESKTOP));
+    document.documentElement.style.setProperty('--sun-loader-pulse-duration', isMobile ? SUN_LOADER_PULSE_DURATION_MOBILE : SUN_LOADER_PULSE_DURATION_DESKTOP);
+    document.documentElement.style.setProperty('--sun-loader-pulse-min-opacity', String(SUN_LOADER_PULSE_MIN_OPACITY));
+    document.documentElement.style.setProperty('--sun-loader-pulse-max-opacity', String(SUN_LOADER_PULSE_MAX_OPACITY));
 
     // Earth Inner Scale
     const isEarthInnerAutoDesktop = isAutoCelestialDimension(EARTH_IMAGE_INNER_SCALE_DESKTOP);
@@ -20246,7 +20306,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (document.getElementById('sun-image-container')) return;
 
     // Helper to build a styled circular sun element with dual buffer
-    function buildSunCircle(containerId, imgId, initialUrl, altText) {
+    function buildSunCircle(containerId, imgId, initialUrl, altText, deferInitialImage = false) {
       const c = document.createElement('div');
       c.id = containerId;
       c.className = 'sun-image-container';
@@ -20273,7 +20333,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const im = document.createElement('img');
       im.id = imgId;
       im.className = 'sun-image sun-image-layer-a';
-      im.src = initialUrl;
+      if (!deferInitialImage && initialUrl) im.src = initialUrl;
       im.alt = altText;
       im.style.width = 'var(--sun-image-inner-scale, 36.7vw)';
       im.style.height = 'var(--sun-image-inner-scale, 36.7vw)';
@@ -20291,13 +20351,14 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       im.style.display = 'block';
       im.style.mixBlendMode = 'var(--sun-image-blend-mode, lighten)';
       im.style.zIndex = '1';
-      im.style.opacity = '1';
+      im.style.opacity = deferInitialImage ? '0' : '1';
+      if (deferInitialImage) im.style.visibility = 'hidden';
       im.style.transition = `opacity var(${durVar}) ease-in-out`;
 
       const imB = document.createElement('img');
       imB.id = imgId + '-b';
       imB.className = 'sun-image sun-image-layer-b';
-      imB.src = initialUrl;
+      if (!deferInitialImage && initialUrl) imB.src = initialUrl;
       imB.alt = altText + ' Buffer';
       imB.style.width = 'var(--sun-image-inner-scale, 36.7vw)';
       imB.style.height = 'var(--sun-image-inner-scale, 36.7vw)';
@@ -20316,12 +20377,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       imB.style.mixBlendMode = 'var(--sun-image-blend-mode, lighten)';
       imB.style.zIndex = '2';
       imB.style.opacity = '0';
+      if (deferInitialImage) imB.style.visibility = 'hidden';
       imB.style.transition = `opacity var(${durVar}) ease-in-out`;
 
       const imRot = document.createElement('img');
       imRot.id = imgId + '-rot';
       imRot.className = 'sun-image sun-image-layer-rot';
-      imRot.src = initialUrl;
+      if (!deferInitialImage && initialUrl) imRot.src = initialUrl;
       imRot.alt = altText + ' Rotation';
       imRot.style.width = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRot.style.height = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
@@ -20344,7 +20406,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       const imRotB = document.createElement('img');
       imRotB.id = imgId + '-rot-b';
       imRotB.className = 'sun-image sun-image-layer-rot-b';
-      imRotB.src = initialUrl;
+      if (!deferInitialImage && initialUrl) imRotB.src = initialUrl;
       imRotB.alt = altText + ' Rotation Buffer';
       imRotB.style.width = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRotB.style.height = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
@@ -20540,13 +20602,35 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
 
     // Left Circle: Sun Live (GOES-19 SUVI Fe195 Å)
+    const useSunLoader = SUN_SIZZLE_ENABLED && SUN_LOADER_ENABLED;
     const leftSun = buildSunCircle(
       'sun-image-container',
       'sun-image',
       SUN_IMAGE_URL,
-      'Live Sunspot & Coronal 27-Day Rotation Animation from GOES-19 SUVI Fe195'
+      'Live Sunspot & Coronal 27-Day Rotation Animation from GOES-19 SUVI Fe195',
+      useSunLoader
     );
     const leftCol = buildCelestialColumn('sun-col-left', leftSun, SUN_LABEL_LEFT_TEXT, 'sun-label-left');
+
+    // Pulsating Circle + Linear Mars Symbol (♂) shown while sizzling sun movie is created
+    let sunLoaderEl = null;
+    if (useSunLoader) {
+      sunLoaderEl = document.createElement('div');
+      sunLoaderEl.id = 'sun-sizzle-loader';
+      sunLoaderEl.className = 'sun-sizzle-loader';
+      sunLoaderEl.setAttribute('aria-label', 'Loading live sun movie');
+      sunLoaderEl.innerHTML = `
+        <svg class="sun-sizzle-loader-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="sun-loader-ring" cx="50" cy="50" r="46" />
+          <g class="sun-loader-mars-group">
+            <circle class="sun-loader-mars-circle" cx="44" cy="56" r="14" />
+            <line class="sun-loader-mars-shaft" x1="53.9" y1="46.1" x2="70" y2="30" />
+            <polyline class="sun-loader-mars-head" points="57,30 70,30 70,43" />
+          </g>
+        </svg>
+      `;
+      leftCol.appendChild(sunLoaderEl);
+    }
     const existingSdo = document.getElementById('sdo-hmi-container');
     if (existingSdo) existingSdo.remove();
 
@@ -20958,6 +21042,28 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       let sizzleDirection = 1; // 1 = forward, -1 = backward
       let sizzleActiveLayer = 'a'; // 'a' or 'b' for dual-buffer smooth cross-dissolve
       let currentSizzleUrls = [...SUN_SIZZLE_FRAMES_SEED];
+      let hasRevealedSizzleSun = !useSunLoader;
+      let activeSizzleBatchId = 0;
+
+      function revealSizzleSun(firstSrc, secondSrc) {
+        hasRevealedSizzleSun = true;
+        if (leftSun && leftSun.img && firstSrc) {
+          leftSun.img.src = firstSrc;
+          leftSun.img.style.visibility = 'visible';
+          leftSun.img.style.zIndex = '1';
+          leftSun.img.style.transitionDuration = '450ms';
+          leftSun.img.style.opacity = '1';
+        }
+        if (leftSun && leftSun.imgB && secondSrc) {
+          leftSun.imgB.src = secondSrc;
+          leftSun.imgB.style.visibility = 'visible';
+          leftSun.imgB.style.zIndex = '2';
+          leftSun.imgB.style.opacity = '0';
+        }
+        if (sunLoaderEl) {
+          sunLoaderEl.classList.add('is-hidden');
+        }
+      }
 
       function getNextSizzleStep(curIdx, curDir, total) {
         if (total <= 1) return { idx: 0, dir: 1, isEnd: true };
@@ -20996,9 +21102,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const totalFrames = preloadedSizzleImages.length;
         if (totalFrames <= 1) return;
 
+        sizzleIndex = Math.max(0, Math.min(totalFrames - 1, sizzleIndex));
         const step = getNextSizzleStep(sizzleIndex, sizzleDirection, totalFrames);
         const nextImg = preloadedSizzleImages[step.idx];
-        if (!nextImg || (!nextImg.complete && nextImg.naturalWidth === 0)) {
+        if (!nextImg || !nextImg.complete || nextImg.naturalWidth === 0) {
           sunSizzleTimeoutId = setTimeout(runSunSizzleStep, 40);
           return;
         }
@@ -21124,7 +21231,9 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           return u;
         });
 
-        if (isInitial || preloadedSizzleImages.length === 0) {
+        const batchId = ++activeSizzleBatchId;
+
+        if (!useSunLoader && (isInitial || preloadedSizzleImages.length === 0)) {
           preloadedSizzleImages = selectedUrls.map(u => {
             const imgObj = new Image();
             imgObj.src = u;
@@ -21136,28 +21245,76 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
           if (leftSun && leftSun.img && preloadedSizzleImages[0]) {
             leftSun.img.src = preloadedSizzleImages[0].src;
+            leftSun.img.style.visibility = 'visible';
             leftSun.img.style.zIndex = '1';
             leftSun.img.style.opacity = '1';
           }
           if (leftSun && leftSun.imgB && preloadedSizzleImages.length > 1) {
             leftSun.imgB.src = preloadedSizzleImages[1].src;
+            leftSun.imgB.style.visibility = 'visible';
             leftSun.imgB.style.zIndex = '2';
             leftSun.imgB.style.opacity = '0';
           }
 
           if (!sunSizzleTimeoutId && !isSunRotating && preloadedSizzleImages.length > 1) {
-            const isMobile = window.innerWidth <= 767;
             const fps = isMobile ? SUN_SIZZLE_FPS_MOBILE : SUN_SIZZLE_FPS_DESKTOP;
             const initDelay = Math.max(30, Math.round(1000 / Math.max(1, fps)));
             sunSizzleTimeoutId = setTimeout(runSunSizzleStep, initDelay);
           }
         } else {
-          // Seamless hot-swap: Preload new batch in background so running loop never stutters
-          let loaded = 0;
-          const newImages = selectedUrls.map(u => {
+          // Verified throttled preloading: only valid loaded frames (naturalWidth > 0) enter playback
+          // so Safari never displays broken-image '?' squares or flickers while building the movie.
+          let validLoaded = 0;
+          let settled = 0;
+          let batchActivated = false;
+          const minReady = isMobile ? SUN_LOADER_MIN_READY_FRAMES_MOBILE : SUN_LOADER_MIN_READY_FRAMES_DESKTOP;
+          const readyTarget = !hasRevealedSizzleSun
+            ? Math.min(Math.max(2, minReady), selectedUrls.length)
+            : Math.min(3, selectedUrls.length);
+
+          const syncValidBatch = () => {
+            if (batchId !== activeSizzleBatchId) return;
+            const validImages = newImages.filter(im => im.complete && im.naturalWidth > 0);
+            if (!batchActivated) {
+              if (validImages.length >= readyTarget || (settled >= selectedUrls.length && validImages.length >= 1)) {
+                batchActivated = true;
+                preloadedSizzleImages = validImages;
+                if (!hasRevealedSizzleSun) {
+                  sizzleIndex = 0;
+                  sizzleDirection = 1;
+                  sizzleActiveLayer = 'a';
+                  revealSizzleSun(validImages[0].src, validImages[1] ? validImages[1].src : validImages[0].src);
+                  if (!sunSizzleTimeoutId && !isSunRotating && preloadedSizzleImages.length > 1) {
+                    const fps = isMobile ? SUN_SIZZLE_FPS_MOBILE : SUN_SIZZLE_FPS_DESKTOP;
+                    const initDelay = Math.max(30, Math.round(1000 / Math.max(1, fps)));
+                    sunSizzleTimeoutId = setTimeout(runSunSizzleStep, initDelay);
+                  }
+                } else {
+                  sizzleIndex = Math.max(0, Math.min(preloadedSizzleImages.length - 1, sizzleIndex));
+                }
+              }
+            } else if (validImages.length > 0) {
+              preloadedSizzleImages = validImages;
+              sizzleIndex = Math.max(0, Math.min(preloadedSizzleImages.length - 1, sizzleIndex));
+              if (!sunSizzleTimeoutId && !isSunRotating && preloadedSizzleImages.length > 1) {
+                const fps = isMobile ? SUN_SIZZLE_FPS_MOBILE : SUN_SIZZLE_FPS_DESKTOP;
+                const initDelay = Math.max(30, Math.round(1000 / Math.max(1, fps)));
+                sunSizzleTimeoutId = setTimeout(runSunSizzleStep, initDelay);
+              }
+            }
+          };
+
+          const newImages = selectedUrls.map(() => {
             const imgObj = new Image();
-            imgObj.onload = () => { loaded++; };
-            imgObj.onerror = () => { loaded++; };
+            imgObj.onload = () => {
+              if (imgObj.naturalWidth > 0) validLoaded++;
+              settled++;
+              syncValidBatch();
+            };
+            imgObj.onerror = () => {
+              settled++;
+              syncValidBatch();
+            };
             // DO NOT immediately assign .src here, as 144 concurrent requests will make iOS Safari abort them.
             return imgObj;
           });
@@ -21165,7 +21322,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           // Throttle image loading to prevent iOS Safari from silently aborting massive concurrent requests
           let loadIdx = 0;
           function loadNextBatch() {
-            let batchSize = isMobile ? 4 : 10;
+            if (batchId !== activeSizzleBatchId) return;
+            const batchSize = isMobile ? 4 : 10;
             for (let b = 0; b < batchSize && loadIdx < selectedUrls.length; b++, loadIdx++) {
               newImages[loadIdx].src = selectedUrls[loadIdx];
             }
@@ -21174,22 +21332,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             }
           }
           loadNextBatch();
-
-          const swapWhenReady = () => {
-            // Mobile browsers (like Safari) strictly throttle concurrent background image loading.
-            // We now hot-swap as soon as at least 3 frames are ready.
-            if (loaded >= Math.min(3, selectedUrls.length)) {
-              preloadedSizzleImages = newImages;
-              sizzleIndex = Math.max(0, Math.min(preloadedSizzleImages.length - 1, sizzleIndex));
-            } else {
-              setTimeout(swapWhenReady, 250);
-            }
-          };
-          swapWhenReady();
         }
       }
 
-      if (SUN_SIZZLE_ENABLED && Array.isArray(currentSizzleUrls) && currentSizzleUrls.length > 0) {
+      if (!useSunLoader && SUN_SIZZLE_ENABLED && Array.isArray(currentSizzleUrls) && currentSizzleUrls.length > 0) {
         setupSizzleFrames(currentSizzleUrls, true);
       }
 
@@ -21219,12 +21365,27 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
             setupSizzleFrames(currentSizzleUrls, false);
             return;
           }
+          throw new Error('SUVI frame list returned fewer than 2 frames');
         } catch (err) {
           console.warn('Auto-refresh of SUVI frames skipped (using active frames):', err);
+          // Graceful fallback if initial live fetch fails: verify latest.jpg before revealing
+          if (!hasRevealedSizzleSun && SUN_IMAGE_URL) {
+            const fallbackImg = new Image();
+            fallbackImg.onload = () => {
+              if (!hasRevealedSizzleSun && fallbackImg.naturalWidth > 0) {
+                revealSizzleSun(fallbackImg.src, fallbackImg.src);
+              }
+            };
+            fallbackImg.src = SUN_IMAGE_URL;
+          }
         }
       }
 
-      setTimeout(refreshLiveSizzleFrames, 2500);
+      if (useSunLoader) {
+        refreshLiveSizzleFrames();
+      } else {
+        setTimeout(refreshLiveSizzleFrames, 2500);
+      }
       setInterval(refreshLiveSizzleFrames, SUN_SIZZLE_AUTO_REFRESH_MS);
     }
 
