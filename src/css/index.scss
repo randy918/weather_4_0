@@ -1,7 +1,7 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 19c
-// Last Updated: 2026-12-02 07:29 pm
+// Version: 20c
+// Last Updated: 2026-12-03 01:06 pm
 // Changelog:
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (.sun-sizzle-loader) driven by --sun-loader-* JCV variables.
 // - 2026-11-19 04:46 pm: Replaced .daily-bar-shadow-clip / .daily-bar-shadow mix-blend-mode:multiply child layers with direct CSS background-image gradients on .hiItem and .loItem::after to prevent iOS Safari GPU layer eviction on 8-day forecast images.

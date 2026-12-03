@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 19c
-// Last Updated: 2026-12-02 07:29 pm
+// Version: 20c
+// Last Updated: 2026-12-03 02:07 pm
 // Changelog:
+// - 2026-12-03 02:04 pm: Rejected stale GoDaddy Sub-API proxy responses (STALE_FALLBACK or >15m old) with automatic direct OpenWeather fallback, and filtered past hours out of updateRainBanner so expired hourly rain boxes never linger.
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (JCV) during live sizzling sun movie creation, eliminating broken-image '?' boxes and flicker.
 // - 2026-12-02 06:54 pm: Added fetchWithTimeout guards, parallelized NWS/RainViewer/OneCall fetches, isolated updateFields in try/catch, and added automatic startup retry so iPhone never stalls on blank UI.
 // - 2026-11-19 04:46 pm: Replaced 8-day bar child mix-blend-mode:multiply DOM nodes with direct CSS background-image gradients on .hiItem and .loItem::after, and prevented redundant geolocation re-fetch on iPhone when coordinates are unchanged.
@@ -3471,6 +3472,7 @@ import weatherConditions from '../data/weather-conditions.json';
   ];
 
   const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
+  const PROXY_MAX_STALE_SECONDS = 900; // EDITABLE: Max acceptable GoDaddy Sub-API cache age (15 min) before falling back to direct OpenWeather
 
   function getProxyUrl() {
     return `${ONECALL_PROXY_URL}?lat=${LAT}&lon=${LON}&units=imperial`;
@@ -7567,16 +7569,18 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     let container = document.getElementById(containerId);
     if (!container) return; // Should always exist after init
     
-    // Get current hour and next 7 hours (8 cells total)
-    const hourlyData = data.hourly || [];
+    // Get current hour and next 7 hours (8 cells total), filtering out any past hours
+    const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
+    const hourlyData = (data.hourly || []).filter(h => (h.dt || 0) >= currentHourStartSec);
     const rainHours = hourlyData.slice(0, 8).map((hour, index) => {
       const pop = (typeof hour.pop === 'number') ? hour.pop : 0;
       const percent = Math.round(pop * 100);
       const dt = hour.dt || 0;
+      const isCurrentHour = Math.abs(dt - currentHourStartSec) < 3600;
       let rainMm = (hour.rain && typeof hour.rain === 'object' && hour.rain['1h']) ? hour.rain['1h'] : (typeof hour.rain === 'number' ? hour.rain : 0);
       let rainInches = (rainMm / 25.4);
       let rainDisplay = rainInches >= MIN_RAIN_DISPLAY_THRESHOLD ? rainInches.toFixed(2).replace(/^0+/, '') + '"' : '0"';
-      return { percent, dt, index, rainDisplay };
+      return { percent, dt, index, isCurrentHour, rainDisplay };
     });
     
     // Check if there's any measurable rain to show that meets our threshold
@@ -7675,7 +7679,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     
     // Format hour text
     let hourText = '';
-    if (index === 0) {
+    if (hour.isCurrentHour) {
       hourText = 'Now';
     } else {
       const date = new Date(hour.dt * 1000);
@@ -13095,8 +13099,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '19c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-12-02';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '20c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-12-03';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -25237,19 +25241,38 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
       // Try shared GoDaddy Sub-API cache first (5-min buffer shared with MSD), with automatic direct fallback
       let data = null;
+      let staleProxyFallback = null;
       console.log(`Fetching weather for LAT: ${LAT}, LON: ${LON}`);
       try {
         const proxyRes = await fetchWithTimeout(getProxyUrl(), { cache: 'no-store' }, 6000);
         if (proxyRes.ok) {
           const proxyJson = await proxyRes.json();
           if (proxyJson && proxyJson.current) {
-            data = proxyJson;
-            if (proxyJson._proxy) {
-              const p = proxyJson._proxy;
-              console.log(
-                `☁️ Weather GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
-                `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+            const p = proxyJson._proxy;
+            const currentAgeSec = typeof proxyJson.current.dt === 'number'
+              ? Math.floor(Date.now() / 1000) - proxyJson.current.dt
+              : 0;
+            const proxyAgeSec = (p && typeof p.cache_age_seconds === 'number')
+              ? p.cache_age_seconds
+              : currentAgeSec;
+            const isProxyStale =
+              (p && p.cache_status === 'STALE_FALLBACK') ||
+              proxyAgeSec > PROXY_MAX_STALE_SECONDS ||
+              currentAgeSec > PROXY_MAX_STALE_SECONDS;
+
+            if (isProxyStale) {
+              staleProxyFallback = proxyJson;
+              console.warn(
+                `⚠️ GoDaddy Sub-API returned stale data (${p?.cache_status || 'STALE'}, age ${proxyAgeSec}s > ${PROXY_MAX_STALE_SECONDS}s) — falling back to direct OpenWeather.`
               );
+            } else {
+              data = proxyJson;
+              if (p) {
+                console.log(
+                  `☁️ Weather GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
+                  `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+                );
+              }
             }
           }
         }
@@ -25258,10 +25281,19 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
 
       if (!data) {
-        const url = getUrl();
-        const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-        data = await res.json();
+        try {
+          const url = getUrl();
+          const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
+          if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+          data = await res.json();
+        } catch (directErr) {
+          if (staleProxyFallback) {
+            console.warn('Direct OpenWeather fallback also failed; using stale GoDaddy Sub-API data as last resort:', directErr);
+            data = staleProxyFallback;
+          } else {
+            throw directErr;
+          }
+        }
       }
 
       await Promise.allSettled([radarStationPromise, rainViewerPromise]);
