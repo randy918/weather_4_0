@@ -1,8 +1,10 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 18d
-// Last Updated: 2026-11-19 04:28 pm
+// Version: 19c
+// Last Updated: 2026-12-02 07:02 pm
 // Changelog:
+// - 2026-12-02 06:54 pm: Added fetchWithTimeout guards, parallelized NWS/RainViewer/OneCall fetches, isolated updateFields in try/catch, and added automatic startup retry so iPhone never stalls on blank UI.
+// - 2026-11-19 04:46 pm: Replaced 8-day bar child mix-blend-mode:multiply DOM nodes with direct CSS background-image gradients on .hiItem and .loItem::after, and prevented redundant geolocation re-fetch on iPhone when coordinates are unchanged.
 // - 2026-11-19 04:28 pm: Fixed iPhone 8-day side-scrolling forecast images by assigning backgroundImage synchronously before DOM append and retaining preload references against iOS Safari GC.
 // - 2026-11-19 04:02 pm: Synced VERSION_NUMBER to 18c and restored DAILY_BAR_SHADOW_Z_INDEX (3), iPhone Orrery CSS data-URI mask, and .temp-glyph-fill.
 // - 2026-11-19 03:30 pm: Raised DAILY_BAR_SHADOW_Z_INDEX to 3 so 8-day directional vertical shadows render above .loItem::after on lower temp bars.
@@ -3466,6 +3468,12 @@ import weatherConditions from '../data/weather-conditions.json';
       placeholder: '--°lo'
     }
   ];
+
+  const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
+
+  function getProxyUrl() {
+    return `${ONECALL_PROXY_URL}?lat=${LAT}&lon=${LON}&units=imperial`;
+  }
 
   function getUrl() {
     // include daily so we can show next-10-days highs
@@ -13027,8 +13035,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '18d';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-11-19';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '19c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-12-02';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -22991,9 +22999,6 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       gradCell.style.setProperty(`${varPrefix}-mask-top`, `rgba(0, 0, 0, ${topA})`);
       gradCell.style.setProperty(`${varPrefix}-mask-mid`, `rgba(0, 0, 0, ${midA})`);
       gradCell.style.setProperty(`${varPrefix}-mask-bottom`, `rgba(0, 0, 0, ${botA})`);
-      const maskGrad = `linear-gradient(to bottom, rgba(0, 0, 0, ${topA}) 0%, rgba(0, 0, 0, ${midA}) 50%, rgba(0, 0, 0, ${botA}) 100%)`;
-      gradCell.style.webkitMaskImage = maskGrad;
-      gradCell.style.maskImage = maskGrad;
     }
   }
 
@@ -23455,69 +23460,69 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       return (d && d.temp && typeof d.temp.max === 'number') ? Math.round(d.temp.max) : null;
     });
 
-    const buildDailyChromaticShadowCss = (targetTempF, isLeft) => {
+    // Build pure CSS linear-gradient vertical directional shadows directly on .hiItem and .loItem::after
+    // (Zero extra child DOM elements, zero mix-blend-mode:multiply GPU buffers, zero bottom:-4vw overhang onto 8-day images)
+    const buildDailyChromaticGradientSide = (targetTempF, isLeftwardFromRightEdge, mobile) => {
       const targetColor = tempToColor(targetTempF) || 'gray';
       const hsl = parseHslString(targetColor);
-      const buildForMode = (mobile) => {
-        const offsetX = isLeft
-          ? (mobile ? DAILY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP)
-          : (mobile ? DAILY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP);
-        const offsetY = mobile ? DAILY_BAR_SHADOW_OFFSET_Y_MOBILE : DAILY_BAR_SHADOW_OFFSET_Y_DESKTOP;
-        const blur = mobile ? DAILY_BAR_SHADOW_BLUR_MOBILE : DAILY_BAR_SHADOW_BLUR_DESKTOP;
-        const spread = mobile ? DAILY_BAR_SHADOW_SPREAD_MOBILE : DAILY_BAR_SHADOW_SPREAD_DESKTOP;
-        const opacity = mobile ? DAILY_BAR_SHADOW_OPACITY_MOBILE : DAILY_BAR_SHADOW_OPACITY_DESKTOP;
-        const sat = mobile ? DAILY_BAR_SHADOW_SATURATION_MOBILE : DAILY_BAR_SHADOW_SATURATION_DESKTOP;
-        const lScale = mobile ? DAILY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE : DAILY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP;
-        const hShift = mobile ? DAILY_BAR_SHADOW_HUE_SHIFT_MOBILE : DAILY_BAR_SHADOW_HUE_SHIFT_DESKTOP;
+      const rawOffsetX = isLeftwardFromRightEdge
+        ? (mobile ? DAILY_BAR_SHADOW_OFFSET_X_LEFT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_LEFT_DESKTOP)
+        : (mobile ? DAILY_BAR_SHADOW_OFFSET_X_RIGHT_MOBILE : DAILY_BAR_SHADOW_OFFSET_X_RIGHT_DESKTOP);
+      const rawBlur = mobile ? DAILY_BAR_SHADOW_BLUR_MOBILE : DAILY_BAR_SHADOW_BLUR_DESKTOP;
+      const opacity = mobile ? DAILY_BAR_SHADOW_OPACITY_MOBILE : DAILY_BAR_SHADOW_OPACITY_DESKTOP;
+      const sat = mobile ? DAILY_BAR_SHADOW_SATURATION_MOBILE : DAILY_BAR_SHADOW_SATURATION_DESKTOP;
+      const lScale = mobile ? DAILY_BAR_SHADOW_LIGHTNESS_SCALE_MOBILE : DAILY_BAR_SHADOW_LIGHTNESS_SCALE_DESKTOP;
+      const hShift = mobile ? DAILY_BAR_SHADOW_HUE_SHIFT_MOBILE : DAILY_BAR_SHADOW_HUE_SHIFT_DESKTOP;
 
-        let shadowColorStr = `rgba(0, 0, 0, ${opacity})`;
+      const absOffsetVw = Math.abs(parseFloat(rawOffsetX)) || (mobile ? 1.5 : 1.3);
+      const blurVw = Math.abs(parseFloat(rawBlur)) || (mobile ? 1.8 : 1.5);
+      const totalWidthVw = absOffsetVw + (blurVw * 0.85);
+
+      const dir = isLeftwardFromRightEdge ? 'to left' : 'to right';
+      const makeColorAtAlpha = (a) => {
+        const clampedA = Math.max(0, Math.min(1, a)).toFixed(3);
         if (hsl) {
           const [h, , l] = hsl;
           const newH = (h + hShift + 360) % 360;
-          const newL = Math.max(12, Math.min(65, Math.round(l * lScale)));
-          shadowColorStr = `hsla(${newH}, ${sat}%, ${newL}%, ${opacity})`;
+          // Match the visual depth of mix-blend-mode:multiply over the bar's own color using standard alpha compositing
+          const darkL = Math.max(8, Math.min(48, Math.round(l * lScale * 0.52)));
+          return `hsla(${newH}, ${sat}%, ${darkL}%, ${clampedA})`;
         }
-        return `inset ${offsetX} ${offsetY} ${blur} ${spread} ${shadowColorStr}`;
+        return `rgba(0, 0, 0, ${clampedA})`;
       };
-      return {
-        desktop: buildForMode(false),
-        mobile: buildForMode(true)
-      };
+
+      const s1 = (totalWidthVw * 0.25).toFixed(2);
+      const s2 = (totalWidthVw * 0.50).toFixed(2);
+      const s3 = (totalWidthVw * 0.75).toFixed(2);
+      const s4 = totalWidthVw.toFixed(2);
+
+      return `linear-gradient(${dir}, ${makeColorAtAlpha(opacity * 0.88)} 0vw, ${makeColorAtAlpha(opacity * 0.72)} ${s1}vw, ${makeColorAtAlpha(opacity * 0.44)} ${s2}vw, ${makeColorAtAlpha(opacity * 0.14)} ${s3}vw, transparent ${s4}vw)`;
     };
 
     const applyDailyBarShadows = (barEl, barTempF, castLeftwardFromRightEdge, castRightwardFromLeftEdge) => {
       if (!barEl) return;
-      const barColor = tempToColor(barTempF) || '';
-      barEl.style.setProperty('--daily-bar-bg', barColor);
       const existingClips = barEl.querySelectorAll('.daily-bar-shadow-clip');
       existingClips.forEach(el => el.remove());
 
       if (!DAILY_BAR_SHADOW_ENABLED || (!castLeftwardFromRightEdge && !castRightwardFromLeftEdge)) {
+        barEl.style.setProperty('--daily-bar-shadow-bg-desktop', 'none');
+        barEl.style.setProperty('--daily-bar-shadow-bg-mobile', 'none');
         return;
       }
 
-      const clipEl = document.createElement('div');
-      clipEl.className = 'daily-bar-shadow-clip';
-
+      const desktopGrads = [];
+      const mobileGrads = [];
       if (castLeftwardFromRightEdge) {
-        const shadowLeftEl = document.createElement('div');
-        shadowLeftEl.className = 'daily-bar-shadow daily-bar-shadow-left';
-        const shadows = buildDailyChromaticShadowCss(barTempF, true);
-        shadowLeftEl.style.setProperty('--daily-bar-shadow-left-desktop', shadows.desktop);
-        shadowLeftEl.style.setProperty('--daily-bar-shadow-left-mobile', shadows.mobile);
-        clipEl.appendChild(shadowLeftEl);
+        desktopGrads.push(buildDailyChromaticGradientSide(barTempF, true, false));
+        mobileGrads.push(buildDailyChromaticGradientSide(barTempF, true, true));
       }
-
       if (castRightwardFromLeftEdge) {
-        const shadowRightEl = document.createElement('div');
-        shadowRightEl.className = 'daily-bar-shadow daily-bar-shadow-right';
-        const shadows = buildDailyChromaticShadowCss(barTempF, false);
-        shadowRightEl.style.setProperty('--daily-bar-shadow-right-desktop', shadows.desktop);
-        shadowRightEl.style.setProperty('--daily-bar-shadow-right-mobile', shadows.mobile);
-        clipEl.appendChild(shadowRightEl);
+        desktopGrads.push(buildDailyChromaticGradientSide(barTempF, false, false));
+        mobileGrads.push(buildDailyChromaticGradientSide(barTempF, false, true));
       }
 
-      barEl.appendChild(clipEl);
+      barEl.style.setProperty('--daily-bar-shadow-bg-desktop', desktopGrads.join(', '));
+      barEl.style.setProperty('--daily-bar-shadow-bg-mobile', mobileGrads.join(', '));
     };
 
     // The API returns today (index 0) + 7 days = 8 days total.
@@ -24510,10 +24515,24 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
   }
 
+  // Helper: fetch with an AbortController timeout so slow/stalled mobile requests fail fast and fall back
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+    if (typeof AbortController === 'undefined') {
+      return fetch(url, options);
+    }
+    const controller = new AbortController();
+    const timerId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timerId);
+    }
+  }
+
   // Fetch nearest NWS radar station ID based on coordinates from the NWS Points API
   async function updateRadarStation(lat, lon) {
     try {
-      const res = await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`);
+      const res = await fetchWithTimeout(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`, {}, 4000);
       if (!res.ok) throw new Error(`NWS API error: ${res.status}`);
       const data = await res.json();
       
@@ -25036,29 +25055,55 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         clearInterval(radarSweepIntervalId);
         radarSweepIntervalId = null;
       }
-      // Resolve the local NWS radar station ID dynamically for coordinates
-      await updateRadarStation(LAT, LON);
+      // Run NWS radar station lookup, RainViewer metadata, and OneCall weather fetch in parallel
+      // so a slow radar/NWS endpoint on mobile cellular never blocks the weather UI
+      const radarStationPromise = updateRadarStation(LAT, LON);
 
-      // Fetch RainViewer map data asynchronously
-      try {
-        console.log('Fetching RainViewer map data...');
-        const rvRes = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-        if (rvRes.ok) {
-          latestRainViewerData = await rvRes.json();
-          console.log('RainViewer map data fetched successfully.');
-        } else {
-          console.warn(`RainViewer API returned status: ${rvRes.status}`);
+      const rainViewerPromise = (async () => {
+        try {
+          console.log('Fetching RainViewer map data...');
+          const rvRes = await fetchWithTimeout('https://api.rainviewer.com/public/weather-maps.json', {}, 4000);
+          if (rvRes.ok) {
+            latestRainViewerData = await rvRes.json();
+            console.log('RainViewer map data fetched successfully.');
+          } else {
+            console.warn(`RainViewer API returned status: ${rvRes.status}`);
+          }
+        } catch (e) {
+          console.warn('Failed to fetch RainViewer map data:', e);
         }
-      } catch (e) {
-        console.warn('Failed to fetch RainViewer map data:', e);
+      })();
+
+      // Try shared GoDaddy Sub-API cache first (5-min buffer shared with MSD), with automatic direct fallback
+      let data = null;
+      console.log(`Fetching weather for LAT: ${LAT}, LON: ${LON}`);
+      try {
+        const proxyRes = await fetchWithTimeout(getProxyUrl(), { cache: 'no-store' }, 6000);
+        if (proxyRes.ok) {
+          const proxyJson = await proxyRes.json();
+          if (proxyJson && proxyJson.current) {
+            data = proxyJson;
+            if (proxyJson._proxy) {
+              const p = proxyJson._proxy;
+              console.log(
+                `☁️ Weather GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
+                `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+              );
+            }
+          }
+        }
+      } catch (proxyErr) {
+        console.warn('GoDaddy Sub-API unreachable, falling back to direct OpenWeather:', proxyErr);
       }
 
-      // We removed the double-fetch block! The OneCall API fetches what it needs directly.
-      const url = getUrl();
-      console.log(`Fetching weather for LAT: ${LAT}, LON: ${LON}`);
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      const data = await res.json();
+      if (!data) {
+        const url = getUrl();
+        const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        data = await res.json();
+      }
+
+      await Promise.allSettled([radarStationPromise, rainViewerPromise]);
 
       // Determine if radar mode should be active based on canvas check and/or OpenWeather data
       try {
@@ -25104,7 +25149,11 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         setTimeout(updateStarfieldMask, 200);
       }
       
-      updateFields(data);
+      try {
+        updateFields(data);
+      } catch (e) {
+        console.warn('Error updating fields:', e);
+      }
 
       // Fetch and display city name based on current LAT/LON
       updateCityDisplay(LAT, LON, data);
@@ -25222,6 +25271,16 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         setTimeout(() => { loader.style.setProperty('display', 'none', 'important'); }, 1500);
       }
       triggerOdometerStartupReveal();
+
+      // Automatic single retry on initial startup failure (e.g. transient mobile cellular hiccup)
+      if (!lastWeatherData && !window._weatherStartupRetryScheduled) {
+        window._weatherStartupRetryScheduled = true;
+        console.warn('Scheduling automatic weather startup retry in 3s...');
+        setTimeout(() => {
+          window._weatherStartupRetryScheduled = false;
+          getLocalWeather();
+        }, 3000);
+      }
     } finally {
       setLoading(false);
     }
@@ -25785,8 +25844,12 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           const lat = position.coords.latitude;
           const lon = position.coords.longitude; 
           console.log(`Geolocation success! Using Lat: ${lat}, Lon: ${lon}`);
+          const prevLat = LAT;
+          const prevLon = LON;
           Weather.setLatLon(lat, lon);
-          startAutoRefresh(); // Start refreshing with the new location
+          if (Math.abs(LAT - prevLat) > 0.0001 || Math.abs(LON - prevLon) > 0.0001) {
+            startAutoRefresh(); // Only re-fetch if coordinates actually changed (prevents redundant 0.5s DOM tear-down in Tulsa)
+          }
         },
         (error) => {
           // Error or permission denied. Already running with default location.

@@ -1,9 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 18d
-// Last Updated: 2026-11-19 04:28 pm
+// Version: 18e
+// Last Updated: 2026-11-19 04:46 pm
 // Changelog:
-// - 2026-11-19 04:28 pm: Hardened .forecast-images-container and .forecast-image-cell grid stretch, stacking order, and GPU layer compositing for iPhone Safari.
+// - 2026-11-19 04:46 pm: Replaced .daily-bar-shadow-clip / .daily-bar-shadow mix-blend-mode:multiply child layers with direct CSS background-image gradients on .hiItem and .loItem::after to prevent iOS Safari GPU layer eviction on 8-day forecast images.
 // - 2026-11-19 03:30 pm: Raised .daily-bar-shadow-clip z-index to 3 (above .loItem::after at z-index 2) so vertical directional shadows appear on lower temp bars too.
 // - 2026-11-19 03:08 pm: Added .temp-glyph-fill gradient text-clip protection so iPhone dark-mode extensions never invert brown temp text to blonde.
 // - 2026-11-19 02:40 pm: Added 10° color-change directional vertical shadows (.daily-bar-shadow-clip / .daily-bar-shadow) for 8-day forecast bars.
@@ -1012,56 +1012,17 @@ main {
             display: inline;
         }
     }
-
-    // Clipped inner fill + directional shadow container so vertical shadows never bleed into gaps between 8-day bars
-    .daily-bar-shadow-clip {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border-radius: inherit;
-        overflow: hidden;
-        pointer-events: none;
-        background-color: var(--daily-bar-bg, transparent);
-        z-index: var(--daily-bar-shadow-z-index, 3);
-    }
-
-    .daily-bar-shadow {
-        position: absolute;
-        top: -4vw;
-        bottom: -4vw;
-        left: 0;
-        right: 0;
-        background: transparent;
-        mix-blend-mode: var(--daily-bar-shadow-blend-mode, multiply);
-        pointer-events: none;
-
-        &.daily-bar-shadow-left {
-            box-shadow: var(--daily-bar-shadow-left-desktop, inset -1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
-
-            @media (max-width: 767px) {
-                box-shadow: var(--daily-bar-shadow-left-mobile, inset -1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
-            }
-        }
-
-        &.daily-bar-shadow-right {
-            box-shadow: var(--daily-bar-shadow-right-desktop, inset 1.3vw 0vw 1.5vw 0vw rgba(0, 0, 0, 0.50));
-
-            @media (max-width: 767px) {
-                box-shadow: var(--daily-bar-shadow-right-mobile, inset 1.5vw 0vw 1.8vw 0vw rgba(0, 0, 0, 0.50));
-            }
-        }
-    }
 }
 
 .hiItem {
     z-index: var(--hi-bar-z-index, 1);
     padding-top: var(--hi-bar-padding-top-desktop, 0.4vw);
     box-shadow: 0 0.4vw 1.2vw 0 rgba(0, 0, 0, 1);
+    background-image: var(--daily-bar-shadow-bg-desktop, none);
 
     @media (max-width: 767px) {
         padding-top: var(--hi-bar-padding-top-mobile, 0.4vw);
+        background-image: var(--daily-bar-shadow-bg-mobile, var(--daily-bar-shadow-bg-desktop, none));
     }
 }
 
@@ -1114,14 +1075,19 @@ main {
         right: 0;
         bottom: 0;
         background-color: var(--lo-item-bg, transparent);
+        background-image: var(--daily-bar-shadow-bg-desktop, none);
         border-radius: inherit;
         pointer-events: none;
         z-index: 2;
+
+        @media (max-width: 767px) {
+            background-image: var(--daily-bar-shadow-bg-mobile, var(--daily-bar-shadow-bg-desktop, none));
+        }
     }
 
     span {
         position: relative;
-        z-index: 10;
+        z-index: 3;
     }
 }
 
@@ -1140,13 +1106,14 @@ main {
 .forecast-gradients-container {
     grid-area: 1 / 1;
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(8, 1fr);
     grid-template-rows: var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8));
     gap: var(--forecast-cell-gap-desktop, 1vw);
     width: 100%;
     margin: 0 auto;
-    padding: 0;
-    align-items: stretch;
+    padding-top: 0;
+    margin-bottom: 0;
+    align-items: center;
 
     @media (max-width: 767px) {
         grid-template-rows: var(--forecast-image-height-mobile, var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8)));
@@ -1154,13 +1121,7 @@ main {
     }
 }
 
-.forecast-images-container {
-    position: relative;
-    z-index: 1;
-}
-
 .forecast-gradients-container {
-    position: relative;
     pointer-events: none;
     z-index: 5;
     opacity: var(--forecast-gradient-group-opacity-desktop, var(--forecast-gradient-group-opacity, 1));
@@ -1181,7 +1142,6 @@ main {
 .forecast-image-cell {
     width: 100%;
     height: 100%;
-    min-height: var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8));
     background-color: rgba(100, 100, 100, 0.3);
     background-size: auto 100%;
     background-repeat: repeat-x;
@@ -1190,12 +1150,9 @@ main {
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
     border-radius: var(--forecast-image-border-radius-desktop, 1vw);
 
     @media (max-width: 767px) {
-        min-height: var(--forecast-image-height-mobile, var(--forecast-image-height-desktop, calc((100vw - 7vw) / 8)));
         border-radius: var(--forecast-image-border-radius-mobile, var(--forecast-image-border-radius-desktop, 1vw));
     }
 }
