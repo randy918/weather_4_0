@@ -1,7 +1,7 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 20c
-// Last Updated: 2026-12-03 02:14 pm
+// Version: 20d
+// Last Updated: 2026-12-03 02:21 pm
 // Changelog:
 // - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside the Sun loading placeholder circle with a linear astronomical Sun symbol (☉) driven by SUN_LOADER_* JCVs.
 // - 2026-12-03 02:04 pm: Rejected stale GoDaddy Sub-API proxy responses (STALE_FALLBACK or >15m old) with automatic direct OpenWeather fallback, and filtered past hours out of updateRainBanner so expired hourly rain boxes never linger.
@@ -13114,7 +13114,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '20c';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '20d';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-12-03';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
