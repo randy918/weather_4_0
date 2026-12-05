@@ -1,8 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
 // Version: 20i
-// Last Updated: 2026-12-05 01:45 pm
+// Last Updated: 2026-12-05 02:10 pm
 // Changelog:
+// - 2026-12-05 02:10 pm: Updated .sun-sizzle-loader fallback width/height to 85% size centered in place.
 // - 2026-12-05 01:41 pm: Added z-index & pure lighten blend support on #sun-image-container and .celestial-clock-column for Sizzling Sun 150%/200% click-zoom & free drag.
 // - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside .sun-sizzle-loader with linear astronomical Sun symbol (☉) (.sun-loader-symbol-circle + .sun-loader-symbol-dot).
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (.sun-sizzle-loader) driven by --sun-loader-* JCV variables.
@@ -3131,8 +3132,8 @@ main {
         var(--sun-loader-offset-left-x, 0vw) +
         var(--sun-loader-offset-right-x, 0vw)
     );
-    width: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
-    height: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
+    width: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.799));
+    height: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.799));
     transform: translate(-50%, -50%) translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
     -webkit-transform: translate(-50%, -50%) translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
     z-index: calc(var(--sun-active-z-index, 500) + 1);

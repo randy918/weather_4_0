@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 20i
-// Last Updated: 2026-12-05 01:45 pm
+// Version: 20j
+// Last Updated: 2026-12-05 02:10 pm
 // Changelog:
+// - 2026-12-05 02:10 pm: Scaled pulsating Sun movie placeholder (.sun-sizzle-loader) to 85% size centered in place via SUN_LOADER_SIZE_SCALE_DESKTOP / _MOBILE (0.85).
 // - 2026-12-05 01:41 pm: Added Sizzling Sun 3-stage click zoom (100% -> 150% -> 200% -> reset) + free drag positioning with pure lighten blend mode above all sun gauges (plus SUN_ZOOM_Z_MODE = 'above' | 'under' JCV).
 // - 2026-12-05 10:40 am: Replaced watermarked unauthenticated CARTO dark_all Doppler basemap tiles ("API KEY REQUIRED") with keyless Esri World Dark Gray Reference + Base tiles (plus optional RADAR_CARTO_API_KEY & RADAR_MAP_BG_* JCVs).
 // - 2026-12-03 03:38 pm: Fixed iPhone blank weather startup (where only Orrery, 5 clocks, and up-arrow showed) via same-origin proxy URL, 15s cellular-safe proxy timeout, localStorage last-good payload fallback, isolated pre-render try/catch guards, and guaranteed Sun/Earth/Solar-Gauge rendering.
@@ -9496,8 +9497,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // Matches the standard page dial stroke opacity & thickness, with a linear astronomical Sun (☉) symbol inside.
   // =========================================================================
   const SUN_LOADER_ENABLED = true;                          // EDITABLE: Show pulsating circle + astronomical Sun symbol (☉) while sun movie is created
-  const SUN_LOADER_SIZE_DESKTOP = 'auto';                   // EDITABLE Desktop: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '30vw')
-  const SUN_LOADER_SIZE_MOBILE = 'auto';                    // EDITABLE Mobile: 'auto' (scales with Sun sphere * 0.94) or direct vw (e.g. '32vw')
+  const SUN_LOADER_SIZE_DESKTOP = 'auto';                   // EDITABLE Desktop: 'auto' (scales via SUN_LOADER_SIZE_SCALE_DESKTOP below) or direct vw (e.g. '25vw')
+  const SUN_LOADER_SIZE_MOBILE = 'auto';                    // EDITABLE Mobile: 'auto' (scales via SUN_LOADER_SIZE_SCALE_MOBILE below) or direct vw (e.g. '27vw')
+  const SUN_LOADER_SIZE_SCALE_DESKTOP = 0.85;               // EDITABLE Desktop: Placeholder size scale centered in place (1.0 = original 100%, 0.85 = 85% size)
+  const SUN_LOADER_SIZE_SCALE_MOBILE = 0.85;                // EDITABLE Mobile: Placeholder size scale centered in place (1.0 = original 100%, 0.85 = 85% size)
   const SUN_LOADER_STROKE_WIDTH_DESKTOP = 2.2;              // EDITABLE Desktop: Outer circle & inner Sun symbol stroke thickness (SVG viewBox units; 2.2 matches standard dials)
   const SUN_LOADER_STROKE_WIDTH_MOBILE = 2.2;               // EDITABLE Mobile: Outer circle & inner Sun symbol stroke thickness (SVG viewBox units)
   const SUN_LOADER_STROKE_COLOR_DESKTOP = '#ffffff';        // EDITABLE Desktop: Stroke & center-dot color of circle & Sun symbol (☉)
@@ -11389,14 +11392,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     // Sun Sizzle Loading Placeholder Variables (Pulsating Circle + Astronomical Sun Symbol ☉) (JCV)
     const isSunLoaderSizeAutoDesktop = isAutoCelestialDimension(SUN_LOADER_SIZE_DESKTOP);
     const isSunLoaderSizeAutoMobile = isAutoCelestialDimension(SUN_LOADER_SIZE_MOBILE);
+    const loaderFactorDesktop = +(0.94 * SUN_LOADER_SIZE_SCALE_DESKTOP).toFixed(4);
+    const loaderFactorMobile = +(0.94 * SUN_LOADER_SIZE_SCALE_MOBILE).toFixed(4);
+    const loaderFactorActive = isMobile ? loaderFactorMobile : loaderFactorDesktop;
     const sunLoaderSizeDesktop = isSunLoaderSizeAutoDesktop
-      ? 'calc(var(--sun-image-width-desktop) * 0.94)'
+      ? `calc(var(--sun-image-width-desktop) * ${loaderFactorDesktop})`
       : formatCelestialDimension(SUN_LOADER_SIZE_DESKTOP);
     const sunLoaderSizeMobile = isSunLoaderSizeAutoMobile
-      ? 'calc(var(--sun-image-width-mobile) * 0.94)'
+      ? `calc(var(--sun-image-width-mobile) * ${loaderFactorMobile})`
       : formatCelestialDimension(SUN_LOADER_SIZE_MOBILE);
     const sunLoaderSizeActive = (isMobile ? isSunLoaderSizeAutoMobile : isSunLoaderSizeAutoDesktop)
-      ? 'calc(var(--sun-image-width) * 0.94)'
+      ? `calc(var(--sun-image-width) * ${loaderFactorActive})`
       : (isMobile ? sunLoaderSizeMobile : sunLoaderSizeDesktop);
 
     const activeSymbolRadius = isMobile ? SUN_LOADER_SYMBOL_RADIUS_MOBILE : SUN_LOADER_SYMBOL_RADIUS_DESKTOP;
@@ -13287,7 +13293,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '20i';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '20j';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-12-05';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
