@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 20j
-// Last Updated: 2026-12-05 02:10 pm
+// Version: 20k
+// Last Updated: 2026-12-05 02:24 pm
 // Changelog:
+// - 2026-12-05 02:23 pm: Added fluid 2-finger touch pinch-zoom (1x to 3x) + 1-finger drag + 1-tap home reset for Sizzling Sun on iPhone & iPad while keeping 3-stage mouse click-zoom on desktop.
 // - 2026-12-05 02:10 pm: Scaled pulsating Sun movie placeholder (.sun-sizzle-loader) to 85% size centered in place via SUN_LOADER_SIZE_SCALE_DESKTOP / _MOBILE (0.85).
 // - 2026-12-05 01:41 pm: Added Sizzling Sun 3-stage click zoom (100% -> 150% -> 200% -> reset) + free drag positioning with pure lighten blend mode above all sun gauges (plus SUN_ZOOM_Z_MODE = 'above' | 'under' JCV).
 // - 2026-12-05 10:40 am: Replaced watermarked unauthenticated CARTO dark_all Doppler basemap tiles ("API KEY REQUIRED") with keyless Esri World Dark Gray Reference + Base tiles (plus optional RADAR_CARTO_API_KEY & RADAR_MAP_BG_* JCVs).
@@ -9618,21 +9619,27 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_IMAGE_BLEND_MODE_MOBILE = 'plus-lighter';   // EDITABLE Mobile: Inner frame-to-frame crossfade blend
 
   // =========================================================================
-  // --- Sizzling Sun Interactive Click-Zoom, Drag & Z-Layer Controls (JCV) ---
-  // 1st click -> 150%, 2nd click -> 200%, 3rd click -> reset to 100% & home position.
-  // Dragging lets you slide the big Sun away from gauge clutter anywhere on screen.
+  // --- Sizzling Sun Interactive Zoom, Pinch, Drag & Z-Layer Controls (JCV) ---
+  // Desktop Mouse: 1st click -> 150%, 2nd click -> 200%, 3rd click -> reset to 100% & home; drag anytime.
+  // iPhone & iPad Touch: 2-finger pinch/spread (1.0x to 3.0x), 1-finger drag when zoomed, 1-finger tap to reset home.
   // =========================================================================
-  const SUN_ZOOM_ENABLED = true;                          // EDITABLE: Enable 150% -> 200% -> 100% click zoom cycle
-  const SUN_ZOOM_STEP_1_SCALE_DESKTOP = 1.5;              // EDITABLE Desktop: 1st click scale (1.5 = 150%)
-  const SUN_ZOOM_STEP_1_SCALE_MOBILE = 1.5;               // EDITABLE Mobile: 1st click scale (1.5 = 150%)
-  const SUN_ZOOM_STEP_2_SCALE_DESKTOP = 2.0;              // EDITABLE Desktop: 2nd click scale (2.0 = 200%)
-  const SUN_ZOOM_STEP_2_SCALE_MOBILE = 2.0;               // EDITABLE Mobile: 2nd click scale (2.0 = 200%)
+  const SUN_ZOOM_ENABLED = true;                          // EDITABLE: Enable desktop 150% -> 200% -> 100% mouse click zoom cycle
+  const SUN_ZOOM_STEP_1_SCALE_DESKTOP = 1.5;              // EDITABLE Desktop: 1st mouse click scale (1.5 = 150%)
+  const SUN_ZOOM_STEP_1_SCALE_MOBILE = 1.5;               // EDITABLE Mobile: Fallback 1st step scale
+  const SUN_ZOOM_STEP_2_SCALE_DESKTOP = 2.0;              // EDITABLE Desktop: 2nd mouse click scale (2.0 = 200%)
+  const SUN_ZOOM_STEP_2_SCALE_MOBILE = 2.0;               // EDITABLE Mobile: Fallback 2nd step scale
+  const SUN_PINCH_ZOOM_ENABLED = true;                    // EDITABLE: Enable fluid 2-finger touch pinch/de-zoom on iPhone & iPad
+  const SUN_PINCH_MIN_SCALE_DESKTOP = 1.0;                // EDITABLE Desktop/iPad: Minimum pinch scale (1.0 = 100%)
+  const SUN_PINCH_MIN_SCALE_MOBILE = 1.0;                 // EDITABLE Mobile/iPhone: Minimum pinch scale (1.0 = 100%)
+  const SUN_PINCH_MAX_SCALE_DESKTOP = 3.0;                // EDITABLE Desktop/iPad: Maximum pinch scale (3.0 = 300%)
+  const SUN_PINCH_MAX_SCALE_MOBILE = 3.0;                 // EDITABLE Mobile/iPhone: Maximum pinch scale (3.0 = 300%)
+  const SUN_PINCH_SNAP_HOME_THRESHOLD = 1.03;             // EDITABLE: Pinching down at/below 103% smoothly settles back to 100% & home
   const SUN_ZOOM_TRANSITION_MS_DESKTOP = 360;             // EDITABLE Desktop: Smooth zoom & snap-home duration in ms
   const SUN_ZOOM_TRANSITION_MS_MOBILE = 360;              // EDITABLE Mobile: Smooth zoom & snap-home duration in ms
   const SUN_DRAG_ENABLED = true;                          // EDITABLE: Allow dragging the Sun to reposition away from gauges
-  const SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP = true;         // EDITABLE Desktop: Allow dragging even at 100% scale (resets on cycle)
-  const SUN_DRAG_AT_DEFAULT_SCALE_MOBILE = false;         // EDITABLE Mobile: false keeps 1-finger page scroll at 100%, drags when zoomed (150%/200%)
-  const SUN_DRAG_CLICK_THRESHOLD_PX = 6;                  // EDITABLE: Pointer movement (px) separating a click from a drag
+  const SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP = true;         // EDITABLE Desktop Mouse: Allow dragging even at 100% scale (resets on cycle)
+  const SUN_DRAG_AT_DEFAULT_SCALE_MOBILE = false;         // EDITABLE Touch: false keeps 1-finger page scroll at 100%, drags when zoomed
+  const SUN_DRAG_CLICK_THRESHOLD_PX = 6;                  // EDITABLE: Movement (px) separating a tap/click from a drag
   const SUN_CONTAINER_BLEND_MODE_DESKTOP = 'lighten';     // EDITABLE Desktop: Outer Sun blend over gauges & dark purple bg ('lighten')
   const SUN_CONTAINER_BLEND_MODE_MOBILE = 'lighten';      // EDITABLE Mobile: Outer Sun blend over gauges & dark purple bg ('lighten')
   const SUN_ZOOM_Z_MODE = 'above';                        // EDITABLE: 'above' (above all sun gauges/clocks/orrery) or 'under' (under all sun gauges)
@@ -9643,9 +9650,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_GAUGES_Z_INDEX_DESKTOP = 5;                   // EDITABLE Desktop: Sun gauges z-index (sits below 500 in 'above', above 1 in 'under')
   const SUN_GAUGES_Z_INDEX_MOBILE = 5;                    // EDITABLE Mobile: Sun gauges z-index
 
-  let sunZoomStep = 0;   // 0 = 100% default, 1 = 150%, 2 = 200%
-  let sunPanXVw = 0;     // Dragged horizontal offset in vw
-  let sunPanYVw = 0;     // Dragged vertical offset in vw
+  let sunZoomStep = 0;        // Desktop mouse step: 0 = 100%, 1 = 150%, 2 = 200%
+  let sunCurrentScale = 1.0;  // Active continuous scale (1.0 .. 3.0)
+  let sunPanXVw = 0;          // Dragged horizontal offset in vw
+  let sunPanYVw = 0;          // Dragged vertical offset in vw
 
   // =========================================================================
   // --- Earth Sizing & Position Controls (JCV) ---
@@ -11437,15 +11445,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     const activeSunZ = (String(SUN_ZOOM_Z_MODE).toLowerCase() === 'under') ? activeZUnder : activeZAbove;
     const activeGaugesZ = isMobile ? SUN_GAUGES_Z_INDEX_MOBILE : SUN_GAUGES_Z_INDEX_DESKTOP;
     const activeZoomTransMs = isMobile ? SUN_ZOOM_TRANSITION_MS_MOBILE : SUN_ZOOM_TRANSITION_MS_DESKTOP;
-    const activeStep1Scale = isMobile ? SUN_ZOOM_STEP_1_SCALE_MOBILE : SUN_ZOOM_STEP_1_SCALE_DESKTOP;
-    const activeStep2Scale = isMobile ? SUN_ZOOM_STEP_2_SCALE_MOBILE : SUN_ZOOM_STEP_2_SCALE_DESKTOP;
-    const activeZoomScale = sunZoomStep === 1 ? activeStep1Scale : (sunZoomStep === 2 ? activeStep2Scale : 1);
+    const activeZoomScale = sunCurrentScale;
 
     document.documentElement.style.setProperty('--sun-container-blend-mode', activeSunBlend);
     document.documentElement.style.setProperty('--sun-active-z-index', String(activeSunZ));
     document.documentElement.style.setProperty('--sun-gauges-z-index', String(activeGaugesZ));
     document.documentElement.style.setProperty('--sun-zoom-transition-ms', `${activeZoomTransMs}ms`);
-    document.documentElement.style.setProperty('--sun-zoom-scale', String(activeZoomScale));
+    document.documentElement.style.setProperty('--sun-zoom-scale', activeZoomScale.toFixed(4));
     document.documentElement.style.setProperty('--sun-pan-x', `${sunPanXVw.toFixed(3)}vw`);
     document.documentElement.style.setProperty('--sun-pan-y', `${sunPanYVw.toFixed(3)}vw`);
 
@@ -13293,7 +13299,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '20j';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '20k';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-12-05';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
@@ -20934,106 +20940,272 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       mainWrapper = leftCol;
     }
 
-    // Interactivity: Sizzling Sun 3-stage click zoom (100% -> 150% -> 200% -> 100%) + free drag
-    if (leftSun && leftSun.container && (SUN_ZOOM_ENABLED || SUN_DRAG_ENABLED)) {
+    // Interactivity:
+    // - Desktop Mouse: 3-stage click zoom (100% -> 150% -> 200% -> 100%) + free drag
+    // - iPhone & iPad Touch: 2-finger fluid pinch/de-zoom (1x..3x), 1-finger drag when zoomed, 1-finger tap to reset home
+    if (leftSun && leftSun.container && (SUN_ZOOM_ENABLED || SUN_PINCH_ZOOM_ENABLED || SUN_DRAG_ENABLED)) {
       const sunEl = leftSun.container;
-      let activePointerId = null;
-      let dragStartX = 0;
-      let dragStartY = 0;
-      let dragStartPanXVw = 0;
-      let dragStartPanYVw = 0;
-      let pointerMovedEnough = false;
 
-      const syncSunTransformVars = (isDraggingNow = false) => {
+      const isSunTransformed = () => (
+        sunCurrentScale > 1.001 || Math.hypot(sunPanXVw, sunPanYVw) > 0.05
+      );
+
+      const syncSunTransformVars = (isLiveGesture = false) => {
         const isMob = window.innerWidth <= 767;
-        const s1 = isMob ? SUN_ZOOM_STEP_1_SCALE_MOBILE : SUN_ZOOM_STEP_1_SCALE_DESKTOP;
-        const s2 = isMob ? SUN_ZOOM_STEP_2_SCALE_MOBILE : SUN_ZOOM_STEP_2_SCALE_DESKTOP;
-        const scaleVal = sunZoomStep === 1 ? s1 : (sunZoomStep === 2 ? s2 : 1);
-        const canDragNow = SUN_DRAG_ENABLED && (
-          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
-        );
-
-        document.documentElement.style.setProperty('--sun-zoom-scale', String(scaleVal));
+        const transformed = isSunTransformed();
+        document.documentElement.style.setProperty('--sun-zoom-scale', sunCurrentScale.toFixed(4));
         document.documentElement.style.setProperty('--sun-pan-x', `${sunPanXVw.toFixed(3)}vw`);
         document.documentElement.style.setProperty('--sun-pan-y', `${sunPanYVw.toFixed(3)}vw`);
 
-        sunEl.classList.toggle('is-sun-zoomed', sunZoomStep > 0);
-        sunEl.style.touchAction = canDragNow ? 'none' : 'pan-y';
-        sunEl.style.cursor = isDraggingNow
+        sunEl.classList.toggle('is-sun-zoomed', transformed);
+        // At default 1x, 'pan-y' allows 1-finger vertical page scrolling while blocking browser pinch-zoom;
+        // once zoomed/moved, 'none' hands 1-finger dragging & 2-finger pinching completely to the Sun.
+        sunEl.style.touchAction = (transformed || SUN_DRAG_AT_DEFAULT_SCALE_MOBILE) ? 'none' : 'pan-y';
+        sunEl.style.cursor = isLiveGesture
           ? 'grabbing'
-          : (sunZoomStep > 0 || (SUN_DRAG_ENABLED && !isMob && SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP) ? 'grab' : 'pointer');
-        sunEl.style.transition = isDraggingNow
+          : (transformed || (SUN_DRAG_ENABLED && !isMob && SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP) ? 'grab' : 'pointer');
+        sunEl.style.transition = isLiveGesture
           ? 'opacity 1s ease, transform 0ms linear'
           : 'opacity 1s ease, transform var(--sun-zoom-transition-ms, 360ms) cubic-bezier(0.22, 1, 0.36, 1)';
       };
 
+      const resetSunToHome = () => {
+        sunZoomStep = 0;
+        sunCurrentScale = 1.0;
+        sunPanXVw = 0;
+        sunPanYVw = 0;
+        syncSunTransformVars(false);
+      };
+
       syncSunTransformVars(false);
       sunEl.setAttribute('role', 'button');
-      sunEl.setAttribute('title', 'Click to zoom (150% / 200% / reset) · Drag to move');
+      sunEl.setAttribute('title', 'Click or pinch to zoom · Drag to move · Tap (on touch) to reset');
+
+      // --- 1. DESKTOP MOUSE HANDLERS (Pointer Events restricted to mouse) ---
+      let activeMousePointerId = null;
+      let mouseStartX = 0;
+      let mouseStartY = 0;
+      let mouseStartPanXVw = 0;
+      let mouseStartPanYVw = 0;
+      let mouseMovedEnough = false;
 
       sunEl.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        const isMob = window.innerWidth <= 767;
-        const canDragNow = SUN_DRAG_ENABLED && (
-          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
-        );
-        activePointerId = e.pointerId;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        dragStartPanXVw = sunPanXVw;
-        dragStartPanYVw = sunPanYVw;
-        pointerMovedEnough = false;
-        if (canDragNow && sunEl.setPointerCapture) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        const canMouseDrag = SUN_DRAG_ENABLED && (isSunTransformed() || SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP);
+        activeMousePointerId = e.pointerId;
+        mouseStartX = e.clientX;
+        mouseStartY = e.clientY;
+        mouseStartPanXVw = sunPanXVw;
+        mouseStartPanYVw = sunPanYVw;
+        mouseMovedEnough = false;
+        if (canMouseDrag && sunEl.setPointerCapture) {
           try { sunEl.setPointerCapture(e.pointerId); } catch (err) {}
         }
-        if (e.pointerType === 'mouse') {
-          e.preventDefault();
-        }
+        e.preventDefault();
       });
 
       sunEl.addEventListener('pointermove', (e) => {
-        if (activePointerId !== e.pointerId) return;
-        const isMob = window.innerWidth <= 767;
-        const canDragNow = SUN_DRAG_ENABLED && (
-          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
-        );
-        if (!canDragNow) return;
+        if (e.pointerType !== 'mouse' || activeMousePointerId !== e.pointerId) return;
+        const canMouseDrag = SUN_DRAG_ENABLED && (isSunTransformed() || SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP);
+        if (!canMouseDrag) return;
 
-        const dx = e.clientX - dragStartX;
-        const dy = e.clientY - dragStartY;
-        if (!pointerMovedEnough && Math.hypot(dx, dy) >= SUN_DRAG_CLICK_THRESHOLD_PX) {
-          pointerMovedEnough = true;
+        const dx = e.clientX - mouseStartX;
+        const dy = e.clientY - mouseStartY;
+        if (!mouseMovedEnough && Math.hypot(dx, dy) >= SUN_DRAG_CLICK_THRESHOLD_PX) {
+          mouseMovedEnough = true;
         }
-        if (pointerMovedEnough) {
+        if (mouseMovedEnough) {
           const vwFactor = 100 / Math.max(1, window.innerWidth);
-          sunPanXVw = dragStartPanXVw + dx * vwFactor;
-          sunPanYVw = dragStartPanYVw + dy * vwFactor;
+          sunPanXVw = mouseStartPanXVw + dx * vwFactor;
+          sunPanYVw = mouseStartPanYVw + dy * vwFactor;
           syncSunTransformVars(true);
         }
       });
 
-      const finishSunPointer = (e) => {
-        if (activePointerId !== e.pointerId) return;
+      const finishMousePointer = (e) => {
+        if (e.pointerType !== 'mouse' || activeMousePointerId !== e.pointerId) return;
         if (sunEl.hasPointerCapture && sunEl.hasPointerCapture(e.pointerId)) {
           try { sunEl.releasePointerCapture(e.pointerId); } catch (err) {}
         }
-        const wasDrag = pointerMovedEnough;
-        activePointerId = null;
-        pointerMovedEnough = false;
+        const wasDrag = mouseMovedEnough;
+        activeMousePointerId = null;
+        mouseMovedEnough = false;
 
         if (!wasDrag && e.type === 'pointerup' && SUN_ZOOM_ENABLED) {
+          const isMob = window.innerWidth <= 767;
+          const s1 = isMob ? SUN_ZOOM_STEP_1_SCALE_MOBILE : SUN_ZOOM_STEP_1_SCALE_DESKTOP;
+          const s2 = isMob ? SUN_ZOOM_STEP_2_SCALE_MOBILE : SUN_ZOOM_STEP_2_SCALE_DESKTOP;
           sunZoomStep = (sunZoomStep + 1) % 3;
           if (sunZoomStep === 0) {
-            // Reset position smoothly back to home when returning from 200% to 100%
+            sunCurrentScale = 1.0;
             sunPanXVw = 0;
             sunPanYVw = 0;
+          } else {
+            sunCurrentScale = sunZoomStep === 1 ? s1 : s2;
           }
         }
         syncSunTransformVars(false);
       };
 
-      sunEl.addEventListener('pointerup', finishSunPointer);
-      sunEl.addEventListener('pointercancel', finishSunPointer);
+      sunEl.addEventListener('pointerup', finishMousePointer);
+      sunEl.addEventListener('pointercancel', finishMousePointer);
+
+      // --- 2. iPHONE & iPAD TOUCH HANDLERS (2-finger pinch 1x..3x, 1-finger drag, 1-tap reset) ---
+      let touchSessionActive = false;
+      let gestureHadMultiTouch = false;
+      let singleTouchMovedEnough = false;
+      let singleTouchStartX = 0;
+      let singleTouchStartY = 0;
+      let singleTouchStartPanXVw = 0;
+      let singleTouchStartPanYVw = 0;
+      let pinchStartDist = 0;
+      let pinchStartMidX = 0;
+      let pinchStartMidY = 0;
+      let pinchStartScale = 1.0;
+      let pinchStartCenterX = 0;
+      let pinchStartCenterY = 0;
+      let pinchHomeCenterX = 0;
+      let pinchHomeCenterY = 0;
+
+      const anchorPinchBaseline = (t0, t1) => {
+        const W = Math.max(1, window.innerWidth);
+        const rect = sunEl.getBoundingClientRect();
+        const currCx = rect.left + rect.width / 2;
+        const currCy = rect.top + rect.height / 2;
+        pinchHomeCenterX = currCx - (sunPanXVw / 100) * W;
+        pinchHomeCenterY = currCy - (sunPanYVw / 100) * W;
+        pinchStartCenterX = currCx;
+        pinchStartCenterY = currCy;
+        pinchStartDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        pinchStartMidX = (t0.clientX + t1.clientX) / 2;
+        pinchStartMidY = (t0.clientY + t1.clientY) / 2;
+        pinchStartScale = sunCurrentScale;
+      };
+
+      const anchorSingleTouchBaseline = (t0) => {
+        singleTouchStartX = t0.clientX;
+        singleTouchStartY = t0.clientY;
+        singleTouchStartPanXVw = sunPanXVw;
+        singleTouchStartPanYVw = sunPanYVw;
+      };
+
+      // Block Safari's proprietary viewport gesture zoom when pinching directly on the Sun
+      sunEl.addEventListener('gesturestart', (e) => {
+        if (SUN_PINCH_ZOOM_ENABLED) e.preventDefault();
+      }, { passive: false });
+      sunEl.addEventListener('gesturechange', (e) => {
+        if (SUN_PINCH_ZOOM_ENABLED) e.preventDefault();
+      }, { passive: false });
+
+      sunEl.addEventListener('touchstart', (e) => {
+        if (!touchSessionActive) {
+          touchSessionActive = true;
+          gestureHadMultiTouch = false;
+          singleTouchMovedEnough = false;
+        }
+
+        if (e.touches.length >= 2 && SUN_PINCH_ZOOM_ENABLED) {
+          gestureHadMultiTouch = true;
+          e.preventDefault();
+          anchorPinchBaseline(e.touches[0], e.touches[1]);
+          syncSunTransformVars(true);
+        } else if (e.touches.length === 1) {
+          anchorSingleTouchBaseline(e.touches[0]);
+          if (SUN_DRAG_ENABLED && (isSunTransformed() || SUN_DRAG_AT_DEFAULT_SCALE_MOBILE)) {
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      sunEl.addEventListener('touchmove', (e) => {
+        if (!touchSessionActive) return;
+
+        if (e.touches.length >= 2 && SUN_PINCH_ZOOM_ENABLED) {
+          e.preventDefault();
+          if (!gestureHadMultiTouch) {
+            gestureHadMultiTouch = true;
+            anchorPinchBaseline(e.touches[0], e.touches[1]);
+          }
+          const t0 = e.touches[0];
+          const t1 = e.touches[1];
+          const currDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+          const currMidX = (t0.clientX + t1.clientX) / 2;
+          const currMidY = (t0.clientY + t1.clientY) / 2;
+
+          const isMob = window.innerWidth <= 767;
+          const minScale = isMob ? SUN_PINCH_MIN_SCALE_MOBILE : SUN_PINCH_MIN_SCALE_DESKTOP;
+          const maxScale = isMob ? SUN_PINCH_MAX_SCALE_MOBILE : SUN_PINCH_MAX_SCALE_DESKTOP;
+          const nextScale = Math.min(maxScale, Math.max(minScale, pinchStartScale * (currDist / pinchStartDist)));
+          const scaleRatio = nextScale / Math.max(0.01, pinchStartScale);
+
+          // Keep the solar feature between your two fingers locked under the midpoint while scaling & panning
+          const nextCenterX = currMidX - (pinchStartMidX - pinchStartCenterX) * scaleRatio;
+          const nextCenterY = currMidY - (pinchStartMidY - pinchStartCenterY) * scaleRatio;
+          const vwFactor = 100 / Math.max(1, window.innerWidth);
+
+          sunCurrentScale = nextScale;
+          sunPanXVw = (nextCenterX - pinchHomeCenterX) * vwFactor;
+          sunPanYVw = (nextCenterY - pinchHomeCenterY) * vwFactor;
+          syncSunTransformVars(true);
+          return;
+        }
+
+        if (e.touches.length === 1 && SUN_DRAG_ENABLED && (isSunTransformed() || SUN_DRAG_AT_DEFAULT_SCALE_MOBILE)) {
+          const t0 = e.touches[0];
+          const dx = t0.clientX - singleTouchStartX;
+          const dy = t0.clientY - singleTouchStartY;
+          if (!singleTouchMovedEnough && Math.hypot(dx, dy) >= SUN_DRAG_CLICK_THRESHOLD_PX) {
+            singleTouchMovedEnough = true;
+          }
+          if (singleTouchMovedEnough) {
+            e.preventDefault();
+            const vwFactor = 100 / Math.max(1, window.innerWidth);
+            sunPanXVw = singleTouchStartPanXVw + dx * vwFactor;
+            sunPanYVw = singleTouchStartPanYVw + dy * vwFactor;
+            syncSunTransformVars(true);
+          }
+        }
+      }, { passive: false });
+
+      const finishTouchGesture = (e) => {
+        if (!touchSessionActive) return;
+
+        // If lifting from 2 fingers down to 1 remaining finger, re-anchor 1-finger pan smoothly without jumping
+        if (e.touches.length === 1) {
+          anchorSingleTouchBaseline(e.touches[0]);
+          return;
+        }
+
+        if (e.touches.length === 0) {
+          const wasMulti = gestureHadMultiTouch;
+          const wasDrag = singleTouchMovedEnough;
+          touchSessionActive = false;
+          gestureHadMultiTouch = false;
+          singleTouchMovedEnough = false;
+
+          if (wasMulti) {
+            // If pinched nearly all the way back down to 100%, settle cleanly back to home
+            if (sunCurrentScale <= SUN_PINCH_SNAP_HOME_THRESHOLD) {
+              resetSunToHome();
+            } else {
+              syncSunTransformVars(false);
+            }
+          } else if (!wasDrag && e.type === 'touchend') {
+            // Clean 1-finger tap on iPhone / iPad resets size & location back to home
+            if (isSunTransformed()) {
+              resetSunToHome();
+            } else {
+              syncSunTransformVars(false);
+            }
+          } else {
+            syncSunTransformVars(false);
+          }
+        }
+      };
+
+      sunEl.addEventListener('touchend', finishTouchGesture, { passive: true });
+      sunEl.addEventListener('touchcancel', finishTouchGesture, { passive: true });
+
       sunEl.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
