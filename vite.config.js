@@ -1,7 +1,7 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 20d
-// Last Updated: 2026-12-03 02:07 pm
+// Version: 20h
+// Last Updated: 2026-12-03 03:40 pm
 // Changelog:
 // - 2026-11-19 04:04 pm: Hardened passive versioning to cross-check highest version across weather.js, index.html, primal headers, and dist/Version_*.txt so an open editor buffer can never roll versions back.
 // - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".

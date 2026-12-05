@@ -1,8 +1,12 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 20d
-// Last Updated: 2026-12-03 02:21 pm
+// Version: 20h
+// Last Updated: 2026-12-05 10:42 am
 // Changelog:
+// - 2026-12-05 10:40 am: Replaced watermarked unauthenticated CARTO dark_all Doppler basemap tiles ("API KEY REQUIRED") with keyless Esri World Dark Gray Reference + Base tiles (plus optional RADAR_CARTO_API_KEY & RADAR_MAP_BG_* JCVs).
+// - 2026-12-03 03:38 pm: Fixed iPhone blank weather startup (where only Orrery, 5 clocks, and up-arrow showed) via same-origin proxy URL, 15s cellular-safe proxy timeout, localStorage last-good payload fallback, isolated pre-render try/catch guards, and guaranteed Sun/Earth/Solar-Gauge rendering.
+// - 2026-12-03 02:55 pm: Added in-flight weather fetch lock, throttled visibilitychange refreshes to respect the 5-min interval, eliminated duplicate fetch in handleTimeDialReset, and kept STALE_FALLBACK behind onecall-proxy.php to enforce the 288/day OneCall ceiling.
+// - 2026-12-03 02:30 pm: Added alignWeatherDataToNow & getUpcomingHourly so the 24-hour forecast chart, rain boxes, current conditions, and top-of-hour rollovers always advance to the live clock hour even when OpenWeather returns 429 / cached STALE_FALLBACK data.
 // - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside the Sun loading placeholder circle with a linear astronomical Sun symbol (☉) driven by SUN_LOADER_* JCVs.
 // - 2026-12-03 02:04 pm: Rejected stale GoDaddy Sub-API proxy responses (STALE_FALLBACK or >15m old) with automatic direct OpenWeather fallback, and filtered past hours out of updateRainBanner so expired hourly rain boxes never linger.
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (JCV) during live sizzling sun movie creation, eliminating broken-image '?' boxes and flicker.
@@ -1195,6 +1199,67 @@ import weatherConditions from '../data/weather-conditions.json';
   const RADAR_FADE_TRANSITION_TIMING = 'ease-in-out'; // EDITABLE: Easing curve for cross-fade transition
   const RADAR_GPU_ACCELERATION = false; // EDITABLE: Set to true to force GPU hardware acceleration for smooth fades
   const RADAR_BLUR_AMOUNT = '0vw';              // EDITABLE: Set to '0vw' to disable blur entirely, or e.g. '0.04vw' to smooth edges
+
+  // --- Doppler Radar Basemap Config (JCV) ---
+  // CARTO recently began stamping "API KEY REQUIRED" on unauthenticated dark_all tiles.
+  // When RADAR_CARTO_API_KEY is '' (default), uses keyless Esri World Dark Gray Reference + Base (0 watermarks, 0 keys).
+  // If you ever get a free key at carto.com/basemaps/apikey, paste it below to switch back to CARTO dark_all.
+  const RADAR_CARTO_API_KEY = 'cb1_5ljc_1_ddcd0e4aaf2f8115cca69a2c';                        // EDITABLE: Optional free CARTO API key (leave '' for keyless Esri Dark Gray)
+  const RADAR_MAP_BG_OPACITY_DESKTOP = 0.15;             // EDITABLE Desktop: Subtle basemap opacity ("o") per HUD rule
+  const RADAR_MAP_BG_OPACITY_MOBILE = 0.15;              // EDITABLE Mobile: Subtle basemap opacity ("o") per HUD rule
+  const RADAR_MAP_BG_BRIGHTNESS_DESKTOP = 0.72;          // EDITABLE Desktop: Darkens Esri charcoal land so mix-blend-mode:lighten stays transparent over purple bg
+  const RADAR_MAP_BG_BRIGHTNESS_MOBILE = 0.72;           // EDITABLE Mobile: Basemap brightness
+  const RADAR_MAP_BG_CONTRAST_DESKTOP = 1.25;            // EDITABLE Desktop: Keeps faint city names & boundary lines sharp
+  const RADAR_MAP_BG_CONTRAST_MOBILE = 1.25;             // EDITABLE Mobile: Basemap contrast
+
+  function applyRadarBasemapConfig() {
+    const isMob = window.innerWidth <= 767;
+    const op = isMob ? RADAR_MAP_BG_OPACITY_MOBILE : RADAR_MAP_BG_OPACITY_DESKTOP;
+    const br = isMob ? RADAR_MAP_BG_BRIGHTNESS_MOBILE : RADAR_MAP_BG_BRIGHTNESS_DESKTOP;
+    const ct = isMob ? RADAR_MAP_BG_CONTRAST_MOBILE : RADAR_MAP_BG_CONTRAST_DESKTOP;
+    document.documentElement.style.setProperty('--radar-map-bg-opacity', String(op));
+    document.documentElement.style.setProperty(
+      '--radar-map-bg-filter',
+      RADAR_CARTO_API_KEY ? 'none' : `brightness(${br}) contrast(${ct})`
+    );
+  }
+  applyRadarBasemapConfig();
+
+  function buildRadarBasemapStyles(zoom, xStart, yStart) {
+    if (RADAR_CARTO_API_KEY && RADAR_CARTO_API_KEY.trim()) {
+      const k = encodeURIComponent(RADAR_CARTO_API_KEY.trim());
+      const tiles = [
+        `https://basemaps.cartocdn.com/dark_all/${zoom}/${xStart}/${yStart}.png?key=${k}`,
+        `https://basemaps.cartocdn.com/dark_all/${zoom}/${xStart + 1}/${yStart}.png?key=${k}`,
+        `https://basemaps.cartocdn.com/dark_all/${zoom}/${xStart}/${yStart + 1}.png?key=${k}`,
+        `https://basemaps.cartocdn.com/dark_all/${zoom}/${xStart + 1}/${yStart + 1}.png?key=${k}`
+      ];
+      return {
+        backgroundImage: tiles.map(u => `url('${u}')`).join(', '),
+        backgroundPosition: '0% 0%, 100% 0%, 0% 100%, 100% 100%',
+        backgroundSize: '50% 50%, 50% 50%, 50% 50%, 50% 50%'
+      };
+    }
+
+    // Keyless Esri World Dark Gray Canvas: Reference labels/roads layered over Dark Gray Base (note z/y/x order)
+    const refBase = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile';
+    const mapBase = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile';
+    const layers = [
+      `${refBase}/${zoom}/${yStart}/${xStart}`,
+      `${refBase}/${zoom}/${yStart}/${xStart + 1}`,
+      `${refBase}/${zoom}/${yStart + 1}/${xStart}`,
+      `${refBase}/${zoom}/${yStart + 1}/${xStart + 1}`,
+      `${mapBase}/${zoom}/${yStart}/${xStart}`,
+      `${mapBase}/${zoom}/${yStart}/${xStart + 1}`,
+      `${mapBase}/${zoom}/${yStart + 1}/${xStart}`,
+      `${mapBase}/${zoom}/${yStart + 1}/${xStart + 1}`
+    ];
+    return {
+      backgroundImage: layers.map(u => `url('${u}')`).join(', '),
+      backgroundPosition: '0% 0%, 100% 0%, 0% 100%, 100% 100%, 0% 0%, 100% 0%, 0% 100%, 100% 100%',
+      backgroundSize: '50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%'
+    };
+  }
 
 
   // --- Weather Image Config (Upper Right/Left Circle Cells) ---
@@ -3427,7 +3492,7 @@ import weatherConditions from '../data/weather-conditions.json';
       name: 'high',
       selector: '.weather__high',
       compute: (data) => {
-        const next24 = (data.hourly || []).slice(1, 25);
+        const next24 = getUpcomingHourly(data).slice(1, 25);
         const temps = next24.map(h => h.temp).filter(v => typeof v === 'number');
         return temps.length ? Math.max(...temps) : null;
       },
@@ -3473,10 +3538,77 @@ import weatherConditions from '../data/weather-conditions.json';
   ];
 
   const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
+  const PROXY_FETCH_TIMEOUT_MS = 15000; // EDITABLE: 15s cellular-safe timeout for GoDaddy Sub-API (prevents iPhone 5G/LTE radio-wake aborts)
   const PROXY_MAX_STALE_SECONDS = 900; // EDITABLE: Max acceptable GoDaddy Sub-API cache age (15 min) before falling back to direct OpenWeather
+  const DIRECT_OWM_429_COOLDOWN_MS = 30 * 60 * 1000; // EDITABLE: Pause direct OpenWeather retries for 30 min after HTTP 429 rate-limit
+  const WEATHER_LAST_GOOD_STORAGE_KEY = 'weather_last_good_v1';
+  let directOwmBlockedUntil = 0;
+  let lastRenderedHourSec = 0;
+  let lastWeatherFetchTs = 0;
+  let lastWeatherFetchCoords = '';
+  let inFlightWeatherPromise = null;
+
+  // Return only hourly forecast entries from the start of the current clock hour onward
+  function getUpcomingHourly(data) {
+    if (!data || !Array.isArray(data.hourly)) return [];
+    const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
+    return data.hourly.filter(h => (h?.dt || 0) >= currentHourStartSec);
+  }
+
+  // Advance cached/stale 48-hour payloads to the current clock hour so 24-hour bars,
+  // hourly rain squares, and current conditions never freeze on past hours
+  function alignWeatherDataToNow(data) {
+    if (!data || typeof data !== 'object') return data;
+    const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
+
+    if (Array.isArray(data.hourly) && data.hourly.length > 0) {
+      const trimmedHourly = data.hourly.filter(h => (h?.dt || 0) >= currentHourStartSec);
+      if (trimmedHourly.length > 0) {
+        data.hourly = trimmedHourly;
+      }
+    }
+
+    if (Array.isArray(data.daily) && data.daily.length > 0) {
+      const todayMidnightMs = new Date().setHours(0, 0, 0, 0);
+      const trimmedDaily = data.daily.filter(d => {
+        if (typeof d?.dt !== 'number') return true;
+        const dayDate = new Date(d.dt * 1000);
+        const dayMidnightMs = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate()).getTime();
+        return dayMidnightMs >= todayMidnightMs;
+      });
+      if (trimmedDaily.length > 0) {
+        data.daily = trimmedDaily;
+      }
+    }
+
+    // If data.current is from a past hour, promote the matching current-hour forecast slot
+    if (data.current && typeof data.current.dt === 'number' && (currentHourStartSec - data.current.dt) >= 3600) {
+      const currSlot = Array.isArray(data.hourly) ? data.hourly[0] : null;
+      if (currSlot && Math.abs((currSlot.dt || 0) - currentHourStartSec) < 7200) {
+        const preservedSunrise = data.daily?.[0]?.sunrise ?? data.current.sunrise;
+        const preservedSunset = data.daily?.[0]?.sunset ?? data.current.sunset;
+        data.current = Object.assign({}, data.current, currSlot, {
+          sunrise: preservedSunrise,
+          sunset: preservedSunset
+        });
+        console.info(
+          `⏱️ Aligned cached weather payload forward to current hour (${new Date(currentHourStartSec * 1000).toLocaleTimeString()}).`
+        );
+      }
+    }
+
+    return data;
+  }
 
   function getProxyUrl() {
-    return `${ONECALL_PROXY_URL}?lat=${LAT}&lon=${LON}&units=imperial`;
+    // Use same-origin on randymillerportfolio.com / www.randymillerportfolio.com so iPhone Safari
+    // skips cross-origin DNS/TLS handshakes and avoids any www vs non-www mismatch
+    const host = (typeof window !== 'undefined' && window.location && window.location.hostname) || '';
+    const baseUrl = host.endsWith('randymillerportfolio.com')
+      ? `${window.location.origin}/api/onecall-proxy.php`
+      : ONECALL_PROXY_URL;
+    const minuteBucket = Math.floor(Date.now() / 60000);
+    return `${baseUrl}?lat=${LAT}&lon=${LON}&units=imperial&_cb=${minuteBucket}`;
   }
 
   function getUrl() {
@@ -3580,7 +3712,7 @@ import weatherConditions from '../data/weather-conditions.json';
   }
 
   function updateHourlyGradientOverlay(data) {
-    const hourlyData = (data.hourly || []).slice(0, 24); // Need up to 24 hours
+    const hourlyData = getUpcomingHourly(data).slice(0, 24); // Need up to 24 upcoming hours
     if (!hourlyData.length) return;
 
     const colorStats = {};
@@ -4803,7 +4935,8 @@ import weatherConditions from '../data/weather-conditions.json';
         display: none !important;
       }
       .radar-map-bg {
-        opacity: 0.15;
+        opacity: var(--radar-map-bg-opacity, 0.15);
+        filter: var(--radar-map-bg-filter, none);
       }
       @keyframes radar-sweep {
         from { transform: rotate(0deg); }
@@ -9022,18 +9155,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
         const timeParam = Math.floor(Date.now() / 1200000);
 
-        // Set static map backgrounds once (CartoDB dark matter)
+        // Set static map backgrounds once (Esri Dark Gray Canvas by default, or CARTO dark_all if RADAR_CARTO_API_KEY is set)
         const mapBgLeft = descImageLeftEl ? descImageLeftEl.querySelector('.radar-map-bg') : null;
         if (effectiveShowDopplerLeft && mapBgLeft && latestRainViewerData) {
-          const baseTilesLeft = [
-            `https://basemaps.cartocdn.com/dark_all/${zoomLeft}/${x_startLeft}/${y_startLeft}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomLeft}/${x_startLeft+1}/${y_startLeft}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomLeft}/${x_startLeft}/${y_startLeft+1}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomLeft}/${x_startLeft+1}/${y_startLeft+1}.png`
-          ];
-          mapBgLeft.style.backgroundImage = `
-            url('${baseTilesLeft[0]}'), url('${baseTilesLeft[1]}'), url('${baseTilesLeft[2]}'), url('${baseTilesLeft[3]}')
-          `;
+          const leftMapStyle = buildRadarBasemapStyles(zoomLeft, x_startLeft, y_startLeft);
+          mapBgLeft.style.backgroundImage = leftMapStyle.backgroundImage;
+          mapBgLeft.style.backgroundPosition = leftMapStyle.backgroundPosition;
+          mapBgLeft.style.backgroundSize = leftMapStyle.backgroundSize;
           mapBgLeft.style.display = 'block';
         } else if (mapBgLeft) {
           mapBgLeft.style.backgroundImage = 'none';
@@ -9042,15 +9170,10 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
 
         const mapBgRight = descImageEl ? descImageEl.querySelector('.radar-map-bg') : null;
         if (effectiveShowDopplerRight && mapBgRight && latestRainViewerData) {
-          const baseTilesRight = [
-            `https://basemaps.cartocdn.com/dark_all/${zoomRight}/${x_startRight}/${y_startRight}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomRight}/${x_startRight+1}/${y_startRight}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomRight}/${x_startRight}/${y_startRight+1}.png`,
-            `https://basemaps.cartocdn.com/dark_all/${zoomRight}/${x_startRight+1}/${y_startRight+1}.png`
-          ];
-          mapBgRight.style.backgroundImage = `
-            url('${baseTilesRight[0]}'), url('${baseTilesRight[1]}'), url('${baseTilesRight[2]}'), url('${baseTilesRight[3]}')
-          `;
+          const rightMapStyle = buildRadarBasemapStyles(zoomRight, x_startRight, y_startRight);
+          mapBgRight.style.backgroundImage = rightMapStyle.backgroundImage;
+          mapBgRight.style.backgroundPosition = rightMapStyle.backgroundPosition;
+          mapBgRight.style.backgroundSize = rightMapStyle.backgroundSize;
           mapBgRight.style.display = 'block';
         } else if (mapBgRight) {
           mapBgRight.style.backgroundImage = 'none';
@@ -10729,7 +10852,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
     // 3. Fallback to weather data if available
     if (typeof lastWeatherData !== 'undefined' && lastWeatherData && Array.isArray(lastWeatherData.hourly)) {
-      return lastWeatherData.hourly.slice(0, 24).some((hour, index) => {
+      return getUpcomingHourly(lastWeatherData).slice(0, 24).some((hour, index) => {
         let pop = typeof hour.pop === 'number' ? hour.pop : 0;
         let rainMm = (hour.rain && typeof hour.rain === 'object' && hour.rain['1h']) ? hour.rain['1h'] : (typeof hour.rain === 'number' ? hour.rain : 0);
         if (typeof TEST_HOURLY_RAIN !== 'undefined' && TEST_HOURLY_RAIN) {
@@ -13114,8 +13237,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '20d';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-12-03';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '20h';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-12-05';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -16842,14 +16965,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     e.stopPropagation();
     console.log('🔄 Time dial clicked - resetting API timer & forcing refresh...');
     
+    const wasAligned = autoRefreshAligned;
     stopAutoRefresh();
-    getLocalWeather();
     triggerClockHandsSpinAnimation();
     triggerSpaceshipRiseAnimation();
     if (CELESTIAL_ROTATION_ON_REFRESH && typeof window.triggerCelestialRotations === 'function') {
       window.triggerCelestialRotations();
     }
-    startAutoRefresh(currentRefreshMs, autoRefreshAligned);
+    if (wasAligned) {
+      getLocalWeather();
+    }
+    startAutoRefresh(currentRefreshMs, wasAligned);
     
     const targets = document.querySelectorAll('.clockGridItem-0, #analog-clock');
     targets.forEach(target => {
@@ -23213,7 +23339,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     
     wrapper.innerHTML = '';
     
-    const hourlyData = (data.hourly || []).slice(0, 24);
+    const hourlyData = getUpcomingHourly(data).slice(0, 24);
     if (hourlyData.length === 0) return;
     
     const temps = hourlyData.map(h => h.temp).filter(t => typeof t === 'number');
@@ -23582,7 +23708,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     }
     gradContainer.style.display = '';
     const gradCells = gradContainer.querySelectorAll('.hourly-gradient-cell');
-    const hourlyData = (data?.hourly || []).slice(0, 24);
+    const hourlyData = getUpcomingHourly(data).slice(0, 24);
     const isMobile = window.innerWidth <= 767;
     const topA = isMobile ? HOURLY_GRADIENT_OPACITY_TOP_MOBILE : HOURLY_GRADIENT_OPACITY_TOP_DESKTOP;
     const midA = isMobile ? HOURLY_GRADIENT_OPACITY_MID_MOBILE : HOURLY_GRADIENT_OPACITY_MID_DESKTOP;
@@ -25217,7 +25343,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       console.log("Tab hidden, skipping weather update to save API calls.");
       return; // <--- THIS IS CRITICAL. It stops the function here.
   }
-  // If visible, the code just continues downwards...
+
+  // 2. GUARD: Coalesce overlapping concurrent triggers for the same coordinates
+  const coordKey = `${LAT},${LON}`;
+  if (inFlightWeatherPromise && lastWeatherFetchCoords === coordKey) {
+    console.log('⏳ Weather fetch already in flight — sharing active request.');
+    return inFlightWeatherPromise;
+  }
 
     // quick guard for missing API key
     if (!API_KEY || API_KEY.includes('YOUR_PASTED_KEY_HERE')) {
@@ -25226,6 +25358,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       return;
     }
 
+    lastWeatherFetchCoords = coordKey;
+    inFlightWeatherPromise = (async () => {
     setLoading(true);
 
     try {
@@ -25261,34 +25395,42 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       let staleProxyFallback = null;
       console.log(`Fetching weather for LAT: ${LAT}, LON: ${LON}`);
       try {
-        const proxyRes = await fetchWithTimeout(getProxyUrl(), { cache: 'no-store' }, 6000);
+        const proxyRes = await fetchWithTimeout(getProxyUrl(), {}, PROXY_FETCH_TIMEOUT_MS);
         if (proxyRes.ok) {
           const proxyJson = await proxyRes.json();
           if (proxyJson && proxyJson.current) {
             const p = proxyJson._proxy;
-            const currentAgeSec = typeof proxyJson.current.dt === 'number'
-              ? Math.floor(Date.now() / 1000) - proxyJson.current.dt
-              : 0;
-            const proxyAgeSec = (p && typeof p.cache_age_seconds === 'number')
-              ? p.cache_age_seconds
-              : currentAgeSec;
-            const isProxyStale =
-              (p && p.cache_status === 'STALE_FALLBACK') ||
-              proxyAgeSec > PROXY_MAX_STALE_SECONDS ||
-              currentAgeSec > PROXY_MAX_STALE_SECONDS;
-
-            if (isProxyStale) {
-              staleProxyFallback = proxyJson;
+            if (p && p.cache_status === 'STALE_FALLBACK') {
+              // GoDaddy proxy already attempted OpenWeather upstream and served its cached 48-hour forecast;
+              // accept it here (0 extra direct OneCall requests!) and let alignWeatherDataToNow advance it to the current hour.
+              data = proxyJson;
               console.warn(
-                `⚠️ GoDaddy Sub-API returned stale data (${p?.cache_status || 'STALE'}, age ${proxyAgeSec}s > ${PROXY_MAX_STALE_SECONDS}s) — falling back to direct OpenWeather.`
+                `☁️ Weather GoDaddy Sub-API: STALE_FALLBACK (age ${p.cache_age_seconds}s) — advancing cached 48-hour forecast locally without extra direct OneCall call.`
               );
             } else {
-              data = proxyJson;
-              if (p) {
-                console.log(
-                  `☁️ Weather GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
-                  `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+              const currentAgeSec = typeof proxyJson.current.dt === 'number'
+                ? Math.floor(Date.now() / 1000) - proxyJson.current.dt
+                : 0;
+              const proxyAgeSec = (p && typeof p.cache_age_seconds === 'number')
+                ? p.cache_age_seconds
+                : currentAgeSec;
+              const isProxyStale =
+                proxyAgeSec > PROXY_MAX_STALE_SECONDS ||
+                currentAgeSec > PROXY_MAX_STALE_SECONDS;
+
+              if (isProxyStale) {
+                staleProxyFallback = proxyJson;
+                console.warn(
+                  `⚠️ GoDaddy Sub-API cache appears frozen (age ${proxyAgeSec}s > ${PROXY_MAX_STALE_SECONDS}s) — falling back to direct OpenWeather.`
                 );
+              } else {
+                data = proxyJson;
+                if (p) {
+                  console.log(
+                    `☁️ Weather GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
+                    `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+                  );
+                }
               }
             }
           }
@@ -25298,20 +25440,56 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
 
       if (!data) {
-        try {
-          const url = getUrl();
-          const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
-          if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-          data = await res.json();
-        } catch (directErr) {
-          if (staleProxyFallback) {
-            console.warn('Direct OpenWeather fallback also failed; using stale GoDaddy Sub-API data as last resort:', directErr);
-            data = staleProxyFallback;
-          } else {
-            throw directErr;
+        if (staleProxyFallback && Date.now() < directOwmBlockedUntil) {
+          console.info('⏸️ Direct OpenWeather is in 429 cooldown — advancing GoDaddy cached 48-hour forecast to current hour.');
+          data = staleProxyFallback;
+        } else {
+          try {
+            const url = getUrl();
+            const res = await fetchWithTimeout(url, { cache: 'no-store' }, 8000);
+            if (!res.ok) {
+              if (res.status === 429) {
+                directOwmBlockedUntil = Date.now() + DIRECT_OWM_429_COOLDOWN_MS;
+              }
+              throw new Error(`HTTP ${res.status} ${res.statusText}`);
+            }
+            data = await res.json();
+          } catch (directErr) {
+            if (staleProxyFallback) {
+              console.warn('Direct OpenWeather fallback also failed; advancing GoDaddy cached 48-hour forecast to current hour:', directErr);
+              data = staleProxyFallback;
+            } else {
+              // Last-resort iPhone cellular/offline recovery: restore last good payload from localStorage
+              try {
+                const savedRaw = localStorage.getItem(WEATHER_LAST_GOOD_STORAGE_KEY);
+                if (savedRaw) {
+                  const savedJson = JSON.parse(savedRaw);
+                  if (savedJson && savedJson.current) {
+                    console.warn('📱 Network/API unavailable on startup — restoring last saved weather snapshot from localStorage:', directErr);
+                    data = savedJson;
+                  }
+                }
+              } catch (storageErr) {}
+              if (!data) {
+                throw directErr;
+              }
+            }
           }
         }
       }
+
+      // Persist latest valid payload to localStorage for instant iPhone cellular/offline resilience
+      try {
+        if (data && data.current) {
+          localStorage.setItem(WEATHER_LAST_GOOD_STORAGE_KEY, JSON.stringify(data));
+        }
+      } catch (storageSaveErr) {}
+
+      // Trim any expired past hours & promote current-hour forecast if payload was served from cache
+      alignWeatherDataToNow(data);
+      lastRenderedHourSec = Math.floor(Date.now() / 3600000) * 3600;
+      lastWeatherFetchTs = Date.now();
+      window._weatherStartupRetryCount = 0;
 
       await Promise.allSettled([radarStationPromise, rainViewerPromise]);
 
@@ -25335,29 +25513,21 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       window.lastWeatherData = data;
       lastWeatherData = data; // Set the module-scoped variable as well for format buttons!
       
-      // Update dynamic temperature range from weekly data
-      updateTempRange(data);
-      
-      // Update scrolling gradient overlay color based on most popular 8-day high temp
-      updateGradientOverlay(data);
-      
-      // Update lower scrolling gradient overlay based on most popular 24-hour temp
-      updateHourlyGradientOverlay(data);
-      
-      // Update dynamic rain animation state based on precipitation rates
-      updateRainAnimationState(data);
-      
-      // Update dynamic snow animation state based on precipitation rates
-      updateSnowAnimationState(data);
-      
-      // Update dynamic night sky starfield opacity
-      updateStarfieldOpacity(data);
-      if (typeof refreshStarfieldTempColors === 'function') {
-        refreshStarfieldTempColors(data);
-      }
-      if (typeof updateStarfieldMask === 'function') {
-        setTimeout(updateStarfieldMask, 200);
-      }
+      // Isolate each cosmetic/range helper so no single failure can skip rendering the forecast UI on mobile
+      try { updateTempRange(data); } catch (e) { console.warn('Error in updateTempRange:', e); }
+      try { updateGradientOverlay(data); } catch (e) { console.warn('Error in updateGradientOverlay:', e); }
+      try { updateHourlyGradientOverlay(data); } catch (e) { console.warn('Error in updateHourlyGradientOverlay:', e); }
+      try { updateRainAnimationState(data); } catch (e) { console.warn('Error in updateRainAnimationState:', e); }
+      try { updateSnowAnimationState(data); } catch (e) { console.warn('Error in updateSnowAnimationState:', e); }
+      try {
+        updateStarfieldOpacity(data);
+        if (typeof refreshStarfieldTempColors === 'function') {
+          refreshStarfieldTempColors(data);
+        }
+        if (typeof updateStarfieldMask === 'function') {
+          setTimeout(updateStarfieldMask, 200);
+        }
+      } catch (e) { console.warn('Error in starfield update:', e); }
       
       try {
         updateFields(data);
@@ -25472,6 +25642,23 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       console.error('Error fetching weather:', err);
       setPlaceholders();
       
+      // Even if weather API fails on a cold device, still render Sun, Earth & 6 NOAA Solar Gauges
+      try {
+        createEarthImageIfMissing();
+        createWorldClocksIfMissing();
+        createSunImageIfMissing();
+        const sunsRow = document.getElementById('suns-row-wrapper');
+        if (sunsRow) sunsRow.style.opacity = 'var(--sun-image-opacity, 1)';
+        const sun = document.getElementById('sun-image-container');
+        if (sun) sun.style.opacity = 'var(--sun-image-opacity, 1)';
+        const sunColLeft = document.getElementById('sun-col-left');
+        if (sunColLeft) sunColLeft.style.opacity = '1';
+        const sunColRight = document.getElementById('sun-col-right');
+        if (sunColRight) sunColRight.style.opacity = '1';
+        const earth = document.getElementById('earth-image-container');
+        if (earth) earth.style.opacity = '1';
+      } catch (celestialErr) {}
+
       // Hide loader even if the API completely fails so we aren't trapped
       const loader = document.getElementById('startup-loader');
       if (loader) {
@@ -25482,18 +25669,26 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
       triggerOdometerStartupReveal();
 
-      // Automatic single retry on initial startup failure (e.g. transient mobile cellular hiccup)
-      if (!lastWeatherData && !window._weatherStartupRetryScheduled) {
+      // Stepped startup retries on iPhone cellular cold-start (3s, 10s, 25s) until weather loads
+      const retryDelays = [3000, 10000, 25000];
+      const attemptIdx = window._weatherStartupRetryCount || 0;
+      if (!lastWeatherData && !window._weatherStartupRetryScheduled && attemptIdx < retryDelays.length) {
         window._weatherStartupRetryScheduled = true;
-        console.warn('Scheduling automatic weather startup retry in 3s...');
+        window._weatherStartupRetryCount = attemptIdx + 1;
+        const delayMs = retryDelays[attemptIdx];
+        console.warn(`Scheduling automatic weather startup retry #${attemptIdx + 1} in ${delayMs / 1000}s...`);
         setTimeout(() => {
           window._weatherStartupRetryScheduled = false;
           getLocalWeather();
-        }, 3000);
+        }, delayMs);
       }
     } finally {
+      inFlightWeatherPromise = null;
       setLoading(false);
     }
+    })();
+
+    return inFlightWeatherPromise;
   }
 
   // Auto-refresh control (supports clock-aligned scheduling)
@@ -25952,12 +26147,21 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       updateSimpleMonthContent();
       updateLeftCircleTime();
       
-      // Periodically refresh alerts every 10 seconds to auto-expire them in real-time
+      // Periodically refresh alerts & check top-of-hour rollover every 10 seconds
       alertCheckCounter++;
       if (alertCheckCounter >= 100) {
         alertCheckCounter = 0;
         if (lastWeatherData) {
-          updateAlerts(lastWeatherData);
+          const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
+          if (lastRenderedHourSec && currentHourStartSec > lastRenderedHourSec) {
+            lastRenderedHourSec = currentHourStartSec;
+            alignWeatherDataToNow(lastWeatherData);
+            try { updateHourlyGradientOverlay(lastWeatherData); } catch (e) {}
+            try { updateFields(lastWeatherData); } catch (e) {}
+            try { updateHourlyForecast(lastWeatherData); } catch (e) {}
+          } else {
+            updateAlerts(lastWeatherData);
+          }
         }
       }
     }, 100);
@@ -26140,24 +26344,37 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // Add this at the very end of your file
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      console.log("Tab is active again! Fetching fresh weather immediately.");
-      getLocalWeather().then(() => {
-        // Multiple repositioning attempts to ensure correct placement
+      const repositionPointers = () => {
         if (lastWeatherData) {
-          console.log('Repositioning pointer after visibility change (attempt 1)...');
           updateTempPointer(lastWeatherData);
-          
-          setTimeout(() => {
-            console.log('Repositioning pointer after visibility change (attempt 2)...');
-            updateTempPointer(lastWeatherData);
-          }, 250);
-          
-          setTimeout(() => {
-            console.log('Repositioning pointer after visibility change (attempt 3)...');
-            updateTempPointer(lastWeatherData);
-          }, 600);
+          setTimeout(() => { if (lastWeatherData) updateTempPointer(lastWeatherData); }, 250);
+          setTimeout(() => { if (lastWeatherData) updateTempPointer(lastWeatherData); }, 600);
         }
-      });
+      };
+
+      const ageMs = lastWeatherFetchTs ? (Date.now() - lastWeatherFetchTs) : Infinity;
+      if (ageMs < currentRefreshMs && lastWeatherData) {
+        console.log(`Tab visible — weather data still fresh (${Math.round(ageMs / 1000)}s old < ${Math.round(currentRefreshMs / 1000)}s), skipping extra fetch.`);
+        const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
+        if (lastRenderedHourSec && currentHourStartSec > lastRenderedHourSec) {
+          lastRenderedHourSec = currentHourStartSec;
+          alignWeatherDataToNow(lastWeatherData);
+          try { updateHourlyGradientOverlay(lastWeatherData); } catch (e) {}
+          try { updateFields(lastWeatherData); } catch (e) {}
+          try { updateHourlyForecast(lastWeatherData); } catch (e) {}
+        }
+        repositionPointers();
+        return;
+      }
+
+      console.log("Tab active after interval — refreshing weather & resetting 5-min timer.");
+      const wasAligned = autoRefreshAligned;
+      startAutoRefresh(currentRefreshMs, wasAligned);
+      if (inFlightWeatherPromise) {
+        inFlightWeatherPromise.then(repositionPointers);
+      } else {
+        repositionPointers();
+      }
     }
   });
 
@@ -26231,6 +26448,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       // CSS variable repositioning (lightweight — runs immediately inside debounce)
       if (typeof updateWorldClockHands === 'function') updateWorldClockHands();
       if (typeof applyScrollTopButtonConfig === 'function') applyScrollTopButtonConfig();
+      if (typeof applyRadarBasemapConfig === 'function') applyRadarBasemapConfig();
       document.documentElement.style.setProperty('--circle-cell-top', isMobile ? CIRCLE_CELL_TOP_MOBILE : CIRCLE_CELL_TOP_DESKTOP);
       document.documentElement.style.setProperty('--fragile-y-offset', isMobile ? FRAGILE_ELEMENTS_Y_OFFSET_MOBILE : FRAGILE_ELEMENTS_Y_OFFSET_DESKTOP);
       document.documentElement.style.setProperty('--day0-lines-opacity', isMobile ? DAY0_LINES_OPACITY_MOBILE : DAY0_LINES_OPACITY_DESKTOP);

@@ -2,13 +2,14 @@
 """
 =============================================================================
 🤖 SKY ROBOT - Backend Automation Script
-Version: 20d
-Last Updated: 2026-12-03 02:07 pm
+Version: 20h
+Last Updated: 2026-12-03 03:40 pm
 =============================================================================
 Description:
 Fetches weather, UV, and solar flare data to maintain the db.json database.
 
 Changelog / Metadata:
+- 2026-12-03 02:54 pm: Routed OpenWeather UV fetch through shared GoDaddy onecall-proxy.php (288/day cap) with hourly UV fallback and try/except guard so HTTP 429 never interrupts NOAA solar peak logging.
 - 2026-11-08 11:25 am: Added division-based peak duration tracking (pk_flr_dur_mins, pk_r_dur_mins, pk_g_dur_mins, pk_s_dur_mins, pk_bz_dur_mins, pk_w_dur_mins) for the 4th peak line ("for 1hr 13m").
 - 2026-11-08 09:33 am: Added peak timestamp tracking (pk_flr_time, pk_r_time, pk_g_time, pk_s_time, pk_bz_time, pk_w_time) for all 6 sun gauges.
 - 2026-10-15: Added NOAA GOES >=10 MeV Proton Flux integration for Solar Radiation Storms (S-Scale: S0-S5).
@@ -42,15 +43,43 @@ print("🤖 SKY ROBOT: Waking up...")
 API_KEY = "d1a7fcdb2d6f38c6b216b37322444de9"
 LAT = 36.10336
 LON = -95.92734
+PROXY_URL = f"https://randymillerportfolio.com/api/onecall-proxy.php?lat={LAT}&lon={LON}&units=imperial"
 WEATHER_URL = f"https://api.openweathermap.org/data/3.0/onecall?lat={LAT}&lon={LON}&appid={API_KEY}&exclude=minutely,hourly,alerts&units=imperial"
 
-# 1. Fetch REAL data from the internet
-print("🤖 SKY ROBOT: Reaching out to OpenWeather API...")
-req = urllib.request.urlopen(WEATHER_URL)
-live_data = json.loads(req.read())
+# 1. Fetch REAL UV data via shared GoDaddy Sub-API cache first (0 extra OneCall calls when cache is warm)
+live_data = {}
+real_uv = 0.0
+print("🤖 SKY ROBOT: Reaching out to shared GoDaddy Weather Sub-API...")
+try:
+    proxy_req = urllib.request.Request(PROXY_URL, headers={"User-Agent": "SkyRobot/2.0"})
+    with urllib.request.urlopen(proxy_req, timeout=10) as resp:
+        live_data = json.loads(resp.read())
+    proxy_meta = live_data.get("_proxy", {})
+    print(f"🤖 SKY ROBOT: Sub-API status={proxy_meta.get('cache_status', 'OK')} (calls today: {proxy_meta.get('calls_today', '?')})")
+except Exception as proxy_err:
+    print(f"⚠️ SKY ROBOT: Sub-API unreachable ({proxy_err}), trying direct OpenWeather...")
+    try:
+        direct_req = urllib.request.Request(WEATHER_URL, headers={"User-Agent": "SkyRobot/2.0"})
+        with urllib.request.urlopen(direct_req, timeout=10) as resp:
+            live_data = json.loads(resp.read())
+    except Exception as owm_err:
+        print(f"⚠️ SKY ROBOT: Direct OpenWeather also unavailable ({owm_err}); continuing with NOAA solar feeds.")
 
-real_uv = live_data.get("current", {}).get("uvi", 0.0)
-print(f"🤖 SKY ROBOT: OpenWeather says the current UV is {real_uv}")
+if isinstance(live_data, dict) and live_data:
+    now_hour_sec = int(datetime.now(timezone.utc).timestamp() // 3600) * 3600
+    curr_obj = live_data.get("current", {}) or {}
+    curr_dt = curr_obj.get("dt", 0) or 0
+    # If cached current is >1h old, extract current hour's UV from the 48-hour forecast array
+    if (now_hour_sec - curr_dt) >= 3600 and isinstance(live_data.get("hourly"), list):
+        upcoming = [h for h in live_data["hourly"] if isinstance(h, dict) and (h.get("dt", 0) or 0) >= now_hour_sec]
+        if upcoming and isinstance(upcoming[0].get("uvi"), (int, float)):
+            real_uv = float(upcoming[0]["uvi"])
+        else:
+            real_uv = float(curr_obj.get("uvi", 0.0) or 0.0)
+    else:
+        real_uv = float(curr_obj.get("uvi", 0.0) or 0.0)
+
+print(f"🤖 SKY ROBOT: Current UV is {real_uv}")
 
 now_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
