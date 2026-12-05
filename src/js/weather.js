@@ -1,8 +1,9 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 20h
-// Last Updated: 2026-12-05 10:42 am
+// Version: 20i
+// Last Updated: 2026-12-05 01:45 pm
 // Changelog:
+// - 2026-12-05 01:41 pm: Added Sizzling Sun 3-stage click zoom (100% -> 150% -> 200% -> reset) + free drag positioning with pure lighten blend mode above all sun gauges (plus SUN_ZOOM_Z_MODE = 'above' | 'under' JCV).
 // - 2026-12-05 10:40 am: Replaced watermarked unauthenticated CARTO dark_all Doppler basemap tiles ("API KEY REQUIRED") with keyless Esri World Dark Gray Reference + Base tiles (plus optional RADAR_CARTO_API_KEY & RADAR_MAP_BG_* JCVs).
 // - 2026-12-03 03:38 pm: Fixed iPhone blank weather startup (where only Orrery, 5 clocks, and up-arrow showed) via same-origin proxy URL, 15s cellular-safe proxy timeout, localStorage last-good payload fallback, isolated pre-render try/catch guards, and guaranteed Sun/Earth/Solar-Gauge rendering.
 // - 2026-12-03 02:55 pm: Added in-flight weather fetch lock, throttled visibilitychange refreshes to respect the 5-min interval, eliminated duplicate fetch in handleTimeDialReset, and kept STALE_FALLBACK behind onecall-proxy.php to enforce the 288/day OneCall ceiling.
@@ -9610,8 +9611,38 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   const SUN_MASK_POSITION_Y_MOBILE = '50%';           // EDITABLE Mobile: Mask center Y position
   const SUN_IMAGE_OPACITY_DESKTOP = 1.0;              // EDITABLE Desktop: Overall opacity (0.0 to 1.0)
   const SUN_IMAGE_OPACITY_MOBILE = 1.0;               // EDITABLE Mobile: Overall opacity (0.0 to 1.0)
-  const SUN_IMAGE_BLEND_MODE_DESKTOP = 'plus-lighter';  // EDITABLE Desktop: Blend mode on dark background ('lighten', 'screen', 'plus-lighter', etc.)
-  const SUN_IMAGE_BLEND_MODE_MOBILE = 'plus-lighter';   // EDITABLE Mobile: Blend mode on dark background ('plus-lighter' prevents brightness dips)
+  const SUN_IMAGE_BLEND_MODE_DESKTOP = 'plus-lighter';  // EDITABLE Desktop: Inner frame-to-frame crossfade blend ('plus-lighter' prevents brightness dips)
+  const SUN_IMAGE_BLEND_MODE_MOBILE = 'plus-lighter';   // EDITABLE Mobile: Inner frame-to-frame crossfade blend
+
+  // =========================================================================
+  // --- Sizzling Sun Interactive Click-Zoom, Drag & Z-Layer Controls (JCV) ---
+  // 1st click -> 150%, 2nd click -> 200%, 3rd click -> reset to 100% & home position.
+  // Dragging lets you slide the big Sun away from gauge clutter anywhere on screen.
+  // =========================================================================
+  const SUN_ZOOM_ENABLED = true;                          // EDITABLE: Enable 150% -> 200% -> 100% click zoom cycle
+  const SUN_ZOOM_STEP_1_SCALE_DESKTOP = 1.5;              // EDITABLE Desktop: 1st click scale (1.5 = 150%)
+  const SUN_ZOOM_STEP_1_SCALE_MOBILE = 1.5;               // EDITABLE Mobile: 1st click scale (1.5 = 150%)
+  const SUN_ZOOM_STEP_2_SCALE_DESKTOP = 2.0;              // EDITABLE Desktop: 2nd click scale (2.0 = 200%)
+  const SUN_ZOOM_STEP_2_SCALE_MOBILE = 2.0;               // EDITABLE Mobile: 2nd click scale (2.0 = 200%)
+  const SUN_ZOOM_TRANSITION_MS_DESKTOP = 360;             // EDITABLE Desktop: Smooth zoom & snap-home duration in ms
+  const SUN_ZOOM_TRANSITION_MS_MOBILE = 360;              // EDITABLE Mobile: Smooth zoom & snap-home duration in ms
+  const SUN_DRAG_ENABLED = true;                          // EDITABLE: Allow dragging the Sun to reposition away from gauges
+  const SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP = true;         // EDITABLE Desktop: Allow dragging even at 100% scale (resets on cycle)
+  const SUN_DRAG_AT_DEFAULT_SCALE_MOBILE = false;         // EDITABLE Mobile: false keeps 1-finger page scroll at 100%, drags when zoomed (150%/200%)
+  const SUN_DRAG_CLICK_THRESHOLD_PX = 6;                  // EDITABLE: Pointer movement (px) separating a click from a drag
+  const SUN_CONTAINER_BLEND_MODE_DESKTOP = 'lighten';     // EDITABLE Desktop: Outer Sun blend over gauges & dark purple bg ('lighten')
+  const SUN_CONTAINER_BLEND_MODE_MOBILE = 'lighten';      // EDITABLE Mobile: Outer Sun blend over gauges & dark purple bg ('lighten')
+  const SUN_ZOOM_Z_MODE = 'above';                        // EDITABLE: 'above' (above all sun gauges/clocks/orrery) or 'under' (under all sun gauges)
+  const SUN_ZOOM_Z_INDEX_ABOVE_DESKTOP = 500;             // EDITABLE Desktop: z-index when SUN_ZOOM_Z_MODE === 'above'
+  const SUN_ZOOM_Z_INDEX_ABOVE_MOBILE = 500;              // EDITABLE Mobile: z-index when SUN_ZOOM_Z_MODE === 'above'
+  const SUN_ZOOM_Z_INDEX_UNDER_DESKTOP = 1;               // EDITABLE Desktop: z-index when SUN_ZOOM_Z_MODE === 'under'
+  const SUN_ZOOM_Z_INDEX_UNDER_MOBILE = 1;                // EDITABLE Mobile: z-index when SUN_ZOOM_Z_MODE === 'under'
+  const SUN_GAUGES_Z_INDEX_DESKTOP = 5;                   // EDITABLE Desktop: Sun gauges z-index (sits below 500 in 'above', above 1 in 'under')
+  const SUN_GAUGES_Z_INDEX_MOBILE = 5;                    // EDITABLE Mobile: Sun gauges z-index
+
+  let sunZoomStep = 0;   // 0 = 100% default, 1 = 150%, 2 = 200%
+  let sunPanXVw = 0;     // Dragged horizontal offset in vw
+  let sunPanYVw = 0;     // Dragged vertical offset in vw
 
   // =========================================================================
   // --- Earth Sizing & Position Controls (JCV) ---
@@ -11392,6 +11423,25 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     if (existingSymbolCircle) existingSymbolCircle.setAttribute('r', String(activeSymbolRadius));
     const existingSymbolDot = document.querySelector('#sun-sizzle-loader .sun-loader-symbol-dot');
     if (existingSymbolDot) existingSymbolDot.setAttribute('r', String(activeDotRadius));
+
+    // Sizzling Sun Interactive Zoom, Drag & Z-Layer Variables (JCV)
+    const activeSunBlend = isMobile ? SUN_CONTAINER_BLEND_MODE_MOBILE : SUN_CONTAINER_BLEND_MODE_DESKTOP;
+    const activeZAbove = isMobile ? SUN_ZOOM_Z_INDEX_ABOVE_MOBILE : SUN_ZOOM_Z_INDEX_ABOVE_DESKTOP;
+    const activeZUnder = isMobile ? SUN_ZOOM_Z_INDEX_UNDER_MOBILE : SUN_ZOOM_Z_INDEX_UNDER_DESKTOP;
+    const activeSunZ = (String(SUN_ZOOM_Z_MODE).toLowerCase() === 'under') ? activeZUnder : activeZAbove;
+    const activeGaugesZ = isMobile ? SUN_GAUGES_Z_INDEX_MOBILE : SUN_GAUGES_Z_INDEX_DESKTOP;
+    const activeZoomTransMs = isMobile ? SUN_ZOOM_TRANSITION_MS_MOBILE : SUN_ZOOM_TRANSITION_MS_DESKTOP;
+    const activeStep1Scale = isMobile ? SUN_ZOOM_STEP_1_SCALE_MOBILE : SUN_ZOOM_STEP_1_SCALE_DESKTOP;
+    const activeStep2Scale = isMobile ? SUN_ZOOM_STEP_2_SCALE_MOBILE : SUN_ZOOM_STEP_2_SCALE_DESKTOP;
+    const activeZoomScale = sunZoomStep === 1 ? activeStep1Scale : (sunZoomStep === 2 ? activeStep2Scale : 1);
+
+    document.documentElement.style.setProperty('--sun-container-blend-mode', activeSunBlend);
+    document.documentElement.style.setProperty('--sun-active-z-index', String(activeSunZ));
+    document.documentElement.style.setProperty('--sun-gauges-z-index', String(activeGaugesZ));
+    document.documentElement.style.setProperty('--sun-zoom-transition-ms', `${activeZoomTransMs}ms`);
+    document.documentElement.style.setProperty('--sun-zoom-scale', String(activeZoomScale));
+    document.documentElement.style.setProperty('--sun-pan-x', `${sunPanXVw.toFixed(3)}vw`);
+    document.documentElement.style.setProperty('--sun-pan-y', `${sunPanYVw.toFixed(3)}vw`);
 
     // Earth Inner Scale
     const isEarthInnerAutoDesktop = isAutoCelestialDimension(EARTH_IMAGE_INNER_SCALE_DESKTOP);
@@ -13237,7 +13287,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '20h';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_NUMBER = '20i';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
   const VERSION_DATE = '2026-12-05';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
@@ -20463,15 +20513,17 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       c.style.clipPath = 'circle(var(--sun-mask-radius, 49.5%) at 50% var(--sun-mask-position-y, 50%))';
       c.style.WebkitClipPath = 'circle(var(--sun-mask-radius, 49.5%) at 50% var(--sun-mask-position-y, 50%))';
       c.style.position = 'relative';
+      c.style.zIndex = 'var(--sun-active-z-index, 500)';
       c.style.opacity = '0';
-      c.style.transition = 'opacity 1s ease';
-      c.style.mixBlendMode = 'var(--sun-image-blend-mode, lighten)';
+      c.style.transition = 'opacity 1s ease, transform var(--sun-zoom-transition-ms, 360ms) cubic-bezier(0.22, 1, 0.36, 1)';
+      c.style.mixBlendMode = 'var(--sun-container-blend-mode, lighten)';
       c.style.backgroundColor = 'transparent';
       c.style.flexShrink = '0';
+      c.style.transformOrigin = '50% 50%';
       c.style.webkitBackfaceVisibility = 'hidden';
       c.style.backfaceVisibility = 'hidden';
-      c.style.webkitTransform = 'translate3d(0, 0, 0)';
-      c.style.transform = 'translate3d(0, 0, 0)';
+      c.style.webkitTransform = 'translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1))';
+      c.style.transform = 'translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1))';
 
       const durVar = '--sun-sizzle-crossfade-duration, 70ms';
 
@@ -20480,6 +20532,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       im.className = 'sun-image sun-image-layer-a';
       if (!deferInitialImage && initialUrl) im.src = initialUrl;
       im.alt = altText;
+      im.draggable = false;
       im.style.width = 'var(--sun-image-inner-scale, 36.7vw)';
       im.style.height = 'var(--sun-image-inner-scale, 36.7vw)';
       im.style.position = 'absolute';
@@ -20505,6 +20558,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       imB.className = 'sun-image sun-image-layer-b';
       if (!deferInitialImage && initialUrl) imB.src = initialUrl;
       imB.alt = altText + ' Buffer';
+      imB.draggable = false;
       imB.style.width = 'var(--sun-image-inner-scale, 36.7vw)';
       imB.style.height = 'var(--sun-image-inner-scale, 36.7vw)';
       imB.style.position = 'absolute';
@@ -20530,6 +20584,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       imRot.className = 'sun-image sun-image-layer-rot';
       if (!deferInitialImage && initialUrl) imRot.src = initialUrl;
       imRot.alt = altText + ' Rotation';
+      imRot.draggable = false;
       imRot.style.width = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRot.style.height = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRot.style.position = 'absolute';
@@ -20553,6 +20608,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       imRotB.className = 'sun-image sun-image-layer-rot-b';
       if (!deferInitialImage && initialUrl) imRotB.src = initialUrl;
       imRotB.alt = altText + ' Rotation Buffer';
+      imRotB.draggable = false;
       imRotB.style.width = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRotB.style.height = 'var(--sun-rotation-inner-scale, var(--sun-image-inner-scale, 36.7vw))';
       imRotB.style.position = 'absolute';
@@ -20631,6 +20687,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       imB.className = 'earth-image earth-layer-b';
       imB.src = initialUrl;
       imB.alt = altText + ' Buffer';
+      imB.draggable = false;
       imB.style.width = 'var(--earth-image-inner-scale, 23.2vw)';
       imB.style.height = 'var(--earth-image-inner-scale, 23.2vw)';
       imB.style.position = 'absolute';
@@ -20707,7 +20764,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       col.style.position = 'relative';
       col.style.flexShrink = '0';
       col.style.backgroundColor = 'transparent';
-      col.style.mixBlendMode = 'var(--sun-image-blend-mode, lighten)';
+      // Keep column wrapper mix-blend-mode normal so #sun-image-container's z-index participates directly against gauges & page
+      col.style.mixBlendMode = 'normal';
 
       col.appendChild(circleObj.container);
 
@@ -20805,7 +20863,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       mainWrapper.style.gap = '0'; // Controlled individually via left and right gap margins on all 4 objects
       mainWrapper.style.margin = 'var(--celestial-row-margin-top, var(--sun-image-margin-top, 0vw)) auto 0';
       mainWrapper.style.backgroundColor = 'transparent';
-      mainWrapper.style.mixBlendMode = 'var(--sun-image-blend-mode, lighten)';
+      // Keep row wrapper mix-blend-mode normal so #sun-image-container z-index floats above/under gauges, clocks, and Orrery freely
+      mainWrapper.style.mixBlendMode = 'normal';
       mainWrapper.style.opacity = '0';
       mainWrapper.style.transition = 'opacity 1s ease';
 
@@ -20869,15 +20928,120 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       mainWrapper = leftCol;
     }
 
-    // Interactivity: On-demand single cycle rotation when clicked or touched
-    if (CELESTIAL_ROTATION_ON_CLICK) {
+    // Interactivity: Sizzling Sun 3-stage click zoom (100% -> 150% -> 200% -> 100%) + free drag
+    if (leftSun && leftSun.container && (SUN_ZOOM_ENABLED || SUN_DRAG_ENABLED)) {
+      const sunEl = leftSun.container;
+      let activePointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartPanXVw = 0;
+      let dragStartPanYVw = 0;
+      let pointerMovedEnough = false;
+
+      const syncSunTransformVars = (isDraggingNow = false) => {
+        const isMob = window.innerWidth <= 767;
+        const s1 = isMob ? SUN_ZOOM_STEP_1_SCALE_MOBILE : SUN_ZOOM_STEP_1_SCALE_DESKTOP;
+        const s2 = isMob ? SUN_ZOOM_STEP_2_SCALE_MOBILE : SUN_ZOOM_STEP_2_SCALE_DESKTOP;
+        const scaleVal = sunZoomStep === 1 ? s1 : (sunZoomStep === 2 ? s2 : 1);
+        const canDragNow = SUN_DRAG_ENABLED && (
+          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
+        );
+
+        document.documentElement.style.setProperty('--sun-zoom-scale', String(scaleVal));
+        document.documentElement.style.setProperty('--sun-pan-x', `${sunPanXVw.toFixed(3)}vw`);
+        document.documentElement.style.setProperty('--sun-pan-y', `${sunPanYVw.toFixed(3)}vw`);
+
+        sunEl.classList.toggle('is-sun-zoomed', sunZoomStep > 0);
+        sunEl.style.touchAction = canDragNow ? 'none' : 'pan-y';
+        sunEl.style.cursor = isDraggingNow
+          ? 'grabbing'
+          : (sunZoomStep > 0 || (SUN_DRAG_ENABLED && !isMob && SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP) ? 'grab' : 'pointer');
+        sunEl.style.transition = isDraggingNow
+          ? 'opacity 1s ease, transform 0ms linear'
+          : 'opacity 1s ease, transform var(--sun-zoom-transition-ms, 360ms) cubic-bezier(0.22, 1, 0.36, 1)';
+      };
+
+      syncSunTransformVars(false);
+      sunEl.setAttribute('role', 'button');
+      sunEl.setAttribute('title', 'Click to zoom (150% / 200% / reset) · Drag to move');
+
+      sunEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const isMob = window.innerWidth <= 767;
+        const canDragNow = SUN_DRAG_ENABLED && (
+          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
+        );
+        activePointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartPanXVw = sunPanXVw;
+        dragStartPanYVw = sunPanYVw;
+        pointerMovedEnough = false;
+        if (canDragNow && sunEl.setPointerCapture) {
+          try { sunEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (e.pointerType === 'mouse') {
+          e.preventDefault();
+        }
+      });
+
+      sunEl.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId) return;
+        const isMob = window.innerWidth <= 767;
+        const canDragNow = SUN_DRAG_ENABLED && (
+          sunZoomStep > 0 || (isMob ? SUN_DRAG_AT_DEFAULT_SCALE_MOBILE : SUN_DRAG_AT_DEFAULT_SCALE_DESKTOP)
+        );
+        if (!canDragNow) return;
+
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (!pointerMovedEnough && Math.hypot(dx, dy) >= SUN_DRAG_CLICK_THRESHOLD_PX) {
+          pointerMovedEnough = true;
+        }
+        if (pointerMovedEnough) {
+          const vwFactor = 100 / Math.max(1, window.innerWidth);
+          sunPanXVw = dragStartPanXVw + dx * vwFactor;
+          sunPanYVw = dragStartPanYVw + dy * vwFactor;
+          syncSunTransformVars(true);
+        }
+      });
+
+      const finishSunPointer = (e) => {
+        if (activePointerId !== e.pointerId) return;
+        if (sunEl.hasPointerCapture && sunEl.hasPointerCapture(e.pointerId)) {
+          try { sunEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        const wasDrag = pointerMovedEnough;
+        activePointerId = null;
+        pointerMovedEnough = false;
+
+        if (!wasDrag && e.type === 'pointerup' && SUN_ZOOM_ENABLED) {
+          sunZoomStep = (sunZoomStep + 1) % 3;
+          if (sunZoomStep === 0) {
+            // Reset position smoothly back to home when returning from 200% to 100%
+            sunPanXVw = 0;
+            sunPanYVw = 0;
+          }
+        }
+        syncSunTransformVars(false);
+      };
+
+      sunEl.addEventListener('pointerup', finishSunPointer);
+      sunEl.addEventListener('pointercancel', finishSunPointer);
+      sunEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+      });
+    } else if (CELESTIAL_ROTATION_ON_CLICK) {
       leftCol.style.cursor = 'pointer';
       leftCol.setAttribute('role', 'button');
       leftCol.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof window.triggerSunRotation === 'function') window.triggerSunRotation();
       });
+    }
 
+    if (CELESTIAL_ROTATION_ON_CLICK) {
       rightCol.style.cursor = 'pointer';
       rightCol.setAttribute('role', 'button');
       rightCol.addEventListener('click', (e) => {
@@ -25605,7 +25769,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const sun = document.getElementById('sun-image-container');
         if (sun) sun.style.opacity = 'var(--sun-image-opacity, 1)';
         const sunsRow = document.getElementById('suns-row-wrapper');
-        if (sunsRow) sunsRow.style.opacity = 'var(--sun-image-opacity, 1)';
+        if (sunsRow) sunsRow.style.opacity = '1';
         const sunRight = document.getElementById('sun-image-container-right');
         if (sunRight) sunRight.style.opacity = 'var(--sun-image-opacity, 1)';
         const sunColLeft = document.getElementById('sun-col-left');
@@ -25648,7 +25812,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         createWorldClocksIfMissing();
         createSunImageIfMissing();
         const sunsRow = document.getElementById('suns-row-wrapper');
-        if (sunsRow) sunsRow.style.opacity = 'var(--sun-image-opacity, 1)';
+        if (sunsRow) sunsRow.style.opacity = '1';
         const sun = document.getElementById('sun-image-container');
         if (sun) sun.style.opacity = 'var(--sun-image-opacity, 1)';
         const sunColLeft = document.getElementById('sun-col-left');

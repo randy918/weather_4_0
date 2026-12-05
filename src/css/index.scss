@@ -1,8 +1,9 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 20h
-// Last Updated: 2026-12-03 03:40 pm
+// Version: 20i
+// Last Updated: 2026-12-05 01:45 pm
 // Changelog:
+// - 2026-12-05 01:41 pm: Added z-index & pure lighten blend support on #sun-image-container and .celestial-clock-column for Sizzling Sun 150%/200% click-zoom & free drag.
 // - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside .sun-sizzle-loader with linear astronomical Sun symbol (☉) (.sun-loader-symbol-circle + .sun-loader-symbol-dot).
 // - 2026-12-02 07:29 pm: Added pulsating Sun-size circle + linear Mars symbol (♂) loading placeholder (.sun-sizzle-loader) driven by --sun-loader-* JCV variables.
 // - 2026-11-19 04:46 pm: Replaced .daily-bar-shadow-clip / .daily-bar-shadow mix-blend-mode:multiply child layers with direct CSS background-image gradients on .hiItem and .loItem::after to prevent iOS Safari GPU layer eviction on 8-day forecast images.
@@ -2621,6 +2622,7 @@ main {
     width: var(--celestial-dial-size, var(--world-clock-size, 13.5vw));
     flex-shrink: 0;
     position: relative;
+    z-index: var(--sun-gauges-z-index, 5);
     box-sizing: border-box;
 
     .world-clock-dial {
@@ -3043,7 +3045,7 @@ main {
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    mix-blend-mode: var(--sun-image-blend-mode, lighten);
+    mix-blend-mode: normal;
     background-color: transparent;
 
     &:hover .sun-label {
@@ -3070,15 +3072,17 @@ main {
     clip-path: circle(var(--sun-mask-radius, 49.5%) at 50% var(--sun-mask-position-y, 50%));
     -webkit-clip-path: circle(var(--sun-mask-radius, 49.5%) at 50% var(--sun-mask-position-y, 50%));
     position: relative;
+    z-index: var(--sun-active-z-index, 500);
     opacity: 0;
-    transition: opacity 1s ease, margin-top 0.3s ease;
-    mix-blend-mode: var(--sun-image-blend-mode, lighten);
+    transition: opacity 1s ease, margin-top 0.3s ease, transform var(--sun-zoom-transition-ms, 360ms) cubic-bezier(0.22, 1, 0.36, 1);
+    mix-blend-mode: var(--sun-container-blend-mode, lighten);
     background-color: transparent;
     flex-shrink: 0;
+    transform-origin: 50% 50%;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
+    transform: translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
 }
 
 #sun-image,
@@ -3129,9 +3133,9 @@ main {
     );
     width: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
     height: var(--sun-loader-size, calc(var(--sun-image-width, 34vw) * 0.94));
-    transform: translate(-50%, -50%);
-    -webkit-transform: translate(-50%, -50%);
-    z-index: 6;
+    transform: translate(-50%, -50%) translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
+    -webkit-transform: translate(-50%, -50%) translate3d(var(--sun-pan-x, 0vw), var(--sun-pan-y, 0vw), 0) scale(var(--sun-zoom-scale, 1));
+    z-index: calc(var(--sun-active-z-index, 500) + 1);
     pointer-events: none;
     opacity: var(--sun-loader-opacity, 0.20);
     transition: opacity 0.45s ease;
