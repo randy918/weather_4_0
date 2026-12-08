@@ -1,7 +1,7 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 20l
-// Last Updated: 2026-12-05 02:24 pm
+// Version: 21a
+// Last Updated: 2026-12-08 09:36 am
 // Changelog:
 // - 2026-12-05 02:10 pm: Updated .sun-sizzle-loader fallback width/height to 85% size centered in place.
 // - 2026-12-05 01:41 pm: Added z-index & pure lighten blend support on #sun-image-container and .celestial-clock-column for Sizzling Sun 150%/200% click-zoom & free drag.
@@ -4565,6 +4565,159 @@ main {
         }
     }
 }
+
+// =============================================================================
+// Animated Snow Weather Cells (6 States: Day/Night x Light/Medium/Heavy) (JCV)
+// =============================================================================
+.forecast-image-cell.snow-weather-cell,
+.hourly-image.snow-weather-cell {
+    position: relative;
+}
+
+.snow-weather-cell {
+    background-image: none !important;
+    animation: none !important;
+    overflow: hidden;
+
+    &.snow-cell-day {
+        background: var(--snow-cell-day-bg, linear-gradient(180deg, #0095f6 0%, #00a8fc 55%, #0bb8ff 100%));
+    }
+
+    &.snow-cell-night {
+        background: var(--snow-cell-night-bg, transparent);
+        background-color: transparent;
+    }
+
+    .snow-cell-stage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        container-type: size;
+        z-index: 1;
+    }
+
+    .snow-cell-flake {
+        position: absolute;
+        top: -10cqh;
+        width: var(--flake-size, 0.35vw);
+        height: var(--flake-size, 0.35vw);
+        border-radius: 50%;
+        opacity: var(--flake-opacity, 0.85);
+        pointer-events: none;
+        will-change: transform;
+        animation: snow-cell-fall var(--flake-duration, 4.5s) linear var(--flake-delay, 0s) infinite;
+    }
+
+    &.snow-cell-day .snow-cell-flake {
+        background: var(--snow-cell-day-flake-color, #ffffff);
+        box-shadow: 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    &.snow-cell-night .snow-cell-flake {
+        background: var(--snow-cell-night-flake-color, #eef7ff);
+        box-shadow: 0 0 3px rgba(210, 235, 255, 0.55);
+    }
+
+    .snow-cell-flake.snow-flake-far {
+        filter: blur(0.45px);
+    }
+
+    // Snow accumulation resting on the upper part of the cell's lower edge (JCV toggle)
+    .snow-cell-accumulation {
+        display: var(--snow-cell-accumulation-display, block);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        pointer-events: none;
+        z-index: 2;
+        transform-origin: bottom center;
+        animation: snow-cell-accumulate var(--snow-cell-accumulation-grow-duration, 6s) ease-out forwards;
+    }
+
+    &.snow-cell-light .snow-cell-accumulation {
+        height: var(--snow-cell-accumulation-light-height-desktop, 11%);
+
+        @media (max-width: 767px) {
+            height: var(--snow-cell-accumulation-light-height-mobile, var(--snow-cell-accumulation-light-height-desktop, 13%));
+        }
+    }
+
+    &.snow-cell-medium .snow-cell-accumulation {
+        height: var(--snow-cell-accumulation-medium-height-desktop, 19%);
+
+        @media (max-width: 767px) {
+            height: var(--snow-cell-accumulation-medium-height-mobile, var(--snow-cell-accumulation-medium-height-desktop, 21%));
+        }
+    }
+
+    &.snow-cell-heavy .snow-cell-accumulation {
+        height: var(--snow-cell-accumulation-heavy-height-desktop, 29%);
+
+        @media (max-width: 767px) {
+            height: var(--snow-cell-accumulation-heavy-height-mobile, var(--snow-cell-accumulation-heavy-height-desktop, 31%));
+        }
+    }
+
+    .snow-cell-drift-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    &.snow-cell-day {
+        .snow-drift-back {
+            fill: var(--snow-cell-accumulation-day-back-color, rgba(222, 244, 255, 0.65));
+        }
+        .snow-drift-front {
+            fill: var(--snow-cell-accumulation-day-front-color, rgba(255, 255, 255, 0.96));
+        }
+    }
+
+    &.snow-cell-night {
+        .snow-drift-back {
+            fill: var(--snow-cell-accumulation-night-back-color, rgba(170, 198, 232, 0.45));
+        }
+        .snow-drift-front {
+            fill: var(--snow-cell-accumulation-night-front-color, rgba(232, 242, 255, 0.90));
+        }
+    }
+}
+
+@keyframes snow-cell-fall {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    25% {
+        transform: translate3d(var(--flake-sway, 6px), 30cqh, 0);
+    }
+    50% {
+        transform: translate3d(calc(var(--flake-sway, 6px) * -0.6), 60cqh, 0);
+    }
+    75% {
+        transform: translate3d(calc(var(--flake-sway, 6px) * 0.8), 90cqh, 0);
+    }
+    100% {
+        transform: translate3d(0, 120cqh, 0);
+    }
+}
+
+@keyframes snow-cell-accumulate {
+    0% {
+        transform: scaleY(0.35);
+        opacity: 0.75;
+    }
+    100% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
 
 
 

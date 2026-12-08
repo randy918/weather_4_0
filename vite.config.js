@@ -1,8 +1,9 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 20l
-// Last Updated: 2026-12-05 02:24 pm
+// Version: 21a
+// Last Updated: 2026-12-08 09:36 am
 // Changelog:
+// - 2026-12-08 09:35 am: Fixed new-day version bump detection to rely solely on VERSION_DATE (not primal file "Last Updated:" headers), so updating a file header before building no longer tricks the build into a same-day letter bump.
 // - 2026-11-19 04:04 pm: Hardened passive versioning to cross-check highest version across weather.js, index.html, primal headers, and dist/Version_*.txt so an open editor buffer can never roll versions back.
 // - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".
 // - 2026-11-08 09:43 am: Added passive Version & Last Updated header sync for primal files on version bump.
@@ -225,8 +226,9 @@ function incrementVersionNumber(context = 'build') {
     const currentVersion = getHighestRecordedVersion(match[2]);
     const todayStr = getLocalTodayString();
     const dateMatch = weatherJsContent.match(dateRegex);
-    const rawLastDateStr = dateMatch ? dateMatch[2] : todayStr;
-    const lastDateStr = getLatestRecordedDate(rawLastDateStr);
+    // Rely strictly on VERSION_DATE (the date of the last version bump), NOT primal file "Last Updated:"
+    // headers which are updated during edits prior to running a build.
+    const lastDateStr = dateMatch ? dateMatch[2] : todayStr;
     const isNewDay = lastDateStr !== todayStr;
 
     const nextVersion = getNextAlphanumericVersion(currentVersion, isNewDay);
