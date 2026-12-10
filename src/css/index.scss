@@ -1,7 +1,7 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 21b
-// Last Updated: 2026-12-08 09:45 am
+// Version: 21i
+// Last Updated: 2026-12-08 11:03 am
 // Changelog:
 // - 2026-12-05 02:10 pm: Updated .sun-sizzle-loader fallback width/height to 85% size centered in place.
 // - 2026-12-05 01:41 pm: Added z-index & pure lighten blend support on #sun-image-container and .celestial-clock-column for Sizzling Sun 150%/200% click-zoom & free drag.
@@ -4567,7 +4567,7 @@ main {
 }
 
 // =============================================================================
-// Animated Snow Weather Cells (6 States: Day/Night x Light/Medium/Heavy) (JCV)
+// Animated Snow Weather Cells (3 States: Light / Medium / Heavy) (JCV)
 // =============================================================================
 .forecast-image-cell.snow-weather-cell,
 .hourly-image.snow-weather-cell {
@@ -4575,18 +4575,9 @@ main {
 }
 
 .snow-weather-cell {
-    background-image: none !important;
+    background: var(--snow-cell-bg, transparent);
     animation: none !important;
     overflow: hidden;
-
-    &.snow-cell-day {
-        background: var(--snow-cell-day-bg, linear-gradient(180deg, #0095f6 0%, #00a8fc 55%, #0bb8ff 100%));
-    }
-
-    &.snow-cell-night {
-        background: var(--snow-cell-night-bg, transparent);
-        background-color: transparent;
-    }
 
     .snow-cell-stage,
     .snow-cell-canvas {
@@ -4614,20 +4605,12 @@ main {
         width: var(--flake-size, 0.35vw);
         height: var(--flake-size, 0.35vw);
         border-radius: 50%;
+        background: var(--snow-cell-flake-color, #ffffff);
+        box-shadow: 0 0 2px rgba(255, 255, 255, 0.65);
         opacity: var(--flake-opacity, 0.85);
         pointer-events: none;
         will-change: transform;
         animation: snow-cell-fall var(--flake-duration, 4.5s) linear var(--flake-delay, 0s) infinite;
-    }
-
-    &.snow-cell-day .snow-cell-flake {
-        background: var(--snow-cell-day-flake-color, #ffffff);
-        box-shadow: 0 0 2px rgba(255, 255, 255, 0.65);
-    }
-
-    &.snow-cell-night .snow-cell-flake {
-        background: var(--snow-cell-night-flake-color, #eef7ff);
-        box-shadow: 0 0 3px rgba(210, 235, 255, 0.55);
     }
 
     .snow-cell-flake.snow-flake-far {
@@ -4678,22 +4661,12 @@ main {
         height: 100%;
     }
 
-    &.snow-cell-day {
-        .snow-drift-back {
-            fill: var(--snow-cell-accumulation-day-back-color, rgba(222, 244, 255, 0.65));
-        }
-        .snow-drift-front {
-            fill: var(--snow-cell-accumulation-day-front-color, rgba(255, 255, 255, 0.96));
-        }
+    .snow-drift-back {
+        fill: var(--snow-cell-accumulation-back-color, rgba(222, 244, 255, 0.65));
     }
 
-    &.snow-cell-night {
-        .snow-drift-back {
-            fill: var(--snow-cell-accumulation-night-back-color, rgba(170, 198, 232, 0.45));
-        }
-        .snow-drift-front {
-            fill: var(--snow-cell-accumulation-night-front-color, rgba(232, 242, 255, 0.90));
-        }
+    .snow-drift-front {
+        fill: var(--snow-cell-accumulation-front-color, rgba(255, 255, 255, 0.96));
     }
 }
 
@@ -4723,6 +4696,35 @@ main {
     100% {
         transform: scaleY(1);
         opacity: 1;
+    }
+}
+
+// =============================================================================
+// Upper-Left Version Number Badge (JCV, lowers with --alert-push)
+// =============================================================================
+#top-left-version {
+    position: absolute;
+    top: var(--top-left-version-top-desktop, 2.85vw);
+    left: var(--top-left-version-left-desktop, 1.6vw);
+    font-family: var(--top-left-version-font-family, 'light', sans-serif);
+    font-size: var(--top-left-version-font-size-desktop, 2.4vw);
+    letter-spacing: var(--top-left-version-letter-spacing-desktop, -0.03vw);
+    line-height: 1;
+    white-space: pre;
+    color: var(--weather-version-color, var(--temp-color, #ffffff));
+    opacity: var(--top-left-version-opacity-desktop, 1);
+    z-index: var(--top-left-version-z-index, 60);
+    transform: translateY(var(--alert-push, 0vw));
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    @media (max-width: 767px) {
+        top: var(--top-left-version-top-mobile, var(--top-left-version-top-desktop, 2.85vw));
+        left: var(--top-left-version-left-mobile, var(--top-left-version-left-desktop, 2.2vw));
+        font-size: var(--top-left-version-font-size-mobile, var(--top-left-version-font-size-desktop, 3.6vw));
+        letter-spacing: var(--top-left-version-letter-spacing-mobile, var(--top-left-version-letter-spacing-desktop, -0.03vw));
+        opacity: var(--top-left-version-opacity-mobile, var(--top-left-version-opacity-desktop, 1));
     }
 }
 

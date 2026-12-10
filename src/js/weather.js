@@ -1,8 +1,19 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 21b
-// Last Updated: 2026-12-08 09:46 am
+// Version: 22a
+// Last Updated: 2026-12-10 11:30 am
 // Changelog:
+// - 2026-12-10 10:47 am: Moved the invisible leading degree spacer ("°") outside .temp-glyph-fill (and added visibility: hidden) on multi-hour hourly temperature bars so background-clip: text no longer paints it visibly as "°77°" in F&C mode.
+// - 2026-12-08 01:10 pm: Updated footer API attribution credits (FOOTER_API_CREDITS) to use "by" instead of "from" and "Maps by Esri" instead of "Map tiles from Esri".
+// - 2026-12-08 12:54 pm: Changed footer API attribution separator (FOOTER_API_CREDITS_SEPARATOR) from bullet to '<br>' so each API credit renders on its own line.
+// - 2026-12-08 12:37 pm: Added JCV-configurable footer API attribution credits (FOOTER_API_CREDITS & FOOTER_API_CREDITS_SEPARATOR) covering OpenWeather, RainViewer & NWS, Esri, and NOAA.
+// - 2026-12-08 11:02 am: Added MSD-style Title Case date relationship label (Today, Yesterday, X Days Ago, X Month(s) Ago, X Year(s) Ago) after two spaces in the upper-left version badge (#top-left-version).
+// - 2026-12-08 10:51 am: Lowered upper-left version badge (TOP_LEFT_VERSION_TOP_DESKTOP / _MOBILE = '2.85vw') so the top of the version text aligns horizontally with the top of the city text.
+// - 2026-12-08 10:43 am: Added upper-left version badge (#top-left-version) in current temperature color and 'light' font (JCV), wired to --alert-push so it lowers with all other elements when top alert banners appear.
+// - 2026-12-08 10:30 am: Updated lower-right scroll-down button (SCROLL_NAV_DOWN_TARGET_ID = 'bottom') to scroll all the way to the bottom of the page where the spaceship rests.
+// - 2026-12-08 10:19 am: Scaled all snow cell flakes down 50% via JCV (SNOW_CELL_FLAKE_SIZE_SCALE_DESKTOP / _MOBILE = 0.5), proportionally halving per-flake accumulation volume & spread.
+// - 2026-12-08 10:16 am: Added continuous ~20% fill fade-and-restart cycle for mini-canvas snow accumulation (SNOW_CELL_CANVAS_RESET_THRESHOLD_PCT = 20, SNOW_CELL_CANVAS_FADE_DURATION_S = 2.5) so snow fades out smoothly while new flakes keep falling and accumulating uninterrupted.
+// - 2026-12-08 10:03 am: Halved snow drop rate via JCV (SNOW_CELL_DROP_RATE_SCALE_DESKTOP / _MOBILE = 0.5) and simplified snow weather cells from 6 day/night states to 3 unified states (light, medium, heavy) using the inherited dark background for both day and night.
 // - 2026-12-08 09:44 am: Added real-physics mini-canvas flake landing & bottom-edge snow accumulation (SNOW_CELL_MODE = 'canvas' | 'css' instant snap-back toggle).
 // - 2026-12-08 09:27 am: Added animated falling-snow weather cells (6 states: day/night x light/medium/heavy) with clear-sky blue day background, inherited dark night background, and JCV-toggled bottom-edge snow accumulation (SNOW_CELL_ACCUMULATION_ENABLED).
 // - 2026-12-05 02:23 pm: Added fluid 2-finger touch pinch-zoom (1x to 3x) + 1-finger drag + 1-tap home reset for Sizzling Sun on iPhone & iPad while keeping 3-stage mouse click-zoom on desktop.
@@ -935,11 +946,19 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--forecast-image-height', FORECAST_IMAGE_HEIGHT);
 
   // =========================================================================
-  // --- CONFIG: Animated Snow Weather Cells (6 States: Day/Night x Light/Med/Heavy) (JCV) ---
+  // --- CONFIG: Animated Snow Weather Cells (3 States: Light / Medium / Heavy) (JCV) ---
   // =========================================================================
   const SNOW_CELL_MODE = 'canvas';                      // EDITABLE: 'canvas' (real flake-by-flake landing & accumulation) or 'css' (snap-back to CSS flakes + SVG drift)
   const SNOW_CELL_ACCUMULATION_ENABLED = true;          // EDITABLE TOGGLE: Show snow accumulating along the upper part of the cell's lower edge
-  const TEST_SNOW_CELLS_SHOW_ALL_SIX = false || urlParams.get('test_snow_cells') === 'true'; // EDITABLE: Preview all 6 snow states in 8-day row
+  const TEST_SNOW_CELLS_SHOW_ALL_THREE = false || urlParams.get('test_snow_cells') === 'true'; // EDITABLE: Preview all 3 snow states in 8-day row
+
+  // Global snow drop speed multiplier (1.0 = original speed, 0.5 = half speed / gentler fall)
+  const SNOW_CELL_DROP_RATE_SCALE_DESKTOP = 0.5;        // EDITABLE Desktop: Drop speed multiplier
+  const SNOW_CELL_DROP_RATE_SCALE_MOBILE = 0.5;         // EDITABLE Mobile: Drop speed multiplier
+
+  // Global snowflake group size multiplier (1.0 = original size, 0.5 = 50% smaller flakes & accumulation)
+  const SNOW_CELL_FLAKE_SIZE_SCALE_DESKTOP = 0.5;       // EDITABLE Desktop: Flake group size & accumulation scale
+  const SNOW_CELL_FLAKE_SIZE_SCALE_MOBILE = 0.5;        // EDITABLE Mobile: Flake group size & accumulation scale
 
   // Physics-accurate mini-canvas accumulation parameters (Desktop & Mobile)
   const SNOW_CELL_CANVAS_DEPOSIT_SCALE_DESKTOP = 0.72;  // EDITABLE Desktop: Snow height added per landing flake (relative to flake radius)
@@ -947,14 +966,15 @@ import weatherConditions from '../data/weather-conditions.json';
   const SNOW_CELL_CANVAS_SPREAD_PX_DESKTOP = 4;         // EDITABLE Desktop: Horizontal spread radius (px) when a flake settles
   const SNOW_CELL_CANVAS_SPREAD_PX_MOBILE = 3;          // EDITABLE Mobile: Horizontal spread radius (px) when a flake settles
   const SNOW_CELL_CANVAS_MAX_SLOPE = 1.15;              // EDITABLE: Angle-of-repose slumping threshold (px per column) for organic mounds
-  const SNOW_CELL_CANVAS_LIGHT_MAX_HEIGHT_PCT = 18;     // EDITABLE: Max accumulated snow height (% of cell height) for light snow
-  const SNOW_CELL_CANVAS_MEDIUM_MAX_HEIGHT_PCT = 28;    // EDITABLE: Max accumulated snow height (% of cell height) for medium snow
-  const SNOW_CELL_CANVAS_HEAVY_MAX_HEIGHT_PCT = 40;     // EDITABLE: Max accumulated snow height (% of cell height) for heavy snow
+  const SNOW_CELL_CANVAS_LIGHT_MAX_HEIGHT_PCT = 26;     // EDITABLE: Per-column cap (% of cell height) for light snow
+  const SNOW_CELL_CANVAS_MEDIUM_MAX_HEIGHT_PCT = 30;    // EDITABLE: Per-column cap (% of cell height) for medium snow
+  const SNOW_CELL_CANVAS_HEAVY_MAX_HEIGHT_PCT = 40;     // EDITABLE: Per-column cap (% of cell height) for heavy snow
+  const SNOW_CELL_CANVAS_RESET_THRESHOLD_PCT = 20;      // EDITABLE: Average bottom fill (%) that triggers smooth fade & fresh accumulation
+  const SNOW_CELL_CANVAS_FADE_DURATION_S = 2.5;         // EDITABLE: Fade-out duration (seconds) when accumulated snow resets
   const SNOW_CELL_CANVAS_INITIAL_SEED_FLAKES = 0;       // EDITABLE: Pre-landed flakes on load (0 = watch it build cleanly from the first flake)
 
-  // Backgrounds: Day matches clear-sky blue (desc-clear-sky.jpg); Night inherits dark natural background
-  const SNOW_CELL_DAY_BG = 'linear-gradient(180deg, #0095f6 0%, #00a8fc 55%, #0bb8ff 100%)';
-  const SNOW_CELL_NIGHT_BG = 'transparent';
+  // Unified snow cell background (transparent = inherits the dark natural page background for both day and night)
+  const SNOW_CELL_BG = 'transparent';
 
   // Flake counts per single cell width (Desktop & Mobile)
   const SNOW_CELL_LIGHT_COUNT_DESKTOP = 12;
@@ -981,7 +1001,7 @@ import weatherConditions from '../data/weather-conditions.json';
   const SNOW_CELL_HEAVY_SIZE_MIN_MOBILE = 0.55;
   const SNOW_CELL_HEAVY_SIZE_MAX_MOBILE = 1.25;
 
-  // Fall duration in seconds (smaller = faster fall)
+  // Base fall duration in seconds (scaled by SNOW_CELL_DROP_RATE_SCALE_*)
   const SNOW_CELL_LIGHT_DURATION_MIN_S = 4.2;
   const SNOW_CELL_LIGHT_DURATION_MAX_S = 7.0;
   const SNOW_CELL_MEDIUM_DURATION_MIN_S = 3.0;
@@ -994,8 +1014,7 @@ import weatherConditions from '../data/weather-conditions.json';
   const SNOW_CELL_SWAY_PX_MOBILE = 6;
 
   // Flake appearance
-  const SNOW_CELL_DAY_FLAKE_COLOR = '#ffffff';
-  const SNOW_CELL_NIGHT_FLAKE_COLOR = '#eef7ff';
+  const SNOW_CELL_FLAKE_COLOR = '#ffffff';
   const SNOW_CELL_FLAKE_OPACITY_MIN = 0.42;
   const SNOW_CELL_FLAKE_OPACITY_MAX = 0.96;
 
@@ -1006,16 +1025,16 @@ import weatherConditions from '../data/weather-conditions.json';
   const SNOW_CELL_ACCUMULATION_MEDIUM_HEIGHT_MOBILE = '21%';
   const SNOW_CELL_ACCUMULATION_HEAVY_HEIGHT_DESKTOP = '29%';
   const SNOW_CELL_ACCUMULATION_HEAVY_HEIGHT_MOBILE = '31%';
-  const SNOW_CELL_ACCUMULATION_DAY_FRONT_COLOR = 'rgba(255, 255, 255, 0.96)';
-  const SNOW_CELL_ACCUMULATION_DAY_BACK_COLOR = 'rgba(222, 244, 255, 0.65)';
-  const SNOW_CELL_ACCUMULATION_NIGHT_FRONT_COLOR = 'rgba(232, 242, 255, 0.90)';
-  const SNOW_CELL_ACCUMULATION_NIGHT_BACK_COLOR = 'rgba(170, 198, 232, 0.45)';
+  const SNOW_CELL_ACCUMULATION_FRONT_COLOR = 'rgba(255, 255, 255, 0.96)';
+  const SNOW_CELL_ACCUMULATION_BACK_COLOR = 'rgba(222, 244, 255, 0.65)';
   const SNOW_CELL_ACCUMULATION_GROW_DURATION_S = 6;     // Gentle initial buildup duration (0 = instant)
 
-  document.documentElement.style.setProperty('--snow-cell-day-bg', SNOW_CELL_DAY_BG);
-  document.documentElement.style.setProperty('--snow-cell-night-bg', SNOW_CELL_NIGHT_BG);
-  document.documentElement.style.setProperty('--snow-cell-day-flake-color', SNOW_CELL_DAY_FLAKE_COLOR);
-  document.documentElement.style.setProperty('--snow-cell-night-flake-color', SNOW_CELL_NIGHT_FLAKE_COLOR);
+  document.documentElement.style.setProperty('--snow-cell-bg', SNOW_CELL_BG);
+  document.documentElement.style.setProperty('--snow-cell-flake-color', SNOW_CELL_FLAKE_COLOR);
+  document.documentElement.style.setProperty('--snow-cell-drop-rate-scale-desktop', SNOW_CELL_DROP_RATE_SCALE_DESKTOP);
+  document.documentElement.style.setProperty('--snow-cell-drop-rate-scale-mobile', SNOW_CELL_DROP_RATE_SCALE_MOBILE);
+  document.documentElement.style.setProperty('--snow-cell-flake-size-scale-desktop', SNOW_CELL_FLAKE_SIZE_SCALE_DESKTOP);
+  document.documentElement.style.setProperty('--snow-cell-flake-size-scale-mobile', SNOW_CELL_FLAKE_SIZE_SCALE_MOBILE);
   document.documentElement.style.setProperty('--snow-cell-accumulation-display', SNOW_CELL_ACCUMULATION_ENABLED ? 'block' : 'none');
   document.documentElement.style.setProperty('--snow-cell-accumulation-light-height-desktop', SNOW_CELL_ACCUMULATION_LIGHT_HEIGHT_DESKTOP);
   document.documentElement.style.setProperty('--snow-cell-accumulation-light-height-mobile', SNOW_CELL_ACCUMULATION_LIGHT_HEIGHT_MOBILE);
@@ -1023,14 +1042,12 @@ import weatherConditions from '../data/weather-conditions.json';
   document.documentElement.style.setProperty('--snow-cell-accumulation-medium-height-mobile', SNOW_CELL_ACCUMULATION_MEDIUM_HEIGHT_MOBILE);
   document.documentElement.style.setProperty('--snow-cell-accumulation-heavy-height-desktop', SNOW_CELL_ACCUMULATION_HEAVY_HEIGHT_DESKTOP);
   document.documentElement.style.setProperty('--snow-cell-accumulation-heavy-height-mobile', SNOW_CELL_ACCUMULATION_HEAVY_HEIGHT_MOBILE);
-  document.documentElement.style.setProperty('--snow-cell-accumulation-day-front-color', SNOW_CELL_ACCUMULATION_DAY_FRONT_COLOR);
-  document.documentElement.style.setProperty('--snow-cell-accumulation-day-back-color', SNOW_CELL_ACCUMULATION_DAY_BACK_COLOR);
-  document.documentElement.style.setProperty('--snow-cell-accumulation-night-front-color', SNOW_CELL_ACCUMULATION_NIGHT_FRONT_COLOR);
-  document.documentElement.style.setProperty('--snow-cell-accumulation-night-back-color', SNOW_CELL_ACCUMULATION_NIGHT_BACK_COLOR);
+  document.documentElement.style.setProperty('--snow-cell-accumulation-front-color', SNOW_CELL_ACCUMULATION_FRONT_COLOR);
+  document.documentElement.style.setProperty('--snow-cell-accumulation-back-color', SNOW_CELL_ACCUMULATION_BACK_COLOR);
   document.documentElement.style.setProperty('--snow-cell-accumulation-grow-duration', `${SNOW_CELL_ACCUMULATION_GROW_DURATION_S}s`);
 
-  // Classify OpenWeather condition into one of the 6 snow states (or null if not snow)
-  function getSnowCellState(description, weatherId, isNight = false) {
+  // Classify OpenWeather condition into one of the 3 snow states: light, medium, heavy (or null if not snow)
+  function getSnowCellState(description, weatherId) {
     const desc = (description || '').toLowerCase().trim();
     const id = typeof weatherId === 'number' ? weatherId : null;
     const isSnowId = id !== null && id >= 600 && id < 700;
@@ -1050,11 +1067,9 @@ import weatherConditions from '../data/weather-conditions.json';
       intensity = 'heavy';
     }
 
-    const timeOfDay = isNight ? 'night' : 'day';
     return {
-      timeOfDay,
       intensity,
-      key: `snow:${timeOfDay}:${intensity}`
+      key: `snow:${intensity}`
     };
   }
 
@@ -1141,7 +1156,7 @@ import weatherConditions from '../data/weather-conditions.json';
 
   // Create a physics-accurate mini-canvas snow controller where flakes land and accumulate on the bottom edge
   function initSnowCellCanvas(el, snowState, span, variant, isMobile) {
-    const { timeOfDay, intensity } = snowState;
+    const { intensity } = snowState;
     const canvas = document.createElement('canvas');
     canvas.className = 'snow-cell-canvas';
     el.appendChild(canvas);
@@ -1186,24 +1201,28 @@ import weatherConditions from '../data/weather-conditions.json';
     const variantScale = variant === 'hourly' ? SNOW_CELL_HOURLY_COUNT_SCALE : 1;
     const flakeCount = Math.max(4, Math.min(180, Math.round(countBase * Math.max(1, span) * variantScale)));
     const swayMaxPx = isMobile ? SNOW_CELL_SWAY_PX_MOBILE : SNOW_CELL_SWAY_PX_DESKTOP;
+    const dropRateScale = Math.max(0.05, isMobile ? SNOW_CELL_DROP_RATE_SCALE_MOBILE : SNOW_CELL_DROP_RATE_SCALE_DESKTOP);
+    const flakeSizeScale = Math.max(0.1, isMobile ? SNOW_CELL_FLAKE_SIZE_SCALE_MOBILE : SNOW_CELL_FLAKE_SIZE_SCALE_DESKTOP);
     const depositScale = isMobile ? SNOW_CELL_CANVAS_DEPOSIT_SCALE_MOBILE : SNOW_CELL_CANVAS_DEPOSIT_SCALE_DESKTOP;
     const spreadPx = isMobile ? SNOW_CELL_CANVAS_SPREAD_PX_MOBILE : SNOW_CELL_CANVAS_SPREAD_PX_DESKTOP;
-    const flakeColor = timeOfDay === 'day' ? SNOW_CELL_DAY_FLAKE_COLOR : SNOW_CELL_NIGHT_FLAKE_COLOR;
-    const pileColor = timeOfDay === 'day' ? SNOW_CELL_ACCUMULATION_DAY_FRONT_COLOR : SNOW_CELL_ACCUMULATION_NIGHT_FRONT_COLOR;
-    const pileRimColor = timeOfDay === 'day' ? SNOW_CELL_ACCUMULATION_DAY_BACK_COLOR : SNOW_CELL_ACCUMULATION_NIGHT_BACK_COLOR;
+    const flakeColor = SNOW_CELL_FLAKE_COLOR;
+    const pileColor = SNOW_CELL_ACCUMULATION_FRONT_COLOR;
+    const pileRimColor = SNOW_CELL_ACCUMULATION_BACK_COLOR;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let pile = new Float32Array(0);
+    let fadingPile = null;
+    let fadingAlpha = 0;
     let flakes = [];
 
     function createFlake(randomY = false) {
       const vwPx = window.innerWidth / 100;
       const depth = Math.random(); // 0 = far/small/slow, 1 = near/large/fast
-      const diameterPx = Math.max(1.2, (sizeMinVw + depth * (sizeMaxVw - sizeMinVw)) * vwPx);
+      const diameterPx = Math.max(0.7, (sizeMinVw + depth * (sizeMaxVw - sizeMinVw)) * vwPx * flakeSizeScale);
       const r = diameterPx * 0.5;
-      const fallDurS = durMax - depth * (durMax - durMin);
+      const fallDurS = (durMax - depth * (durMax - durMin)) / dropRateScale;
       const vy = (height > 0 ? height : 120) / Math.max(1, fallDurS);
       return {
         x: Math.random() * Math.max(1, width),
@@ -1219,10 +1238,11 @@ import weatherConditions from '../data/weather-conditions.json';
 
     function depositSnow(impactX, radiusPx) {
       if (!SNOW_CELL_ACCUMULATION_ENABLED || width <= 0 || height <= 0) return;
-      const maxPilePx = height * (maxHeightPct / 100);
+      const effectiveMaxPct = Math.max(maxHeightPct, SNOW_CELL_CANVAS_RESET_THRESHOLD_PCT + 6);
+      const maxPilePx = height * (effectiveMaxPct / 100);
       const center = Math.max(0, Math.min(width - 1, Math.round(impactX)));
-      const rad = Math.max(2, Math.round(spreadPx + radiusPx * 0.8));
-      const amount = Math.max(0.35, radiusPx * depositScale);
+      const rad = Math.max(1, Math.round(spreadPx * flakeSizeScale + radiusPx * 0.8));
+      const amount = Math.max(0.15, radiusPx * depositScale);
 
       // Deposit a soft bell-shaped mound centered right where the flake landed
       for (let dx = -rad; dx <= rad; dx++) {
@@ -1283,6 +1303,15 @@ import weatherConditions from '../data/weather-conditions.json';
         }
       }
       pile = nextPile;
+      if (fadingPile && oldW > 0 && oldH > 0) {
+        const nextFading = new Float32Array(width);
+        const hScale = newH / oldH;
+        for (let x = 0; x < width; x++) {
+          const srcIdx = Math.min(oldW - 1, Math.floor((x / width) * oldW));
+          nextFading[x] = fadingPile[srcIdx] * hScale;
+        }
+        fadingPile = nextFading;
+      }
 
       if (flakes.length === 0) {
         for (let i = 0; i < flakeCount; i++) {
@@ -1341,40 +1370,67 @@ import weatherConditions from '../data/weather-conditions.json';
         ctx.fill();
       }
 
-      // 2. Draw accumulated snow resting on the upper part of the cell's lower edge
-      if (SNOW_CELL_ACCUMULATION_ENABLED && pile.length === width) {
+      // 2. Check ~20% fill threshold: smoothly fade out old snowbank & begin fresh accumulation seamlessly
+      if (SNOW_CELL_ACCUMULATION_ENABLED && pile.length === width && width > 0 && height > 0) {
+        let sumPile = 0;
+        for (let x = 0; x < width; x++) {
+          sumPile += pile[x];
+        }
+        const avgFillPct = (sumPile / width / height) * 100;
+        if (avgFillPct >= SNOW_CELL_CANVAS_RESET_THRESHOLD_PCT) {
+          fadingPile = new Float32Array(pile);
+          fadingAlpha = 1;
+          pile.fill(0);
+        }
+      }
+
+      // Helper to render a heightmap snowbank at a given opacity
+      function drawSnowPile(pileArr, alpha) {
+        if (!pileArr || pileArr.length !== width || alpha <= 0.005) return;
         let hasSnow = false;
         for (let x = 0; x < width; x++) {
-          if (pile[x] > 0.15) {
+          if (pileArr[x] > 0.15) {
             hasSnow = true;
             break;
           }
         }
-        if (hasSnow) {
-          // Soft subtle top rim / glow along the snow contour
-          ctx.globalAlpha = 1;
-          ctx.beginPath();
-          ctx.moveTo(0, height);
-          for (let x = 0; x < width; x++) {
-            const topY = height - pile[x] - (pile[x] > 0.3 ? 1 : 0);
-            ctx.lineTo(x + 0.5, topY);
-          }
-          ctx.lineTo(width, height);
-          ctx.closePath();
-          ctx.fillStyle = pileRimColor;
-          ctx.fill();
+        if (!hasSnow) return;
 
-          // Crisp main accumulated snow body
-          ctx.beginPath();
-          ctx.moveTo(0, height);
-          for (let x = 0; x < width; x++) {
-            ctx.lineTo(x + 0.5, height - pile[x]);
-          }
-          ctx.lineTo(width, height);
-          ctx.closePath();
-          ctx.fillStyle = pileColor;
-          ctx.fill();
+        // Soft subtle top rim / glow along the snow contour
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x < width; x++) {
+          const topY = height - pileArr[x] - (pileArr[x] > 0.3 ? 1 : 0);
+          ctx.lineTo(x + 0.5, topY);
         }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = pileRimColor;
+        ctx.fill();
+
+        // Crisp main accumulated snow body
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x < width; x++) {
+          ctx.lineTo(x + 0.5, height - pileArr[x]);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = pileColor;
+        ctx.fill();
+      }
+
+      // 3. Draw fading previous snowbank (if mid-fade) and current live snow accumulation
+      if (SNOW_CELL_ACCUMULATION_ENABLED) {
+        if (fadingPile && fadingAlpha > 0) {
+          fadingAlpha = Math.max(0, fadingAlpha - dtSec / Math.max(0.2, SNOW_CELL_CANVAS_FADE_DURATION_S));
+          drawSnowPile(fadingPile, fadingAlpha);
+          if (fadingAlpha <= 0) {
+            fadingPile = null;
+          }
+        }
+        drawSnowPile(pile, 1);
       }
 
       ctx.globalAlpha = 1;
@@ -1396,7 +1452,7 @@ import weatherConditions from '../data/weather-conditions.json';
   function applySnowWeatherCell(el, snowState, span = 1, variant = 'forecast') {
     if (!el || !snowState) return;
     const isMobile = window.innerWidth <= 767;
-    const { timeOfDay, intensity, key } = snowState;
+    const { intensity, key } = snowState;
     const targetKey = `${SNOW_CELL_MODE}:${key}:${span}:${variant}:${isMobile ? 'm' : 'd'}:${SNOW_CELL_ACCUMULATION_ENABLED ? 1 : 0}`;
 
     // Skip rebuilding identical snow DOM on repeated ticks (e.g. current weather circles)
@@ -1406,7 +1462,7 @@ import weatherConditions from '../data/weather-conditions.json';
 
     clearSnowWeatherCell(el);
     el.dataset.snowStateKey = targetKey;
-    el.classList.add('snow-weather-cell', `snow-cell-${timeOfDay}`, `snow-cell-${intensity}`);
+    el.classList.add('snow-weather-cell', `snow-cell-${intensity}`);
 
     // Disable side-scrolling photo background for snow cells
     el.style.backgroundImage = 'none';
@@ -1454,6 +1510,8 @@ import weatherConditions from '../data/weather-conditions.json';
     const variantScale = variant === 'hourly' ? SNOW_CELL_HOURLY_COUNT_SCALE : 1;
     const flakeCount = Math.max(4, Math.min(180, Math.round(countBase * Math.max(1, span) * variantScale)));
     const swayMaxPx = isMobile ? SNOW_CELL_SWAY_PX_MOBILE : SNOW_CELL_SWAY_PX_DESKTOP;
+    const dropRateScale = Math.max(0.05, isMobile ? SNOW_CELL_DROP_RATE_SCALE_MOBILE : SNOW_CELL_DROP_RATE_SCALE_DESKTOP);
+    const flakeSizeScale = Math.max(0.1, isMobile ? SNOW_CELL_FLAKE_SIZE_SCALE_MOBILE : SNOW_CELL_FLAKE_SIZE_SCALE_DESKTOP);
 
     const stage = document.createElement('div');
     stage.className = 'snow-cell-stage';
@@ -1466,8 +1524,8 @@ import weatherConditions from '../data/weather-conditions.json';
       // Spread flakes evenly across width with slight random jitter
       const leftPct = ((i + Math.random()) / flakeCount) * 100;
       const depth = Math.random(); // 0 = far/small/slow, 1 = near/large/fast
-      const sizeVw = sizeMin + depth * (sizeMax - sizeMin);
-      const durationS = durMax - depth * (durMax - durMin);
+      const sizeVw = (sizeMin + depth * (sizeMax - sizeMin)) * flakeSizeScale;
+      const durationS = (durMax - depth * (durMax - durMin)) / dropRateScale;
       const delayS = -Math.random() * durationS;
       const opacity = SNOW_CELL_FLAKE_OPACITY_MIN + depth * (SNOW_CELL_FLAKE_OPACITY_MAX - SNOW_CELL_FLAKE_OPACITY_MIN);
       const swayDir = Math.random() < 0.5 ? -1 : 1;
@@ -1967,7 +2025,7 @@ import weatherConditions from '../data/weather-conditions.json';
 
   // EDITABLE: Scroll Target Element & Offsets for DOWN Arrow (JCV Desktop & Mobile)
   // When the DOWN arrow is clicked, the page scrolls directly so the five timezone clocks align with the top of the window.
-  const SCROLL_NAV_DOWN_TARGET_ID       = 'world-clocks-row-wrapper'; // EDITABLE: Target element ID for DOWN arrow navigation
+  const SCROLL_NAV_DOWN_TARGET_ID       = 'bottom';                   // EDITABLE: 'bottom' (scroll all the way to bottom where spaceship rests) or an element ID (e.g. 'world-clocks-row-wrapper')
   const SCROLL_NAV_DOWN_OFFSET_DESKTOP  = '0vw';                      // EDITABLE Desktop (D): Space between top of window and clocks (e.g. '0vw' flush at top, '1vw' pushed down, '-1vw' higher)
   const SCROLL_NAV_DOWN_OFFSET_MOBILE   = '0vw';                      // EDITABLE Mobile (M): Space between top of window and clocks (e.g. '0vw' flush at top, '2vw' pushed down, '-2vw' higher)
   const SCROLL_NAV_UP_TARGET_Y          = 0;                          // EDITABLE: Target scroll position for UP arrow (0 = top of page)
@@ -2125,7 +2183,7 @@ import weatherConditions from '../data/weather-conditions.json';
       btn.id = 'scroll-to-top-btn';
       btn.className = 'scroll-to-top-btn scroll-nav-btn is-visible mode-bottom';
       btn.setAttribute('type', 'button');
-      btn.setAttribute('aria-label', 'Scroll to timezone clocks');
+      btn.setAttribute('aria-label', SCROLL_NAV_DOWN_TARGET_ID === 'bottom' ? 'Scroll to bottom' : 'Scroll to timezone clocks');
       btn.innerHTML = `<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>`;
 
       let lastNavActionTime = 0;
@@ -2144,23 +2202,23 @@ import weatherConditions from '../data/weather-conditions.json';
             behavior: 'smooth'
           });
         } else {
-          // DOWN arrow pressed: Scroll so the five timezone clocks are at the top of the window
-          const targetElement = document.getElementById(SCROLL_NAV_DOWN_TARGET_ID) || document.getElementById('world-clocks-row-wrapper');
+          // DOWN arrow pressed: Scroll all the way to the bottom (where the spaceship rests), or to target element ID if configured
+          const scrollToPageBottom = !SCROLL_NAV_DOWN_TARGET_ID || SCROLL_NAV_DOWN_TARGET_ID === 'bottom';
+          const targetElement = scrollToPageBottom ? null : document.getElementById(SCROLL_NAV_DOWN_TARGET_ID);
           const isMobile = window.innerWidth <= 767;
           const offsetRaw = isMobile ? SCROLL_NAV_DOWN_OFFSET_MOBILE : SCROLL_NAV_DOWN_OFFSET_DESKTOP;
           const offsetPx = parseScrollNavOffset(offsetRaw);
 
+          const totalHeight = Math.max(
+            document.documentElement.scrollHeight || 0,
+            document.body.scrollHeight || 0
+          );
+          const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+          const maxScroll = Math.max(0, totalHeight - viewportHeight);
+
           if (targetElement) {
             const currentScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
             const rect = targetElement.getBoundingClientRect();
-            // rect.top is the distance from top of viewport to the target element's top edge.
-            // Subtracting offsetPx places the element's top edge offsetPx below window top (0 = flush with top of window).
-            const totalHeight = Math.max(
-              document.documentElement.scrollHeight || 0,
-              document.body.scrollHeight || 0
-            );
-            const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-            const maxScroll = Math.max(0, totalHeight - viewportHeight);
             const targetY = Math.max(0, Math.min(currentScroll + rect.top - offsetPx, maxScroll));
 
             window.scrollTo({
@@ -2168,16 +2226,8 @@ import weatherConditions from '../data/weather-conditions.json';
               behavior: 'smooth'
             });
           } else {
-            // Fallback to bottom if timezone clocks row is not present
-            const totalHeight = Math.max(
-              document.documentElement.scrollHeight || 0,
-              document.body.scrollHeight || 0
-            );
-            const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-            const targetBottom = Math.max(0, totalHeight - viewportHeight);
-            
             window.scrollTo({
-              top: targetBottom,
+              top: maxScroll,
               behavior: 'smooth'
             });
           }
@@ -2205,8 +2255,9 @@ import weatherConditions from '../data/weather-conditions.json';
       const totalHeight = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
       const maxScroll = Math.max(0, totalHeight - viewportHeight);
 
-      // Check timezone clocks position for accurate flip state
-      const targetElement = document.getElementById(SCROLL_NAV_DOWN_TARGET_ID) || document.getElementById('world-clocks-row-wrapper');
+      // Check configured target element position for flip state (none when targeting page bottom)
+      const scrollToPageBottom = !SCROLL_NAV_DOWN_TARGET_ID || SCROLL_NAV_DOWN_TARGET_ID === 'bottom';
+      const targetElement = scrollToPageBottom ? null : document.getElementById(SCROLL_NAV_DOWN_TARGET_ID);
       let targetClockY = 0;
       if (targetElement) {
         const rect = targetElement.getBoundingClientRect();
@@ -2243,7 +2294,7 @@ import weatherConditions from '../data/weather-conditions.json';
         if (!currentBtn.classList.contains('mode-bottom')) {
           currentBtn.classList.remove('mode-top');
           currentBtn.classList.add('mode-bottom');
-          currentBtn.setAttribute('aria-label', 'Scroll to timezone clocks');
+          currentBtn.setAttribute('aria-label', scrollToPageBottom ? 'Scroll to bottom' : 'Scroll to timezone clocks');
           currentBtn.innerHTML = `<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>`;
         }
       }
@@ -5614,8 +5665,9 @@ import weatherConditions from '../data/weather-conditions.json';
         transition: transform ${ALERT_ANIMATION_MS}ms ease !important;
       }
       body.transitions-ready #analog-clock, 
-      body.transitions-ready #barometric-pressure-gauge {
-        transition: transform ${ALERT_ANIMATION_MS}ms ease !important;
+      body.transitions-ready #barometric-pressure-gauge,
+      body.transitions-ready #top-left-version {
+        transition: transform ${ALERT_ANIMATION_MS}ms ease, color 0.5s ease, opacity 0.5s ease !important;
       }
       #alert-modal-overlay {
         position: fixed !important;
@@ -6239,6 +6291,10 @@ import weatherConditions from '../data/weather-conditions.json';
     const rainCanvas = document.getElementById('weather-rain-canvas');
     if (rainCanvas) {
       rainCanvas.style.setProperty('--alert-push', pushValue);
+    }
+    const topLeftVersion = document.getElementById('top-left-version');
+    if (topLeftVersion) {
+      topLeftVersion.style.setProperty('--alert-push', pushValue);
     }
     document.documentElement.style.setProperty('--alert-push', pushValue);
     updateLowerGradientPosition();
@@ -9353,7 +9409,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const x_startRight = (dXRight < 0.5) ? x0Right - 1 : x0Right;
         const y_startRight = (dYRight < 0.5) ? y0Right - 1 : y0Right;
 
-        const currentSnowState = getSnowCellState(description, data?.current?.weather?.[0]?.id, isNight);
+        const currentSnowState = getSnowCellState(description, data?.current?.weather?.[0]?.id);
         let framesRight = [];
         if (descImageEl) {
           if (effectiveShowDopplerRight) {
@@ -13884,8 +13940,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // ==========================================
   // --- EDITABLE: Passive Versioning Config (JCV) ---
   // ==========================================
-  const VERSION_NUMBER = '21b';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
-  const VERSION_DATE = '2026-12-08';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
+  const VERSION_NUMBER = '22a';                   // EDITABLE: Auto-incremented (same day: 15a->15b; new coding day: ->16a) by passive-versioning plugin
+  const VERSION_DATE = '2026-12-10';              // EDITABLE: Tracks last coding calendar date (YYYY-MM-DD) for day-based version number bump
   const VERSION_PREFIX = 'Version ';              // EDITABLE: Prefix text before number (e.g. 'Version ' for 'Version 1000')
 
   // Keep browser tab title synchronized with the current app version
@@ -13909,6 +13965,47 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   // Color & Opacity (uses current temperature color by default)
   const VERSION_COLOR_OVERRIDE = '';               // EDITABLE: Custom color override (leave '' to use current temperature color)
   const VERSION_OPACITY        = '1.0';            // EDITABLE: Opacity
+
+  // ==========================================
+  // --- EDITABLE: Upper-Left Version Number Badge (JCV) ---
+  // ==========================================
+  const TOP_LEFT_VERSION_ENABLED                = true;                 // EDITABLE: Show version number in upper-left corner
+  const TOP_LEFT_VERSION_PREFIX                 = '';                   // EDITABLE: Optional prefix (e.g. '' for '21g', 'v' for 'v21g')
+  const TOP_LEFT_VERSION_TOP_DESKTOP            = '2.85vw';             // EDITABLE Desktop: Distance from top edge (aligned with top of city text, before alert banner push)
+  const TOP_LEFT_VERSION_TOP_MOBILE             = '2.85vw';             // EDITABLE Mobile: Distance from top edge (aligned with top of city text, before alert banner push)
+  const TOP_LEFT_VERSION_LEFT_DESKTOP           = '1.6vw';              // EDITABLE Desktop: Distance from left edge
+  const TOP_LEFT_VERSION_LEFT_MOBILE            = '2.2vw';         
+       // EDITABLE Mobile: Distance from left edge
+  const TOP_LEFT_VERSION_FONT_SIZE_DESKTOP      = '2.4vw';              // EDITABLE Desktop: Font size
+  const TOP_LEFT_VERSION_FONT_SIZE_MOBILE       = '3.6vw';              // EDITABLE Mobile: Font size
+  const TOP_LEFT_VERSION_FONT_FAMILY            = "'light', sans-serif";// EDITABLE: Font family (light style)
+  const TOP_LEFT_VERSION_LETTER_SPACING_DESKTOP = '-0.03vw';            // EDITABLE Desktop: Letter spacing
+  const TOP_LEFT_VERSION_LETTER_SPACING_MOBILE  = '-0.03vw';            // EDITABLE Mobile: Letter spacing
+  const TOP_LEFT_VERSION_OPACITY_DESKTOP        = '1.0';                // EDITABLE Desktop: Opacity
+  const TOP_LEFT_VERSION_OPACITY_MOBILE         = '1.0';                // EDITABLE Mobile: Opacity
+  const TOP_LEFT_VERSION_Z_INDEX                = '60';                 // EDITABLE: Stacking z-index
+
+  // ==========================================
+  // --- EDITABLE: Footer API Attribution Credits (JCV) ---
+  // ==========================================
+  const FOOTER_API_CREDITS_SEPARATOR = '<br>';                          // EDITABLE: Separator between enabled API credits ('<br>' = 1 per line)
+  const FOOTER_API_CREDITS = [
+    { enabled: true, text: 'Radar data by RainViewer & NWS' },
+    { enabled: true, text: 'Weather data by OpenWeather' },
+    { enabled: true, text: 'Maps by Esri' },
+    { enabled: true, text: 'Space weather & satellite imagery by NOAA' }
+  ];
+
+  function getFooterApiCreditsText() {
+    const line = FOOTER_API_CREDITS
+      .filter(item => item && item.enabled && item.text)
+      .map(item => item.text)
+      .join(FOOTER_API_CREDITS_SEPARATOR);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--footer-api-credits', `"${line.replace(/"/g, '\\"')}"`);
+    }
+    return line;
+  }
 
   // Store the current temperature for use by countdown updates
   let currentTempForDots = null;
@@ -17158,8 +17255,11 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       mainContainer.appendChild(versionEl);
     }
 
+    const footerCreditsText = getFooterApiCreditsText();
+    const footerCreditsHtml = footerCreditsText ? `<br>${footerCreditsText}` : '';
+
     if (span) {
-      span.innerHTML = `Weather last updated: ${text}<br>App last updated: ${appBuildDate}<br>Radar data from RainViewer • Weather data from OpenWeather`;
+      span.innerHTML = `Weather last updated: ${text}<br>App last updated: ${appBuildDate}${footerCreditsHtml}`;
       span.style.fontSize = '1.6875vw';
       span.style.color = 'white';
       span.style.opacity = '1';
@@ -17167,7 +17267,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
     } else {
       span = document.createElement('div');
       span.id = id;
-      span.innerHTML = `Weather last updated: ${text}<br>App last updated: ${appBuildDate}<br>Radar data from RainViewer • Weather data from OpenWeather`;
+      span.innerHTML = `Weather last updated: ${text}<br>App last updated: ${appBuildDate}${footerCreditsHtml}`;
       span.style.position = 'relative'; // Normal document flow
       span.style.margin = `0 auto 0`;
       span.style.paddingBottom = '4vw';
@@ -17318,6 +17418,30 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
   }
 
   // Helper to render and update the passive version number indicator (positioned between F/C and Last Updated)
+  // Format relative age label from VERSION_DATE (mirrors MSD dashboard rules in Title Case)
+  function formatVersionDateRelationship(versionDateStr) {
+    const parts = String(versionDateStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) {
+      return 'Today';
+    }
+
+    const [y, m, d] = parts;
+    const now = new Date();
+    const updatedMidnight = new Date(y, m - 1, d);
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.max(0, Math.round((todayMidnight - updatedMidnight) / 86400000));
+
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays <= 30) return `${diffDays} Days Ago`;
+    if (diffDays <= 365) {
+      const months = Number((diffDays / 30.4375).toFixed(1)).toString();
+      return `${months} ${months === '1' ? 'Month' : 'Months'} Ago`;
+    }
+    const years = Number((diffDays / 365.25).toFixed(1)).toString();
+    return `${years} ${years === '1' ? 'Year' : 'Years'} Ago`;
+  }
+
   function updateVersionDisplay(temp = null) {
     const id = 'weather-version';
     let el = document.getElementById(id);
@@ -17410,6 +17534,37 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       }
     } else if (el.parentNode !== mainContainer) {
       mainContainer.appendChild(el);
+    }
+
+    // Upper-left version number badge (curr temp color, 'light' font, lowers with --alert-push)
+    document.documentElement.style.setProperty('--top-left-version-top-desktop', TOP_LEFT_VERSION_TOP_DESKTOP);
+    document.documentElement.style.setProperty('--top-left-version-top-mobile', TOP_LEFT_VERSION_TOP_MOBILE);
+    document.documentElement.style.setProperty('--top-left-version-left-desktop', TOP_LEFT_VERSION_LEFT_DESKTOP);
+    document.documentElement.style.setProperty('--top-left-version-left-mobile', TOP_LEFT_VERSION_LEFT_MOBILE);
+    document.documentElement.style.setProperty('--top-left-version-font-size-desktop', TOP_LEFT_VERSION_FONT_SIZE_DESKTOP);
+    document.documentElement.style.setProperty('--top-left-version-font-size-mobile', TOP_LEFT_VERSION_FONT_SIZE_MOBILE);
+    document.documentElement.style.setProperty('--top-left-version-font-family', TOP_LEFT_VERSION_FONT_FAMILY);
+    document.documentElement.style.setProperty('--top-left-version-letter-spacing-desktop', TOP_LEFT_VERSION_LETTER_SPACING_DESKTOP);
+    document.documentElement.style.setProperty('--top-left-version-letter-spacing-mobile', TOP_LEFT_VERSION_LETTER_SPACING_MOBILE);
+    document.documentElement.style.setProperty('--top-left-version-opacity-desktop', TOP_LEFT_VERSION_OPACITY_DESKTOP);
+    document.documentElement.style.setProperty('--top-left-version-opacity-mobile', TOP_LEFT_VERSION_OPACITY_MOBILE);
+    document.documentElement.style.setProperty('--top-left-version-z-index', TOP_LEFT_VERSION_Z_INDEX);
+
+    let topLeftEl = document.getElementById('top-left-version');
+    if (TOP_LEFT_VERSION_ENABLED) {
+      if (!topLeftEl) {
+        topLeftEl = document.createElement('div');
+        topLeftEl.id = 'top-left-version';
+        topLeftEl.className = 'top-left-version';
+        const currentPush = document.documentElement.style.getPropertyValue('--alert-push') || '0vw';
+        topLeftEl.style.setProperty('--alert-push', currentPush);
+        document.body.appendChild(topLeftEl);
+      }
+      const dateRelLabel = formatVersionDateRelationship(VERSION_DATE);
+      topLeftEl.textContent = `${TOP_LEFT_VERSION_PREFIX}${VERSION_NUMBER}  ${dateRelLabel}`;
+      topLeftEl.style.color = color;
+    } else if (topLeftEl) {
+      topLeftEl.remove();
     }
   }
 
@@ -24299,7 +24454,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       hourlyData.forEach((hour, index) => {
         const desc = (hour.weather && hour.weather[0] && hour.weather[0].description) ? hour.weather[0].description : '';
         const weatherId = hour?.weather?.[0]?.id;
-        const snowState = getSnowCellState(desc, weatherId, isHourlySlotNight(hour, data));
+        const snowState = getSnowCellState(desc, weatherId);
         const imgPath = snowState ? snowState.key : getHourlyImagePath(hour);
         const lastGroup = imageGroups[imageGroups.length - 1];
         if (lastGroup && lastGroup.imgPath === imgPath) {
@@ -24318,7 +24473,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       hourlyData.forEach((hour, index) => {
         const desc = (hour.weather && hour.weather[0] && hour.weather[0].description) ? hour.weather[0].description : '';
         const weatherId = hour?.weather?.[0]?.id;
-        const snowState = getSnowCellState(desc, weatherId, isHourlySlotNight(hour, data));
+        const snowState = getSnowCellState(desc, weatherId);
         imageGroups.push({
           startIndex: index,
           span: 1,
@@ -24453,9 +24608,13 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
         const glyphCls = tempF >= 100 ? 'temp-glyph-fill-100s' : 'temp-glyph-fill';
         const scaleStyle = (!isCombo && tempF >= 100) ? `transform: scaleX(0.7) !important; transform-origin: center; ${colorStyle}` : colorStyle;
         const leftOffset = isCombo ? '0vw' : DUAL_HOURLY_LEFT_OFFSET;
-        const topLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempF}°` : `${tempF}`;
-        const botLabel = isCombo ? `<span style="opacity: 0;">°</span>${tempC}°` : `${tempC}`;
-        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${leftOffset}; ${scaleStyle}"><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${topLabel}</span><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${botLabel}</span></span>`;
+        const topLabel = isCombo
+          ? `<span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;"><span style="opacity: 0; visibility: hidden;" aria-hidden="true">°</span><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempF}°</span></span>`
+          : `<span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempF}</span>`;
+        const botLabel = isCombo
+          ? `<span style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;"><span style="opacity: 0; visibility: hidden;" aria-hidden="true">°</span><span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempC}°</span></span>`
+          : `<span class="${glyphCls}" style="font-size: ${DUAL_HOURLY_FONT_SIZE} !important;">${tempC}</span>`;
+        bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'boldcond', sans-serif; display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; gap: ${DUAL_HOURLY_ROW_GAP}; font-size: ${DUAL_HOURLY_FONT_SIZE} !important; line-height: ${DUAL_HOURLY_LINE_HEIGHT} !important; position: relative; top: ${DUAL_HOURLY_TOP_OFFSET}; left: ${leftOffset}; ${scaleStyle}">${topLabel}${botLabel}</span>`;
       } else {
         bar.style.paddingLeft = '0';
         const colorStyle = tempF >= 100 ? 'color: hsl(30, 100%, 50%) !important;' : '';
@@ -24464,7 +24623,7 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
           ? `transform: scaleX(0.7) !important; transform-origin: center; display: block !important; width: 100% !important; text-align: center !important; position: relative !important; left: -0.3vw !important; ${colorStyle}`
           : `display: block !important; width: 100% !important; text-align: center !important; ${colorStyle}`;
         const labelHtml = isCombo
-          ? `<span style="opacity: 0;">°</span><span class="${glyphCls}">${tempDisplay}°</span>`
+          ? `<span style="opacity: 0; visibility: hidden;" aria-hidden="true">°</span><span class="${glyphCls}">${tempDisplay}°</span>`
           : `<span class="${glyphCls}">${tempDisplay}</span>`;
         bar.innerHTML = `<span class="fc-mode-text" style="font-family: 'bold', sans-serif; font-size: ${HOURLY_TEMP_FONT_SIZE} !important; ${scaleStyle}">${labelHtml}</span>`;
       }
@@ -25546,14 +25705,11 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       return 'img/desc-rem.jpg';
     }
 
-    // Optional preview mode: display all 6 snow states side-by-side in the first 6 daily cells
+    // Optional preview mode: display all 3 snow states side-by-side in the first 3 daily cells
     const SNOW_PREVIEW_SLOTS = [
-      { timeOfDay: 'day',   intensity: 'light',  key: 'snow:day:light',    label: 'Day Light Snow' },
-      { timeOfDay: 'day',   intensity: 'medium', key: 'snow:day:medium',   label: 'Day Medium Snow' },
-      { timeOfDay: 'day',   intensity: 'heavy',  key: 'snow:day:heavy',    label: 'Day Heavy Snow' },
-      { timeOfDay: 'night', intensity: 'light',  key: 'snow:night:light',  label: 'Night Light Snow' },
-      { timeOfDay: 'night', intensity: 'medium', key: 'snow:night:medium', label: 'Night Medium Snow' },
-      { timeOfDay: 'night', intensity: 'heavy',  key: 'snow:night:heavy',  label: 'Night Heavy Snow' }
+      { intensity: 'light',  key: 'snow:light',  label: 'Light Snow' },
+      { intensity: 'medium', key: 'snow:medium', label: 'Medium Snow' },
+      { intensity: 'heavy',  key: 'snow:heavy',  label: 'Heavy Snow' }
     ];
 
     const imageGroups = [];
@@ -25561,8 +25717,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       dailyData.forEach((dayData, index) => {
         let desc = (dayData && dayData.weather && dayData.weather[0] && dayData.weather[0].description) ? dayData.weather[0].description : '';
         const weatherId = dayData?.weather?.[0]?.id;
-        let snowState = getSnowCellState(desc, weatherId, false);
-        if (TEST_SNOW_CELLS_SHOW_ALL_SIX && index < SNOW_PREVIEW_SLOTS.length) {
+        let snowState = getSnowCellState(desc, weatherId);
+        if (TEST_SNOW_CELLS_SHOW_ALL_THREE && index < SNOW_PREVIEW_SLOTS.length) {
           snowState = SNOW_PREVIEW_SLOTS[index];
           desc = SNOW_PREVIEW_SLOTS[index].label;
         }
@@ -25584,8 +25740,8 @@ Monitor local forecasts and be prepared to take action should Flash Flood Warnin
       dailyData.forEach((dayData, index) => {
         let desc = (dayData && dayData.weather && dayData.weather[0] && dayData.weather[0].description) ? dayData.weather[0].description : '';
         const weatherId = dayData?.weather?.[0]?.id;
-        let snowState = getSnowCellState(desc, weatherId, false);
-        if (TEST_SNOW_CELLS_SHOW_ALL_SIX && index < SNOW_PREVIEW_SLOTS.length) {
+        let snowState = getSnowCellState(desc, weatherId);
+        if (TEST_SNOW_CELLS_SHOW_ALL_THREE && index < SNOW_PREVIEW_SLOTS.length) {
           snowState = SNOW_PREVIEW_SLOTS[index];
           desc = SNOW_PREVIEW_SLOTS[index].label;
         }
