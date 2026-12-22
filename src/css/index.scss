@@ -1,8 +1,11 @@
 // =============================================================================
 // 🎨 INDEX.SCSS - Primary Weather, Radar, Sun Gauges & Orrery Stylesheet
-// Version: 21i
-// Last Updated: 2026-12-08 11:03 am
+// Version: 26b
+// Last Updated: 2026-12-16 01:00 pm
 // Changelog:
+// - 2026-12-16 12:58 pm: Wired .rain-and-snow-cell rain/snow canvas z-index layering to JCV vars (--rain-and-snow-rain-z-* / --rain-and-snow-snow-z-*) so rain renders cleanly above snow instead of being hidden behind it.
+// - 2026-12-16 08:35 am: Added .freezing-rain-weather-cell & .rain-and-snow-cell styling (dark background, layered snow + rain canvases for mixed precipitation, and crisp ice-crack canvas for freezing rain).
+// - 2026-12-11 07:17 pm: Wired .rain-weather-cell::after sheen opacities to JCV vars (--rain-cell-sheen-*-desktop/mobile, defaulting to 0) so rain cells keep a clean dark/black background like snow cells while leaving the upper color tinge intact.
 // - 2026-12-05 02:10 pm: Updated .sun-sizzle-loader fallback width/height to 85% size centered in place.
 // - 2026-12-05 01:41 pm: Added z-index & pure lighten blend support on #sun-image-container and .celestial-clock-column for Sizzling Sun 150%/200% click-zoom & free drag.
 // - 2026-12-03 02:14 pm: Replaced Mars symbol (♂) inside .sun-sizzle-loader with linear astronomical Sun symbol (☉) (.sun-loader-symbol-circle + .sun-loader-symbol-dot).
@@ -4696,6 +4699,163 @@ main {
     100% {
         transform: scaleY(1);
         opacity: 1;
+    }
+}
+
+// =============================================================================
+// Animated Rain Weather Cells (4 Rising Categories: Light / Medium / Heavy / Extreme) (JCV)
+// =============================================================================
+.forecast-image-cell.rain-weather-cell,
+.hourly-image.rain-weather-cell {
+    position: relative;
+}
+
+.rain-weather-cell {
+    background: var(--rain-cell-bg, transparent);
+    animation: none !important;
+    overflow: hidden;
+
+    .rain-cell-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+        display: block;
+    }
+
+    // Subtle progressive wet-glass haze / condensation veil (higher categories look wet & harder to see through)
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        background:
+            radial-gradient(ellipse 85% 65% at 50% 42%, rgba(190, 222, 245, 0.28) 0%, rgba(120, 165, 200, 0.16) 60%, rgba(28, 52, 78, 0.34) 100%),
+            linear-gradient(180deg, rgba(210, 235, 255, 0.14) 0%, rgba(145, 185, 215, 0.08) 55%, rgba(185, 220, 245, 0.24) 100%);
+        transition: opacity 0.4s ease;
+    }
+
+    // Frosted wet-glass edge sheen & internal condensation distortion on heavy/extreme cells
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0;
+        box-shadow: inset 0 0 18px rgba(210, 238, 255, 0.26);
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.12) 0%,
+            rgba(255, 255, 255, 0) 36%,
+            rgba(195, 228, 250, 0.08) 68%,
+            rgba(220, 242, 255, 0.20) 100%
+        );
+        transition: opacity 0.4s ease;
+    }
+
+    &.rain-cell-light {
+        &::before {
+            opacity: var(--rain-cell-haze-light, 0);
+        }
+    }
+
+    &.rain-cell-medium {
+        &::before {
+            opacity: var(--rain-cell-haze-medium, 0);
+        }
+        &::after {
+            opacity: var(--rain-cell-sheen-medium-desktop, 0);
+            backdrop-filter: blur(var(--rain-cell-blur-medium, 0px));
+            -webkit-backdrop-filter: blur(var(--rain-cell-blur-medium, 0px));
+
+            @media (max-width: 767px) {
+                opacity: var(--rain-cell-sheen-medium-mobile, 0);
+            }
+        }
+    }
+
+    &.rain-cell-heavy {
+        &::before {
+            opacity: var(--rain-cell-haze-heavy, 0);
+        }
+        &::after {
+            opacity: var(--rain-cell-sheen-heavy-desktop, 0);
+            backdrop-filter: blur(var(--rain-cell-blur-heavy, 0px));
+            -webkit-backdrop-filter: blur(var(--rain-cell-blur-heavy, 0px));
+
+            @media (max-width: 767px) {
+                opacity: var(--rain-cell-sheen-heavy-mobile, 0);
+            }
+        }
+    }
+
+    &.rain-cell-extreme {
+        &::before {
+            opacity: var(--rain-cell-haze-extreme, 0);
+        }
+        &::after {
+            opacity: var(--rain-cell-sheen-extreme-desktop, 0);
+            backdrop-filter: blur(var(--rain-cell-blur-extreme, 0px));
+            -webkit-backdrop-filter: blur(var(--rain-cell-blur-extreme, 0px));
+
+            @media (max-width: 767px) {
+                opacity: var(--rain-cell-sheen-extreme-mobile, 0);
+            }
+        }
+    }
+}
+
+// =============================================================================
+// Animated Rain & Snow (Mixed Precipitation) + Freezing Rain Ice Cracks (JCV)
+// =============================================================================
+.forecast-image-cell.freezing-rain-weather-cell,
+.hourly-image.freezing-rain-weather-cell,
+.forecast-image-cell.rain-and-snow-cell,
+.hourly-image.rain-and-snow-cell {
+    position: relative;
+}
+
+.rain-and-snow-cell {
+    .rain-cell-canvas {
+        z-index: var(--rain-and-snow-rain-z-desktop, 2);
+
+        @media (max-width: 767px) {
+            z-index: var(--rain-and-snow-rain-z-mobile, var(--rain-and-snow-rain-z-desktop, 2));
+        }
+    }
+
+    .snow-cell-canvas,
+    .snow-cell-stage {
+        z-index: var(--rain-and-snow-snow-z-desktop, 1);
+
+        @media (max-width: 767px) {
+            z-index: var(--rain-and-snow-snow-z-mobile, var(--rain-and-snow-snow-z-desktop, 1));
+        }
+    }
+}
+
+.freezing-rain-weather-cell {
+    background: var(--freezing-rain-cell-bg, transparent);
+    animation: none !important;
+    overflow: hidden;
+
+    .freezing-rain-cell-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+        display: block;
     }
 }
 

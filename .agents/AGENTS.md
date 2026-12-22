@@ -71,3 +71,11 @@ When displaying RainViewer Doppler radar data in this workspace, follow these co
    - Maintain passive self-documentation throughout the app (inline config comments, dated changelog headers, and clear log messages) so the user can immediately verify which version of a file is deployed on GoDaddy or locally just by inspecting the first few lines.
 
 
+14. **Modular JS Layout (weather.js is now ONLY an entry point) & Context Hygiene**:
+   - `src/js/weather.js` is no longer the app. It holds the `Version` / `Last Updated` / `Changelog` header and a list of `import './folder/file.js'` lines (startup order). The real code lives in ~100 small modules under `src/js/` (`config/`, `core/`, `forecast/`, `space-weather/`, `radar/`, `alerts/`, `clocks/`, `dials/`, `celestial/`, `orrery/`, `weather-cells/`, `ui/`, `weather/`, `app/`, `dev/`, ...).
+   - Rule 13 still applies: when you edit ANY module under `src/js/`, update the `Last Updated` timestamp and prepend a changelog line in the **`weather.js` header** (that is where the user checks versions).
+   - `VERSION_NUMBER` / `VERSION_DATE` live in `src/js/config/version.js` (rewritten by the passive-versioning plugin in `vite.config.js`). Do not move them.
+   - **NEVER read a whole large file.** Before opening anything, find the right module with `grep`/search (names are descriptive), then read only the needed line range. Never `cat`/view a file over ~800 lines in full. Keep tool output short (use `cut -c1-160`, `head`, `-m`).
+   - Keep every module small and single-purpose (target under ~1,500 lines; split a module if it grows past that). New config constants go in the matching `config/*-config.js` (or feature `*-config.js`) file with `_DESKTOP` / `_MOBILE` pairs (rules 8 & 9).
+   - State that several modules must ASSIGN lives on the shared `state` object (`src/js/core/state.js`, used as `state.name`). A `let` imported from another module cannot be reassigned, so if a new cross-module variable is needed, put it on `state`.
+   - Prefer many small, focused edits over giant rewrites, and avoid huge pasted outputs, so the conversation context stays small and fast. If a conversation gets long/heavy (many large reads or edits), tell the user to start a fresh one ("+" initiator) BEFORE it stalls.

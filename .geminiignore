@@ -1,3 +1,10 @@
 node_modules/
 dist/
 .DS_Store
+.git/
+fonts/
+fonts-old/
+fonts old newer/
+img/
+public/img/
+__pycache__/

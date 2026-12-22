@@ -1,8 +1,9 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 21a
-// Last Updated: 2026-12-08 09:36 am
+// Version: 27b
+// Last Updated: 2026-12-18 09:31 am
 // Changelog:
+// - 2026-12-18 09:22 am: weather.js was split into modules; VERSION_NUMBER / VERSION_DATE now live in src/js/config/version.js (weather.js keeps the Version / Last Updated header). Versioning reads and writes both files.
 // - 2026-12-08 09:35 am: Fixed new-day version bump detection to rely solely on VERSION_DATE (not primal file "Last Updated:" headers), so updating a file header before building no longer tricks the build into a same-day letter bump.
 // - 2026-11-19 04:04 pm: Hardened passive versioning to cross-check highest version across weather.js, index.html, primal headers, and dist/Version_*.txt so an open editor buffer can never roll versions back.
 // - 2026-11-08 11:59 am: Updated tab <title> format to "<version> Weather".
@@ -131,6 +132,7 @@ function getHighestRecordedVersion(fallbackVersion = '15a') {
   const candidates = [fallbackVersion];
   const primalFiles = [
     'src/js/weather.js',
+    'src/js/config/version.js',
     'sky_robot.py',
     'src/css/index.scss',
     'src/css/universal.scss',
@@ -212,20 +214,23 @@ function getNextAlphanumericVersion(verStr, isNewDay = false) {
   return `${num}${dot}${nextLetter}`;
 }
 
-// Helper function to increment version number in src/js/weather.js
+// Helper function to increment version number.
+// VERSION_NUMBER / VERSION_DATE live in src/js/config/version.js; the Version / Last Updated header lives in src/js/weather.js.
 function incrementVersionNumber(context = 'build') {
   const weatherJsPath = resolve(__dirname, 'src/js/weather.js');
-  if (!fs.existsSync(weatherJsPath)) return;
+  const versionJsPath = resolve(__dirname, 'src/js/config/version.js');
+  if (!fs.existsSync(weatherJsPath) || !fs.existsSync(versionJsPath)) return;
 
+  let versionJsContent = fs.readFileSync(versionJsPath, 'utf8');
   let weatherJsContent = fs.readFileSync(weatherJsPath, 'utf8');
   const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+\.?[a-z]?)(['"]\s*;)/i;
   const dateRegex = /(const\s+VERSION_DATE\s*=\s*['"])([^'"]*)(['"]\s*;)/;
-  const match = weatherJsContent.match(versionRegex);
+  const match = versionJsContent.match(versionRegex);
 
   if (match) {
     const currentVersion = getHighestRecordedVersion(match[2]);
     const todayStr = getLocalTodayString();
-    const dateMatch = weatherJsContent.match(dateRegex);
+    const dateMatch = versionJsContent.match(dateRegex);
     // Rely strictly on VERSION_DATE (the date of the last version bump), NOT primal file "Last Updated:"
     // headers which are updated during edits prior to running a build.
     const lastDateStr = dateMatch ? dateMatch[2] : todayStr;
@@ -236,8 +241,9 @@ function incrementVersionNumber(context = 'build') {
 
     syncPrimalFileHeaders(nextVersion);
     weatherJsContent = fs.readFileSync(weatherJsPath, 'utf8');
+    versionJsContent = fs.readFileSync(versionJsPath, 'utf8');
 
-    weatherJsContent = weatherJsContent.replace(
+    versionJsContent = versionJsContent.replace(
       versionRegex,
       `$1${nextVersion}$3`
     );
@@ -250,11 +256,12 @@ function incrementVersionNumber(context = 'build') {
       `$1${nowMinuteStr}`
     );
     if (dateMatch) {
-      weatherJsContent = weatherJsContent.replace(
+      versionJsContent = versionJsContent.replace(
         dateRegex,
         `$1${todayStr}$3`
       );
     }
+    fs.writeFileSync(versionJsPath, versionJsContent, 'utf8');
     fs.writeFileSync(weatherJsPath, weatherJsContent, 'utf8');
 
     // Also keep index.html <title> synchronized on disk
@@ -273,7 +280,7 @@ function incrementVersionNumber(context = 'build') {
       fs.writeFileSync(indexPath, indexContent, 'utf8');
     }
 
-    console.log(`\n[Passive Versioning - ${context}] Incremented version from ${currentVersion} to ${nextVersion} (${isNewDay ? 'new coding day' : 'same day'}) in src/js/weather.js and index.html\n`);
+    console.log(`\n[Passive Versioning - ${context}] Incremented version from ${currentVersion} to ${nextVersion} (${isNewDay ? 'new coding day' : 'same day'}) in src/js/config/version.js, src/js/weather.js and index.html\n`);
     return nextVersion;
   }
 }
@@ -301,7 +308,7 @@ const passiveVersioningPlugin = () => {
     transform(code, id) {
       // Guarantee the compiled bundle always embeds activeVersion even if an editor buffer
       // saves an older VERSION_NUMBER into src/js/weather.js mid-build
-      if (activeVersion && id.endsWith('src/js/weather.js')) {
+      if (activeVersion && id.endsWith('src/js/config/version.js')) {
         return code.replace(
           /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+\.?[a-z]?)(['"]\s*;)/i,
           `$1${activeVersion}$3`
