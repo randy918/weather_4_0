@@ -1,7 +1,7 @@
 // =============================================================================
 // ⚙️ VITE.CONFIG.JS - Build & Passive Versioning / Self-Documentation Engine
-// Version: 27b
-// Last Updated: 2026-12-18 09:31 am
+// Version: 28a
+// Last Updated: 2026-12-18 12:16 pm
 // Changelog:
 // - 2026-12-18 09:22 am: weather.js was split into modules; VERSION_NUMBER / VERSION_DATE now live in src/js/config/version.js (weather.js keeps the Version / Last Updated header). Versioning reads and writes both files.
 // - 2026-12-08 09:35 am: Fixed new-day version bump detection to rely solely on VERSION_DATE (not primal file "Last Updated:" headers), so updating a file header before building no longer tricks the build into a same-day letter bump.

@@ -1,7 +1,7 @@
 // =============================================================================
 // 🌤️ WEATHER.JS - Core Weather, Radar, Sun Gauges & Celestial Orrery Engine
-// Version: 27b
-// Last Updated: 2026-12-22 05:35 pm
+// Version: 28a
+// Last Updated: 2026-12-22 05:39 pm
 // Changelog:
 // - 2026-12-22 05:35 pm: Sorted top alert banners in alerts/update-alerts.js by expiration ascending (soonest expiry at the top; alerts without an `end` timestamp stay below).
 // - 2026-12-18 09:22 am: SPLIT the former 29,000-line weather.js into ~100 small modules (config/, core/, forecast/, space-weather/, ...). This file is now only the header + entry point that imports them in startup order. VERSION_NUMBER / VERSION_DATE moved to config/version.js. Values that several modules assign now live on the shared `state` object (core/state.js). Behavior unchanged.

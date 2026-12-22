@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!-- ===========================================================================
+     🌐 INDEX.HTML - Main Weather 4.0 Application Shell & SVG Filters
+     Version: 28a
+     Last Updated: 2026-12-22 05:39 pm
+     Changelog:
+     - 2026-11-19 04:05 pm: Synced version stamp to 18c.
+     - 2026-11-08 11:59 am: Moved version number to front of tab title ("17e Weather").
+     - 2026-11-08 09:43 am: Synced passive self-documenting header & version title.
+     =========================================================================== -->
+<html lang="en">
+
+<head><script>window.addEventListener("error", function(e) { alert(e.filename + ":" + e.lineno + " " + e.message); }); window.addEventListener("unhandledrejection", function(e) { alert("Promise error: " + e.reason); });</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <meta name="darkreader-lock">
+  <title>28a Weather</title>
+  
+<link rel="icon" type="image/svg+xml" href="./assets/favicon-Ri2509I2.svg" />
+<link rel="icon" type="image/png" sizes="96x96" href="./assets/favicon-96x96-Cy2eIWgs.png" />
+<link rel="shortcut icon" href="./assets/favicon-tl5xYA7V.ico?v=4" />
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon-BxuxX2om.png" />
+<link rel="manifest" href="./assets/site-DGWt2i2_.webmanifest" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Pre-load styles to prevent flash of unstyled content (FOUC) -->
+  <style>
+    #startup-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      pointer-events: none;
+    }
+    @keyframes startup-pulse-simple {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    #startup-loader img {
+      width: 25vw;
+      height: 25vw;
+      object-fit: contain;
+      margin-bottom: 25vw; /* Fallback offset; index.scss will override this when it loads */
+      animation: startup-pulse-simple 1.5s ease-in-out infinite alternate !important;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-BJQtI1L7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Z3nT7Gab.css">
+</head>
+
+<body>
+
+  <!-- Hidden SVG for Advanced Distortions (e.g. Air Quality heat haze, Flood water ripple) -->
+  <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+    <filter id="air-quality-distortion">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.05" numOctaves="2" result="noise">
+        <animate attributeName="baseFrequency" values="0.015 0.05; 0.025 0.08; 0.015 0.05" dur="10s" repeatCount="indefinite" />
+      </feTurbulence>
+      <!-- The scale will be controlled dynamically by JCV config in weather.js to maintain readability -->
+      <feDisplacementMap id="air-displacement-map" in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="flood-distortion" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.05" numOctaves="2" result="noise">
+        <animate attributeName="baseFrequency" values="0.015 0.05; 0.025 0.08; 0.015 0.05" dur="10s" repeatCount="indefinite" />
+      </feTurbulence>
+      <!-- The scale will be controlled dynamically by JCV config in weather.js -->
+      <feDisplacementMap id="flood-displacement-map" in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <!-- Rain Animation Canvas -->
+  <canvas id="weather-rain-canvas"></canvas>
+
+  <!-- Snow Animation Canvas -->
+  <canvas id="weather-snow-canvas"></canvas>
+
+  <!-- Starfield Canvas Container (Night Sky) -->
+  <div id="starfield-container">
+    <div id="starfield-circle">
+      <canvas id="starfield-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Scrolling Gradient Overlay -->
+  <div class="scrolling-gradient-overlay"></div>
+  <div class="scrolling-gradient-overlay-lower"></div>
+
+  <!-- Startup Loader - Covers everything during initial draw -->
+  <div id="startup-loader">
+    <img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20id='Layer_1'%20xmlns='http://www.w3.org/2000/svg'%20version='1.1'%20viewBox='0%200%20102.69%2070.41'%3e%3c!--%20Generator:%20Adobe%20Illustrator%2030.4.0,%20SVG%20Export%20Plug-In%20.%20SVG%20Version:%202.1.4%20Build%20226)%20--%3e%3cdefs%3e%3cstyle%3e%20.st0%20{%20fill:%20%23c1272d;%20}%20%3c/style%3e%3c/defs%3e%3cg%20id='jYUWT6'%3e%3cg%3e%3cpath%20class='st0'%20d='M31.73,70.4c5.03-.11,8.77-2.4,11.23-6.38,2.27-3.68,3.04-7.84,1.3-12.03L26.02,8.02C24.01,3.17,19.76.45,14.73.05,10.07-.32,6.05,1.4,3.18,5.04.1,8.97-.99,13.9,1.01,18.75l18.05,43.75c2.16,5.23,6.95,8.03,12.67,7.9ZM67.72,70.39c5.21-.13,9.18-2.65,11.47-7.02,1.71-3.26,2.44-7.18.94-10.86L61.81,7.77C59.84,2.94,55.3.33,50.36.04s-9.02,1.73-11.83,5.62c-2.63,3.63-3.63,8.17-1.81,12.56l18.5,44.54c2.12,5.11,6.96,7.77,12.5,7.63ZM100.49,30.93c2.15-3.8,2.98-8.14,1.3-12.16l-4.82-11.46c-1.89-4.49-6.08-6.83-10.75-7.25-5.09-.45-9.52,1.51-12.39,5.77-2.26,3.34-3.37,7.49-1.87,11.47l4.78,12.68c1.81,4.8,6.33,7.4,11.26,7.74,5.33.37,9.81-2.04,12.5-6.79Z'/%3e%3cpath%20class='st0'%20d='M31.73,70.4c-5.72.12-10.51-2.67-12.67-7.9L1.01,18.75C-.99,13.9.1,8.97,3.18,5.04,6.05,1.4,10.07-.32,14.73.05c5.04.4,9.28,3.12,11.3,7.97l18.24,43.97c1.74,4.19.97,8.35-1.3,12.03-2.46,3.98-6.2,6.27-11.23,6.38Z'/%3e%3cpath%20class='st0'%20d='M67.72,70.39c-5.54.14-10.38-2.52-12.5-7.63l-18.5-44.54c-1.82-4.39-.82-8.93,1.81-12.56C41.34,1.77,45.48-.25,50.36.04s9.48,2.9,11.46,7.74l18.31,44.74c1.51,3.68.77,7.6-.94,10.86-2.29,4.37-6.26,6.89-11.47,7.02Z'/%3e%3cpath%20class='st0'%20d='M100.49,30.93c-2.69,4.75-7.16,7.16-12.5,6.79-4.92-.34-9.44-2.94-11.26-7.74l-4.78-12.68c-1.5-3.98-.39-8.13,1.87-11.47,2.88-4.26,7.3-6.22,12.39-5.77,4.67.41,8.86,2.75,10.75,7.25l4.82,11.46c1.69,4.01.86,8.35-1.3,12.16Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e" alt="Startup Logo">
+  </div>
+
+  <!-- Moon Phase Display - Upper Left Corner -->
+  <div id="moon-phase-img" class="moon-phase-display" role="img" aria-label="Moon Phase"></div>
+
+  <!-- Analog Clock Display -->
+  <div id="analog-clock" class="clock-hands-container">
+    <svg class="clock-timer-svg" viewBox="0 0 100 100">
+      <!-- Dimmed background track like barometer -->
+      <circle class="countdown-track" cx="50" cy="50" r="46" fill="none" />
+      <circle class="countdown-progress" cx="50" cy="50" r="46" fill="none" />
+    </svg>
+    <div class="clock-face">
+      <div class="clock-hour-hand"></div>
+      <div class="clock-minute-hand"></div>
+      <div class="clock-second-hand"></div>
+      <div class="clock-center-dot"></div>
+    </div>
+  </div>
+
+  <!-- Win Direction Arrow - Upper Left, Right of Moon -->
+  <div id="wind-direction-arrow" class="wind-direction-display">
+    <div class="wind-arrow-color"></div>
+  </div>
+
+  <!-- Barometric Pressure Circular Gauge -->
+  <div id="barometric-pressure-gauge" class="barometric-pressure-display">
+    <svg class="barometric-gauge-svg" viewBox="0 0 100 100">
+      <!-- Background track -->
+      <circle class="barometric-track" cx="50" cy="50" r="45" fill="none" />
+      <!-- Active fill track -->
+      <circle class="barometric-fill" cx="50" cy="50" r="45" fill="none" />
+      <!-- Needle/Pointer indicator (Optional, can be used or hidden) -->
+      <line class="barometric-needle" x1="50" y1="50" x2="50" y2="15" stroke-linecap="round" />
+    </svg>
+    <div class="barometric-text"></div>
+  </div>
+
+  <main class="content">
+
+    <!-- <h1 class="h1Light">Weather 2.0</h1> -->
+    <div id="weather-feels-like"></div>
+
+    <!-- EDITABLE: City Text Overlay Button -->
+    <button id="city-overlay-btn" class="city-overlay-button" aria-label="City overlay button">
+      <!-- Empty button for now, can add content later -->
+    </button>
+
+    <!-- ^   FLEX START -->
+<!-- 
+    <div class="container">
+      <div class="item">1</div>
+      <div class="item i2">2</div>
+      <div class="item">3</div>
+      <div class="item">4</div>
+      <div class="item">5</div>
+    </div> -->
+
+
+
+    <!-- ^   GRID START -->
+
+    <div class="dualContainer">
+      <div class="hiContainer">
+        <div class="hiItem hiItem-0">
+          <!-- Day 0 High Bar 10-degree indicator lines -->
+          <div id="day0-temp-lines" class="day0-temp-lines"></div>
+        </div>
+        <div class="hiItem hiItem-1"></div>
+        <div class="hiItem hiItem-2"></div>
+        <div class="hiItem hiItem-3"></div>
+        <div class="hiItem hiItem-4"></div>
+        <div class="hiItem hiItem-5"></div>
+        <div class="hiItem hiItem-6"></div>
+        <div class="hiItem hiItem-7"></div>
+      </div>
+      <div class="loContainer">
+        <div class="loItem loItem-0"></div>
+        <div class="loItem loItem-1"></div>
+        <div class="loItem loItem-2"></div>
+        <div class="loItem loItem-3"></div>
+        <div class="loItem loItem-4"></div>
+        <div class="loItem loItem-5"></div>
+        <div class="loItem loItem-6"></div>
+        <div class="loItem loItem-7"></div>
+      </div>
+
+      <!-- Temperature Pointer - indicates current temp on today's hi/lo cells -->
+      <div id="temp-pointer" class="temp-pointer"></div>
+
+    </div>
+
+    <div class="rainContainer">
+    
+      <div class="rainItem rainItem-0"></div>
+      <div class="rainItem rainItem-1"></div>
+      <div class="rainItem rainItem-2"></div>
+      <div class="rainItem rainItem-3"></div>
+      <div class="rainItem rainItem-4"></div>
+      <div class="rainItem rainItem-5"></div>
+      <div class="rainItem rainItem-6"></div>
+      <div class="rainItem rainItem-7"></div>
+
+    </div>
+    <!-- EDITABLE: Height spacer underneath the lower rain inches row -->
+    <div id="rain-spacer" style="height: 2vw; width: 100%;"></div>
+
+    <!-- Video Spaceship Wrapper to prevent document expansion when flying offscreen -->
+    <div id="spaceship-wrapper" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 9999;">
+      <video id="spaceship-video" class="spaceship-video" autoplay loop muted playsinline>
+        <source src="img/9-27-26-1918-spaceship.mp4" type='video/mp4; codecs="hvc1"'>
+        <source src="img/9-27-26-1918-spaceship.webm" type="video/webm">
+      </video>
+    </div>
+
+  </main>
+
+  <!-- Weather Alert Modal Overlay -->
+  <div id="alert-modal-overlay"></div>
+
+</body>
+
+</html>
